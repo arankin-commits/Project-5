@@ -1,5 +1,6 @@
 extends Node2D
 
+const PLAYER := preload("res://scripts/medium_robot.gd")
 const ENEMY := preload("res://scripts/run_enemy.gd")
 const INDUSTRIAL_ENEMY := preload("res://scripts/industrial_enemy.gd")
 const BIOME_BOSS := preload("res://scripts/biome_boss.gd")
@@ -147,6 +148,7 @@ func _ready() -> void:
 	player.set("damage_multiplier", stats["damage"])
 	player.set("backstab_multiplier", stats["backstab"] * (1.0 + progression.rank("backstab") * 0.2))
 	player.grapple_requested.connect(use_grapple)
+	player.ground_slam_requested.connect(_on_ground_slam)
 	player.core_requested.connect(use_core_power)
 	player.perfect_dodged.connect(_on_perfect_dodge)
 	player.attack_requested.connect(_on_attack)
@@ -391,7 +393,7 @@ func _on_reroll_requested() -> void:
 					"is_element_card": true
 				})
 		elif config.is_element_reward(promised):
-			reward_choices.append({"id":promised,"name":element.to_upper()+" CORE","description":"Bind %s core\nQ / 25 energy" % element})
+			reward_choices.append({"id":promised,"name":element.to_upper()+" CORE","description":"Bind %s core\nF / 25 energy" % element})
 		else:
 			var bonus_text := "+45% (High Rarity)" if trap_buff_active else "+25%"
 			reward_choices.append({"id":promised,"name":element.to_upper()+" UPGRADE","description":"Enhance %s core power\n%s effectiveness" % [element, bonus_text]})
@@ -561,6 +563,7 @@ func _spawn_trap_wave() -> void:
 
 func _load_room(index: int) -> void:
 	_end_perfect_slow()
+	player.clear_grapple_state()
 	player.clear_enemy_statuses()
 	reroll_used = false
 	if not visited_rooms.has(index):
@@ -783,6 +786,7 @@ func _process(delta: float) -> void:
 		elif state == "exit":
 			hud.objective.text = "E  CONTINUE" if player.position.distance_to(room.get("exit_position")) < 85 else "REACH THE TEAL LIFT MARKER"
 	hud.call("update_stats",health,maximum_health,player.get("dash_cooldown"),player.get("special_cooldown"))
+	hud.update_mobility(player.grapple_cooldown, player.ground_slam_cooldown)
 	hud.call("set_boss",boss if is_instance_valid(boss) else null)
 	hud.call("update_progression", player.energy, config.core_elements, config.core_limit, run_xp, run_items, player.perfect_reward_timer, player.perfect_damage_timer)
 	var desired := Vector2(768,545)+(player.position-Vector2(768,610))*Vector2(0.17,0.12)
@@ -794,6 +798,9 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
+		if state == "combat" and player.start_ground_slam():
+			get_viewport().set_input_as_handled()
+			return
 		if is_instance_valid(reward_item) and not reward_collected and player.position.distance_to(reward_item.position) <= 85:
 			activate_reward_item()
 			get_viewport().set_input_as_handled()
@@ -1229,6 +1236,7 @@ func _check_clear() -> void:
 	_clear_projectiles()
 	room.set("hazards_enabled",false)
 	player.clear_enemy_statuses()
+	player.clear_grapple_state()
 	_award_progress(25, 1 if room_index == 3 else 0)
 	if is_trap_room:
 		trap_buff_active = true
@@ -1262,7 +1270,7 @@ func _check_clear() -> void:
 						})
 				elif config.is_element_reward(promised):
 					reward_choices.append({"id":promised,"name":element.to_upper()+" CORE","description":"Bind %s core
-Q / 25 energy" % element})
+F / 25 energy" % element})
 				else:
 					var bonus_text := "+45% (High Rarity)" if trap_buff_active else "+25%"
 					reward_choices.append({"id":promised,"name":element.to_upper()+" UPGRADE","description":"Enhance %s core power
@@ -1307,7 +1315,7 @@ Q / 25 energy" % element})
 				"earth": "Heavy defense, constructs & rocks",
 				"toxin": "Corrosive poison & damage over time"
 			}.get(element, "Elemental power")
-			reward_choices[0] = {"id": "core_" + element, "name": element.to_upper() + " CORE", "description": "%s\nBind slot %d/%d\nQ / 25 energy" % [effect_text, config.core_elements.size() + 1, config.core_limit]}
+			reward_choices[0] = {"id": "core_" + element, "name": element.to_upper() + " CORE", "description": "%s\nBind slot %d/%d\nF / 25 energy" % [effect_text, config.core_elements.size() + 1, config.core_limit]}
 	reward_collected = false
 	door_exit_warned = false
 	player.set("controls_enabled", true)
@@ -1452,32 +1460,23 @@ func _award_progress(amount: int, items := 0) -> void:
 	run_items += items
 	progression.award(amount, items)
 
-func use_grapple(direction: Vector2) -> bool:
-	if state != "combat" or not player.controls_enabled or player.grapple_cooldown > 0:
-		return false
-	var target: CharacterBody2D
-	var nearest := 360.0
+func use_grapple(direction: Vector2, distance: float = PLAYER.GRAPPLE_RANGE) -> bool:
+	return state == "combat" and player.start_grapple(direction, distance)
+
+func _on_ground_slam(origin: Vector2, damage: float, radius: float, empowered: bool) -> void:
+	var impact: Vector2 = $Effects.to_local(origin)
+	_effect(impact, "ring", radius, Color("fff0bb") if empowered else Color("ea9852"))
+	if empowered:
+		_effect(impact, "burst", radius * 0.75, Color("ffce83"))
+	camera_shake = 9.0 if empowered else 5.0
+	var hit_enemy := false
 	for enemy in enemies.get_children():
-		if enemy.health <= 0 or enemy.kind == "boss" or (enemy.kind == "brute" and not player.skills.has("heavy_grapple")):
+		if enemy.health <= 0 or enemy.global_position.distance_squared_to(origin) > radius * radius:
 			continue
-		var offset: Vector2 = enemy.position - player.position
-		if offset.length() < nearest and offset.normalized().dot(direction.normalized()) > 0.65:
-			if get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(player.position, enemy.position, 1)).is_empty():
-				target = enemy
-				nearest = offset.length()
-	if target == null:
-		return false
-	player.grapple_cooldown = 2.0
-	var line := Line2D.new()
-	line.points = PackedVector2Array([player.position, target.position])
-	line.width = 4
-	line.default_color = Color("ffce83")
-	$Effects.add_child(line)
-	var tween := create_tween()
-	tween.tween_property(line,"modulate:a",0.0,0.25)
-	tween.tween_callback(line.queue_free)
-	target.apply_knockback(target.position.direction_to(player.position), maxf(0, nearest - 65))
-	return true
+		enemy.take_damage(damage, Vector2.ZERO, 0.0, "regular", "slam")
+		hit_enemy = true
+	if hit_enemy:
+		player.refund_grapple_cooldown()
 
 func use_core_power() -> bool:
 	if state != "combat" or not player.controls_enabled or player.energy < 25 or player.core_cooldown > 0 or config.core_elements.is_empty():
