@@ -33,11 +33,10 @@ func show_title() -> void:
 	_clear()
 	page = "title"
 	UI.picture(canvas, "res://HUD/menu/start screen.png", Rect2(0,0,1280,720))
-	for entry in [["Start", Rect2(345,320,340,65), show_slots], ["Options", Rect2(358,398,320,55), _settings], ["Exit", Rect2(358,465,320,57), _quit]]:
-		var b := UI.button(canvas, "", entry[1], entry[2])
+	for entry in [["Start", Rect2(339,320,348,65), show_slots], ["Options", Rect2(358,398,320,55), _settings], ["Exit", Rect2(358,465,320,57), _quit]]:
+		var b := UI.menu_button(canvas, entry[0], entry[1], entry[2])
 		b.tooltip_text = entry[0]
-		b.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-		b.add_theme_stylebox_override("hover", UI.style(Color(1,0.7,0.2,0.12),Color("ffd080")))
+		b.add_theme_font_size_override("font_size", 30)
 		if entry[0] == "Start":
 			b.grab_focus()
 	if OS.has_feature("debug"):
@@ -80,33 +79,19 @@ func show_difficulty(slot: int) -> void:
 	var keys: Array = get_node("/root/RunConfig").DIFFICULTIES.keys()
 	var rows := [Rect2(320,166,642,80),Rect2(320,248,642,65),Rect2(320,315,642,62),Rect2(320,378,642,92),Rect2(320,471,642,88)]
 	for i in keys.size():
-		var button := _art_button(rows[i], _set_difficulty.bind(keys[i],slot))
-		button.tooltip_text = get_node("/root/RunConfig").DIFFICULTIES[keys[i]].description
-		if keys[i] == selected_difficulty:
+		var difficulty: Dictionary = get_node("/root/RunConfig").DIFFICULTIES[keys[i]]
+		var chosen: bool = keys[i] == selected_difficulty
+		var button := UI.menu_button(canvas, "", rows[i], _set_difficulty.bind(keys[i],slot), chosen)
+		var title := UI.label(button, ("Selected: " if chosen else "") + str(difficulty.name), Rect2(18,4,602,30), 24)
+		title.add_theme_font_override("font", button.get_theme_font("font"))
+		var description := UI.label(button, str(difficulty.description), Rect2(18,35,602,rows[i].size.y-38), 14)
+		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		description.clip_text = true
+		description.size = Vector2(602, rows[i].size.y-38)
+		button.tooltip_text = difficulty.description
+		button.add_theme_font_size_override("font_size", 26)
+		if chosen:
 			button.grab_focus()
-			if i != 1:
-				button.add_theme_stylebox_override("normal", UI.style(Color(0.65,0.03,0.03,0.22),Color("ffcf55")))
-	# The reference's red Standard row is baked into the art. When another
-	# choice is active, replace just that row with its neutral counterpart.
-	if selected_difficulty != "standard":
-		var cover := ColorRect.new()
-		cover.color = Color("111111")
-		cover.position = Vector2(320,249)
-		cover.size = Vector2(640,64)
-		cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		canvas.add_child(cover)
-		var icon := UI.picture(canvas,"res://HUD/menu/Diffiuclty Selection.png",Rect2(369,250,73,62),Rect2(480,327,100,82))
-		var shader := Shader.new()
-		shader.code = "shader_type canvas_item; void fragment(){ vec4 c=texture(TEXTURE,UV); COLOR=vec4(c.rgb,c.a*step(c.r*0.48,c.g)*step(c.b*1.5,c.g)*step(0.25,c.r)); }"
-		var material := ShaderMaterial.new()
-		material.shader = shader
-		icon.material = material
-		var font := SystemFont.new()
-		font.font_names = PackedStringArray(["Georgia", "Times New Roman", "serif"])
-		for entry in [["Standard",Rect2(470,249,460,30),27],["The base difficulty of the game.",Rect2(470,280,460,28),21]]:
-			var label := UI.label(canvas,entry[0],entry[1],entry[2])
-			label.add_theme_font_override("font",font)
-			label.add_theme_color_override("font_color",Color.WHITE)
 	_art_button(Rect2(495,574,160,45),_begin_new).tooltip_text = "Confirm difficulty"
 	_art_button(Rect2(676,574,143,45),show_slots).tooltip_text = "Back"
 	status = UI.label(canvas,"",Rect2(330,650,650,40),16)

@@ -307,7 +307,7 @@ func save_run(run: Node) -> void:
 	var config = get_node("/root/RunConfig")
 	for key in ["active", "run_seed", "robot_type", "route", "biome", "modifiers", "core_elements", "core_limit", "trap_buff_active", "shop_rewards_count"]:
 		snapshot.config[key] = config.get(key)
-	for key in ["health", "maximum_health", "kills", "elapsed", "run_xp", "run_items", "player_cards", "final_stand_used", "visited_rooms", "rooms", "room_index"]:
+	for key in ["health", "maximum_health", "kills", "elapsed", "run_xp", "run_items", "player_cards", "final_stand_used", "visited_rooms", "rooms", "room_index", "arrival_pending"]:
 		snapshot.run[key] = run.get(key)
 	for key in ["damage_multiplier", "dash_recharge", "speed", "backstab_multiplier"]:
 		snapshot.player[key] = run.player.get(key)

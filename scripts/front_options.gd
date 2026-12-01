@@ -55,11 +55,10 @@ func _draw_tab(value: String) -> void:
 	var tabs := ["Gameplay","Audio","Display","Controls","Accessibility"]
 	for i in tabs.size():
 		var rect := Rect2(321,226 if i == 0 else 288+(i-1)*53,258,49)
-		var b := _hit(rect,_draw_tab.bind(tabs[i]),tabs[i])
-		if tabs[i] == tab:
+		var chosen: bool = tabs[i] == tab
+		var b := UI.menu_button(canvas, tabs[i], rect, _draw_tab.bind(tabs[i]), chosen)
+		if chosen:
 			b.grab_focus()
-			if i > 0:
-				b.add_theme_stylebox_override("normal",UI.style(Color(0.65,0.03,0.03,0.23),Color("ffd478")))
 	_hit(Rect2(662,628,82,38),back,"Back")
 	if tab == "Gameplay":
 		_gameplay()

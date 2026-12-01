@@ -124,6 +124,9 @@ var trap_buff_active := false
 var player_armor_cooldown := 0.0
 var charging_tempest_energy := 0.0
 var reroll_used := false
+var arrival_pending := true
+var arrival_time := 0.0
+const ARRIVAL := preload("res://scripts/tutorial_arrival.gd")
 
 func _ready() -> void:
 	get_node("/root/BackgroundMusic").play_boiler()
@@ -167,10 +170,63 @@ func _ready() -> void:
 	for key in snapshot.get("player", {}):
 		player.set(key, snapshot.player[key])
 	saves.restoring = false
-	_load_room(room_index)
+	hud.footer.visible = config.total_dives == 1
+	# Older checkpoints already represent a combat chamber.
+	if not snapshot.is_empty() and not snapshot.get("run", {}).has("arrival_pending"):
+		arrival_pending = false
+	if arrival_pending and not "--boiler-preview" in OS.get_cmdline_user_args():
+		_begin_arrival()
+	else:
+		_load_room(room_index)
 	$Camera2D.make_current()
 	$Camera2D.reset_smoothing()
 	$Camera2D.force_update_scroll()
+
+func _begin_arrival() -> void:
+	state = "landing"
+	room = ARRIVAL.new()
+	room.show_controls = config.total_dives == 1
+	$World.add_child(room)
+	player.position = ARRIVAL.LANDING - Vector2(0, 1100)
+	player.controls_enabled = false
+	player.set_physics_process(false)
+	$Camera2D.zoom = Vector2.ONE * 0.82
+	$Camera2D.position = ARRIVAL.LANDING - Vector2(0, 180)
+	hud.objective.text = "SYNC ESTABLISHED / DESCENDING"
+	hud.room_label.text = "TOWER APPROACH"
+	hud.room_subtitle.text = "SYNC LANDING ZONE"
+	get_node("/root/SaveSlots").save_run(self)
+
+func _process_arrival(delta: float) -> void:
+	if state == "landing":
+		arrival_time += delta
+		var fall := clampf(arrival_time / 1.15, 0.0, 1.0)
+		player.position = ARRIVAL.LANDING - Vector2(0, 1100 * (1.0 - fall * fall))
+		if arrival_time >= 1.15:
+			room.impact = 1.0
+			$Audio.play_cue("strike")
+			state = "landing_settle"
+	elif state == "landing_settle":
+		arrival_time += delta
+		$Camera2D.offset = Vector2(sin(arrival_time*80),cos(arrival_time*95))*maxf(0,1.55-arrival_time)*20 if get_node("/root/GameSettings").screen_shake else Vector2.ZERO
+		if arrival_time >= 1.65:
+			$Camera2D.offset = Vector2.ZERO
+			player.set_physics_process(true)
+			player.controls_enabled = true
+			state = "arrival"
+	else:
+		var target := Vector2(768,clampf(player.position.y - 140,520,4520))
+		$Camera2D.position = $Camera2D.position.lerp(target,1-exp(-delta*5))
+		hud.objective.text = "E  ENTER TOWER" if player.position.distance_to(ARRIVAL.EXIT) < 180 else "REACH THE TOWER ENTRANCE"
+	hud.update_stats(health,maximum_health,player.dash_cooldown,player.special_cooldown)
+
+func _enter_tower() -> void:
+	if state != "arrival" or player.position.distance_to(ARRIVAL.EXIT) >= 180:
+		return
+	arrival_pending = false
+	_load_room(0)
+	$Camera2D.position = player.position
+	$Camera2D.reset_smoothing()
 
 func _prepare_biome() -> void:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(config.BIOME_DATA[config.biome]))
@@ -567,6 +623,7 @@ func _spawn_trap_wave() -> void:
 		_effect(enemy.position, "ring", 60, Color("ef9353"))
 
 func _load_room(index: int) -> void:
+	arrival_pending = false
 	_end_perfect_slow()
 	player.clear_enemy_statuses()
 	reroll_used = false
@@ -733,6 +790,9 @@ func _spawn_summons(summoner: CharacterBody2D, key: String, count: int) -> void:
 		_effect(point,"ring",40,Color("c998ff"))
 
 func _process(delta: float) -> void:
+	if arrival_pending:
+		_process_arrival(delta)
+		return
 	player_armor_cooldown = maxf(0.0, player_armor_cooldown - delta)
 	if is_instance_valid(player) and (player_cards.has("orbiting_fortress") or player_cards.has("earthen_armor") or player_cards.has("earth_armor") or player_cards.has("earth_arsenal")):
 		for proj in $Projectiles.get_children():
@@ -801,6 +861,10 @@ func _process(delta: float) -> void:
 	$Camera2D.offset = Vector2(sin(elapsed*91),cos(elapsed*107))*camera_shake if get_node("/root/GameSettings").screen_shake else Vector2.ZERO
 
 func _unhandled_input(event: InputEvent) -> void:
+	if arrival_pending:
+		if event.is_action_pressed("interact"):
+			_enter_tower()
+		return
 	if event.is_action_pressed("interact"):
 		if is_instance_valid(reward_item) and not reward_collected and player.position.distance_to(reward_item.position) <= 85:
 			activate_reward_item()
