@@ -160,7 +160,14 @@ func _ready() -> void:
 	hud.retry_requested.connect(_retry)
 	hud.return_requested.connect(return_to_sync_chamber)
 	hud.pause_requested.connect(_toggle_pause)
-	_load_room(0)
+	var saves = get_node("/root/SaveSlots")
+	var snapshot: Dictionary = saves.checkpoint.get("run", {}) if saves.restoring else {}
+	for key in snapshot.get("run", {}):
+		set(key, snapshot.run[key])
+	for key in snapshot.get("player", {}):
+		player.set(key, snapshot.player[key])
+	saves.restoring = false
+	_load_room(room_index)
 	$Camera2D.make_current()
 	$Camera2D.reset_smoothing()
 	$Camera2D.force_update_scroll()
@@ -631,6 +638,7 @@ func _load_room(index: int) -> void:
 	config.set("best_room",maxi(int(config.get("best_room")),index+1))
 	hud.call("set_room",index,rooms[index],config.get("run_seed"))
 	_spawn_wave()
+	get_node("/root/SaveSlots").save_run(self)
 
 func _spawn_wave() -> void:
 	var kinds: Array = rooms[room_index]["waves"][wave_index].duplicate()
@@ -1145,6 +1153,7 @@ func _on_player_dashed() -> void:
 func _on_damage(amount: float, attacker: Node2D = null, is_projectile := false) -> void:
 	if state != "combat":
 		return
+	amount *= config.enemy_strength()
 	health = maxf(0,health-amount)
 	$Audio.play_cue("hit")
 	camera_shake = 8
@@ -1534,6 +1543,7 @@ func _effect(point: Vector2, kind: String, radius: float, color: Color, directio
 	$Effects.add_child(effect)
 
 func _on_enemy_child_entered(node: Node) -> void:
+	_scale_enemy.call_deferred(weakref(node))
 	if node is CharacterBody2D and node.has_signal("damaged"):
 		if not node.damaged.is_connected(_on_enemy_damaged):
 			node.damaged.connect(_on_enemy_damaged.bind(node))
@@ -1544,6 +1554,8 @@ func _on_enemy_damaged(amount: float, knockback: Vector2, element: String, enemy
 	spawn_damage_number(enemy, amount, knockback, element)
 
 func spawn_damage_number(enemy: CharacterBody2D, amount: float, direction := Vector2.ZERO, element := "regular") -> void:
+	if not get_node("/root/GameSettings").damage_numbers:
+		return
 	if not is_instance_valid(enemy) or roundi(amount) <= 0:
 		return
 	var is_boss: bool = enemy.get("kind") == "boss"
@@ -1611,6 +1623,15 @@ func _finish(won: bool) -> void:
 	if state == "result":
 		return
 	state = "result"
+	if not won and config.hardcore():
+		_end_perfect_slow()
+		var saves = get_node("/root/SaveSlots")
+		var error: Error = saves.delete_slot(saves.active_slot) if saves.active_slot > 0 else OK
+		if error != OK:
+			push_error("Could not delete hardcore save: " + error_string(error))
+		get_tree().paused = false
+		get_node("/root/SceneLoader").go("res://scenes/ui/StartScreen.tscn")
+		return
 	_end_perfect_slow()
 	outcome = ("MAINTENANCE CLEARED" if config.biome == "maintenance" else "BOILER DISTRICT CLEARED") if won else "FRAME LOST"
 	if won and config.biome == "toxin_refinery":
@@ -1644,9 +1665,15 @@ func _toggle_pause() -> void:
 func _retry() -> void:
 	get_tree().paused = false
 	config.call("start_run",config.get("robot_type"),config.get("modifiers").duplicate(),config.route)
-	get_tree().change_scene_to_file("res://scenes/RoguelikeRun.tscn")
+	get_node("/root/SceneLoader").go("res://scenes/RoguelikeRun.tscn")
 
 func return_to_sync_chamber() -> void:
 	get_tree().paused = false
 	config.call("end_run")
-	get_tree().change_scene_to_file("res://scenes/FlyingLibertySyncChamber.tscn")
+	get_node("/root/SceneLoader").go("res://scenes/FlyingLibertySyncChamber.tscn")
+
+func _scale_enemy(reference: WeakRef) -> void:
+	var enemy = reference.get_ref()
+	if is_instance_valid(enemy) and enemy.get("health") != null:
+		enemy.health *= config.enemy_strength()
+		enemy.max_health = enemy.health

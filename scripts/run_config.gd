@@ -6,6 +6,22 @@ const ROBOT_STATS := {
 	"medium": {"speed": 1.0, "health": 1.0, "damage": 1.0, "backstab": 2.0}
 }
 
+const DIFFICULTIES := {
+	"baby": {"name":"Baby mode", "description":"For those who wish to come home and relax from a stressful workday on a roguelite. Enemies are much weaker.", "strength":0.5},
+	"standard": {"name":"Standard", "description":"The base difficulty of the game", "strength":1.0},
+	"hard": {"name":"Hard", "description":"For those who want an actual challenge. Enemies are stronger", "strength":1.5},
+	"buckley": {"name":"Buckley’s Chance", "description":"For those tired of playing roguelites, we present the roguelike mode or hardcore for the uncultured swine. There are no permanent upgrades once you die that’s it.", "strength":1.0},
+	"daemon": {"name":"Daemon", "description":"For the psychopaths that would actually choose to do this. Enemies are stronger and there are no permanent upgrades once you die that’s it.", "strength":1.5}
+}
+var difficulty := "standard"
+var total_dives := 0
+
+func hardcore() -> bool:
+	return difficulty in ["buckley", "daemon"]
+
+func enemy_strength() -> float:
+	return float(DIFFICULTIES.get(difficulty, DIFFICULTIES.standard).strength)
+
 var robot_type := "medium"
 const ROUTES := {
 	"above_ground": ["storage", "flying_ship_gallery", "executive", "summit_chambers"],
@@ -63,6 +79,7 @@ func start_run(selected_robot: String, selected_modifiers: Dictionary, selected_
 	robot_type = selected_robot
 	for key in modifiers:
 		modifiers[key] = bool(selected_modifiers.get(key, false))
+	total_dives += 1
 	active = true
 	core_elements.clear()
 	refresh_elements()

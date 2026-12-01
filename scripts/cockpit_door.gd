@@ -18,6 +18,6 @@ func activate(room: Node) -> void:
 		room.show_message("Door locked", "The way to %s is locked." % target_room_id)
 	elif target_scene != "" and ResourceLoader.exists(target_scene):
 		pending_entry_id = target_entry_id
-		get_tree().change_scene_to_file(target_scene)
+		get_node("/root/SceneLoader").go(target_scene)
 	else:
 		room.show_message("%s — room pending" % prompt, "This door leads to %s. Its room scene has not been added yet." % target_room_id)

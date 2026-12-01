@@ -1,5 +1,7 @@
 extends Node
 
+var checkpoint: Dictionary = {}
+var restoring := false
 var active_slot := 0
 var directory := "user://"
 var collected_cds: Array[String] = []
@@ -170,13 +172,14 @@ func info(slot: int) -> Dictionary:
 		"skills": data.get_value("progress", "skills", ["root"]).size(),
 		"victories": data.get_value("ship", "victories", 0),
 		"returns": data.get_value("ship", "returns", 0),
+		"location": data.get_value("checkpoint", "data", {}).get("location", "Flying Liberty"),
+		"days": int(data.get_value("ship", "returns", 0)) + 1,
+		"dives": data.get_value("ship", "total_dives", data.get_value("ship", "runs_completed", 0)),
+		"difficulty": get_node("/root/RunConfig").DIFFICULTIES.get(data.get_value("ship", "difficulty", "standard"), {"name":"Standard"}).name,
 		"cds": data.get_value("ship", "collected_cds", []).size()}
 
 func is_slot_empty(slot: int) -> bool:
-	var inf := info(slot)
-	if not inf.exists:
-		return true
-	return inf.xp == 0 and inf.victories == 0 and inf.skills <= 1 and int(inf.get("returns", 0)) == 0 and int(inf.get("cds", 0)) == 0
+	return not info(slot).exists
 
 func delete_slot(slot: int) -> Error:
 	if slot < 1 or slot > 3:
@@ -191,6 +194,7 @@ func delete_slot(slot: int) -> Error:
 		if FileAccess.file_exists(legacy_file):
 			DirAccess.remove_absolute(legacy_file)
 	if active_slot == slot:
+		checkpoint.clear()
 		active_slot = 0
 		collected_cds.clear()
 		var progress = get_node_or_null("/root/CoreProgression")
@@ -233,6 +237,9 @@ func select_slot(slot: int) -> Error:
 	progress.load_progress(source)
 	var data := ConfigFile.new()
 	data.load(source)
+	checkpoint = data.get_value("checkpoint", "data", {"scene":"res://scenes/FlyingLibertyMainHall.tscn", "location":"Flying Liberty"})
+	config.difficulty = data.get_value("ship", "difficulty", "standard")
+	config.total_dives = int(data.get_value("ship", "total_dives", 0))
 	var saved_cds = data.get_value("ship", "collected_cds", [])
 	if saved_cds is Array or saved_cds is PackedStringArray:
 		for cd in saved_cds:
@@ -247,6 +254,10 @@ func select_slot(slot: int) -> Error:
 	config.runs_completed = int(data.get_value("ship", "runs_completed", crew.return_count))
 	var default_tree_unlocked: bool = (progress.unlocked_skills.size() > 1)
 	config.skill_tree_opened_after_run = bool(data.get_value("ship", "skill_tree_opened_after_run", default_tree_unlocked))
+	var run: Dictionary = checkpoint.get("run", {})
+	for key in run.get("config", {}):
+		config.set(key, run.config[key])
+	restoring = true
 	progress.changed.emit()
 	return save_current()
 
@@ -263,6 +274,9 @@ func save_current() -> Error:
 	data.set_value("progress", "skills", progress.unlocked_skills)
 	var config = get_node("/root/RunConfig")
 	var crew = get_node("/root/ShipCrew")
+	data.set_value("checkpoint", "data", checkpoint)
+	data.set_value("ship", "difficulty", config.difficulty)
+	data.set_value("ship", "total_dives", config.total_dives)
 	data.set_value("ship", "best_room", config.best_room)
 	data.set_value("ship", "victories", config.victories)
 	data.set_value("ship", "returns", crew.return_count)
@@ -271,3 +285,37 @@ func save_current() -> Error:
 	data.set_value("ship", "runs_completed", config.runs_completed)
 	data.set_value("ship", "skill_tree_opened_after_run", config.skill_tree_opened_after_run)
 	return data.save(path(active_slot))
+
+func _ready() -> void:
+	get_tree().scene_changed.connect(_scene_arrived)
+
+func _scene_arrived() -> void:
+	var scene := get_tree().current_scene
+	if active_slot == 0 or scene == null or not scene.scene_file_path.begins_with("res://scenes/FlyingLiberty"):
+		return
+	if restoring and checkpoint.has("deck") and scene.has_method("build_deck"):
+		scene.build_deck(int(checkpoint.deck))
+		scene.player.position = checkpoint.position
+	restoring = false
+	checkpoint = {"scene":scene.scene_file_path, "location":str(scene.name).trim_prefix("FlyingLiberty").capitalize()}
+	save_current()
+
+func save_run(run: Node) -> void:
+	if active_slot == 0 or restoring or run.state == "result":
+		return
+	var snapshot := {"config":{}, "player":{}, "run":{}}
+	var config = get_node("/root/RunConfig")
+	for key in ["active", "run_seed", "robot_type", "route", "biome", "modifiers", "core_elements", "core_limit", "trap_buff_active", "shop_rewards_count"]:
+		snapshot.config[key] = config.get(key)
+	for key in ["health", "maximum_health", "kills", "elapsed", "run_xp", "run_items", "player_cards", "final_stand_used", "visited_rooms", "rooms", "room_index"]:
+		snapshot.run[key] = run.get(key)
+	for key in ["damage_multiplier", "dash_recharge", "speed", "backstab_multiplier"]:
+		snapshot.player[key] = run.player.get(key)
+	checkpoint = {"scene":"res://scenes/RoguelikeRun.tscn", "location":config.biome.replace("_", " ").capitalize() + " / Room %d" % (run.room_index+1), "run":snapshot.duplicate(true)}
+	save_current()
+
+func save_ship(scene: Node) -> void:
+	if active_slot == 0 or restoring:
+		return
+	checkpoint = {"scene":scene.scene_file_path, "location":scene.current_room, "deck":scene.deck, "position":scene.player.position}
+	save_current()

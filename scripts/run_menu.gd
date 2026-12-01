@@ -80,6 +80,9 @@ func show_menu() -> void:
 	)
 
 func quit() -> void:
+	var scene := get_tree().current_scene
+	if scene != null and scene.has_method("build_deck"):
+		get_node("/root/SaveSlots").save_ship(scene)
 	get_node("/root/SaveSlots").save_current()
 	var config = get_node_or_null("/root/RunConfig")
 	if config != null:

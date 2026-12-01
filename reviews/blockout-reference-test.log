@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Deck 1: 7139 reachable grid cells
+Deck 2: 6085 reachable grid cells
+Deck 3: 5186 reachable grid cells
+Deck 4: 6386 reachable grid cells
+Reference layout: 0 failures; 46 rooms, 100 beds, 30 stair transitions, physical reachability and scene entry checks

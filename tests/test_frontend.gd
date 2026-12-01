@@ -19,7 +19,9 @@ func capture(file: String) -> void:
 
 func _run() -> void:
 	var saves = root.get_node("SaveSlots")
-	saves.directory = "res://reviews/frontend-test"
+	saves.directory = "res://reviews/menu-flow-test"
+	for slot in range(1,4):
+		saves.delete_slot(slot)
 	DirAccess.make_dir_recursive_absolute(saves.directory)
 	var progress = root.get_node("CoreProgression")
 	progress.persistence_enabled = true
@@ -50,33 +52,40 @@ func _run() -> void:
 	await capture("frontend-slots")
 	screen._settings()
 	check(screen.settings_menu.visible,"Settings did not open")
+	await capture("menu-options-reference")
+	screen.settings_menu._draw_tab("Audio")
+	await capture("menu-options-audio")
 	screen.settings_menu.back()
 	check(not screen.settings_menu.visible,"Settings back failed")
 	screen._choose(1)
 	await scene_changed
 	check(current_scene.name == "FlyingLibertyMainHall","Slot did not enter ship")
-	change_scene_to_file("res://scenes/FlyingLibertySyncChamber.tscn")
+	change_scene_to_file("res://scenes/ui/StartScreen.tscn")
 	await scene_changed
-	current_scene.open_run_setup()
-	var setup = current_scene.run_setup
-	setup._select_route(0)
-	check(setup.start_button.disabled,"Unimplemented route selectable")
-	setup._select_route(1)
-	setup.robot_choice.select(2)
-	setup._robot_changed(2)
-	check(setup.selected_robot() == "heavy","Robot selection failed")
-	check(setup.start_button.disabled, "Heavy robot must disable start button")
-	await capture("frontend-sync")
-	setup.close_setup()
-	var menu = current_scene.get_node("ShipMenu")
-	menu.open_menu()
-	await capture("frontend-pause")
-	menu.resume()
-	var start = load("res://scenes/ui/StartScreen.tscn").instantiate()
-	root.add_child(start)
-	current_scene = start
+	var start = current_scene
 	start._choose(3)
+	check(start.page == "difficulty", "Empty slot must open difficulty selection")
+	await capture("menu-difficulty")
+	start._set_difficulty("hard",3)
+	await capture("menu-difficulty-hard")
+	start._begin_new()
 	await scene_changed
 	check(current_scene.name == "RoguelikeRun","Empty slot did not enter roguelike")
+	check(root.get_node("RunConfig").difficulty == "hard", "Difficulty not applied")
+	check(not saves.is_slot_empty(3), "New zero-progress save must be occupied")
+	check(saves.info(3).dives == 1, "First dive must be counted")
+	current_scene._load_room(1)
+	var saved_room: int = current_scene.room_index
+	saves.select_slot(3)
+	check(root.get_node("RunConfig").difficulty == "hard", "Difficulty not persisted")
+	change_scene_to_file("res://scenes/RoguelikeRun.tscn")
+	await scene_changed
+	check(current_scene.room_index == saved_room, "Checkpoint did not restore room")
+	root.get_node("RunConfig").difficulty = "daemon"
+	current_scene._finish(false)
+	await scene_changed
+	check(saves.is_slot_empty(3), "Hardcore death must remove save")
+	for slot in range(1,4):
+		saves.delete_slot(slot)
 	print("FRONTEND_FAILURES=",failures)
 	quit(1 if failures else 0)
