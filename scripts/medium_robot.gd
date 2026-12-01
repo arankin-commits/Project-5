@@ -38,7 +38,71 @@ var base_scale := Vector2(0.32, 0.32)
 var skills: Array[String] = []
 var cards: Array[String] = []
 var charge_speed_mult := 1.0
-var energy := 0.0
+var balance: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/weapon_balance.json"))
+var maximum_energy: float = float(balance.energy.maximum):
+	set(value):
+		maximum_energy = maxf(0.0, value)
+		energy = minf(energy, maximum_energy)
+var energy: float = float(balance.energy.initial):
+	set(value):
+		energy = clampf(value, 0.0, maximum_energy)
+var equipped_weapons: Array = balance.starting_weapons.duplicate()
+var weapon_states: Dictionary = {}
+var equipped_index := 0
+var swap_timer := 0.0
+var manual_charging := false
+var recharge_elapsed := 0.0
+var recharge_interrupted := false
+signal ranged_requested(origin: Vector2, direction: Vector2, shot: Dictionary)
+
+func weapon_data() -> Dictionary:
+	return balance.weapons[equipped_weapons[equipped_index]]
+
+func weapon_state() -> Dictionary:
+	var id: String = equipped_weapons[equipped_index]
+	if not weapon_states.has(id):
+		weapon_states[id] = {"ammo": int(balance.weapons[id].initial_ammo), "attack_cooldown": 0.0, "special_cooldown": 0.0}
+	return weapon_states[id]
+
+func add_ammunition(weapon_id: String, amount: int) -> void:
+	if not balance.weapons.has(weapon_id):
+		return
+	if not weapon_states.has(weapon_id):
+		weapon_states[weapon_id] = {"ammo": 0, "attack_cooldown": 0.0, "special_cooldown": 0.0}
+	weapon_states[weapon_id].ammo = clampi(int(weapon_states[weapon_id].ammo) + amount, 0, int(balance.weapons[weapon_id].ammo_capacity))
+
+func swap_weapon() -> bool:
+	if not controls_enabled or swap_timer > 0 or dash_timer > 0 or manual_charging or attack_pose > 0 or equipped_weapons.size() < 2:
+		return false
+	weapon_state().attack_cooldown = attack_cooldown
+	weapon_state().special_cooldown = special_cooldown
+	equipped_index = (equipped_index + 1) % equipped_weapons.size()
+	attack_cooldown = float(weapon_state().attack_cooldown)
+	special_cooldown = float(weapon_state().special_cooldown)
+	swap_timer = maxf(0.0, float(balance.swap_duration))
+	charging = false
+	charge_time = 0.0
+	combo = 0
+	return true
+
+func tick_recharge(held: bool, delta: float) -> void:
+	if not held:
+		recharge_interrupted = false
+	manual_charging = held and controls_enabled and dash_timer <= 0 and swap_timer <= 0 and not recharge_interrupted
+	if not manual_charging:
+		recharge_elapsed = 0.0
+		return
+	charging = false
+	charge_time = 0.0
+	var previous := recharge_elapsed
+	recharge_elapsed += delta
+	var startup: float = maxf(0.0, float(balance.energy.charge_startup))
+	var active_delta := maxf(0.0, recharge_elapsed-startup)-maxf(0.0, previous-startup)
+	energy += maxf(0.0, float(balance.energy.charge_per_second)) * active_delta
+
+func movement_speed() -> float:
+	return speed * (0.70 if manual_charging else 1.0)
+
 var charge_time := 0.0
 var charging := false
 var charged_strike := false
@@ -92,7 +156,7 @@ func configure_skills(unlocked: Array) -> void:
 	dash_charges = 2 if skills.has("double_dodge") else 1
 
 func gain_hit_energy() -> void:
-	energy = minf(100.0, energy + (10.0 if skills.has("energy_hit") else 5.0)*(0.6 if enemy_statuses.has("interference") else 1.0))
+	energy += float(weapon_data().hit_energy) * (2.0 if skills.has("energy_hit") else 1.0) * (0.6 if enemy_statuses.has("interference") else 1.0)
 
 func _ready() -> void:
 	collision_layer = 2
@@ -112,6 +176,11 @@ func _ready() -> void:
 	_update_visual(0.0)
 
 func _physics_process(delta: float) -> void:
+	swap_timer = maxf(0.0, swap_timer-delta)
+	for id in weapon_states:
+		weapon_states[id].attack_cooldown = maxf(0.0, float(weapon_states[id].attack_cooldown)-delta)
+		weapon_states[id].special_cooldown = maxf(0.0, float(weapon_states[id].special_cooldown)-delta)
+	tick_recharge(Input.is_action_pressed("recharge"), delta)
 	if controls_enabled:
 		_tick_enemy_statuses(delta)
 	dash_cooldown = maxf(0, dash_cooldown - delta)
@@ -139,10 +208,10 @@ func _physics_process(delta: float) -> void:
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if Input.is_action_just_pressed("dash"):
 		start_dash(input)
-	if Input.is_action_just_pressed("grapple") and grapple_cooldown <= 0:
+	if Input.is_action_just_pressed("grapple") and grapple_cooldown <= 0 and not manual_charging and swap_timer <= 0:
 		grapple_requested.emit(_aim_direction())
-	if Input.is_action_just_pressed("core_power"):
-		core_requested.emit()
+	if Input.is_action_just_pressed("swap_weapon"):
+		swap_weapon()
 	if dash_timer > 0:
 		dash_timer -= delta
 		if cards.has("light_speed"):
@@ -150,10 +219,12 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity = dash_direction * dash_speed
 	else:
-		velocity = input * speed
+		velocity = input * movement_speed()
 		if input.length_squared() > 0.01 and attack_pose <= 0:
 			facing = input
-		if skills.has("charged_attack"):
+		if manual_charging or swap_timer > 0:
+			pass
+		elif skills.has("charged_attack") and weapon_data().kind == "melee":
 			if Input.is_action_pressed("attack"):
 				charging = true
 				facing = _aim_direction()
@@ -180,8 +251,11 @@ func _physics_process(delta: float) -> void:
 func start_dash(direction: Vector2) -> bool:
 	if dash_cooldown <= 0:
 		dash_charges = 2 if skills.has("double_dodge") else 1
-	if not controls_enabled or dash_charges <= 0:
+	if not controls_enabled or dash_charges <= 0 or dash_timer > 0 or swap_timer > 0 or energy < maxf(0.0, float(balance.energy.dash_cost)):
 		return false
+	energy -= maxf(0.0, float(balance.energy.dash_cost))
+	manual_charging = false
+	recharge_elapsed = 0.0
 	dash_charges -= 1
 	dash_elapsed = 0
 	perfect_triggered = false
@@ -206,20 +280,38 @@ func start_dash(direction: Vector2) -> bool:
 	return true
 
 func perform_attack(direction: Vector2, heavy := false) -> bool:
-	if not controls_enabled or attack_cooldown > 0 or dash_timer > 0 or (heavy and special_cooldown > 0):
+	if not controls_enabled or manual_charging or swap_timer > 0 or attack_cooldown > 0 or dash_timer > 0 or (heavy and special_cooldown > 0):
 		return false
+	var data := weapon_data()
+	var cost := maxf(0.0, float(data.special_energy_cost if heavy else data.energy_cost))
+	var ammo_cost := maxi(0, int(data.special_ammo_cost)) if heavy else (1 if data.kind == "bullet" else 0)
+	var resources := weapon_state()
+	if energy < cost or int(resources.ammo) < ammo_cost:
+		return false
+	energy -= cost
+	resources.ammo = maxi(0, int(resources.ammo)-ammo_cost)
 	facing = direction.normalized() if direction.length_squared() > 0.01 else facing
 	combo = (combo % 3) + 1
 	combo_timer = 0.95
 	attack_pose = 0.19
-	attack_cooldown = 0.3 if combo < 3 else 0.4
-	var damage := 24.0 if combo < 3 else 36.0
-	var reach := 115.0
+	attack_cooldown = float(data.get("finisher_interval", data.attack_interval) if combo == 3 else data.attack_interval)
+	var damage := float(data.get("finisher_damage", data.damage) if combo == 3 else data.damage)
+	var reach := float(data.reach)
 	if heavy:
-		damage = 55
-		reach = 155
-		attack_cooldown = 0.55
-		special_cooldown = 1.8
+		damage = float(data.special_damage)
+		reach = float(data.special_reach)
+		attack_cooldown = float(data.special_interval)
+		special_cooldown = float(data.special_cooldown)
+	resources.attack_cooldown = attack_cooldown
+	resources.special_cooldown = special_cooldown
+	if data.kind == "bullet":
+		var shot: Dictionary = data.duplicate(true)
+		shot.damage = damage * combat_damage_multiplier()
+		shot.reach = reach
+		shot.hit_energy = float(data.hit_energy) * (2.0 if skills.has("energy_hit") else 1.0) if ammo_cost > 0 else 0.0
+		shot.stagger = balance.stagger.duplicate(true)
+		ranged_requested.emit(global_position, facing, shot)
+		return true
 	if charged_strike:
 		damage *= 2.0
 		reach = 155.0
@@ -249,6 +341,10 @@ func take_damage(amount: float, attacker: Node2D = null, is_projectile := false)
 		perfect_dodged.emit()
 	if not controls_enabled or invulnerability > 0 or (cards.has("light_speed") and dash_timer > 0):
 		return false
+	if manual_charging and bool(balance.energy.damage_interrupts_charge):
+		manual_charging = false
+		recharge_interrupted = true
+		recharge_elapsed = 0.0
 	invulnerability = 0.7
 	damaged.emit(amount, attacker, is_projectile)
 	return true

@@ -1,0 +1,37 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+SCRIPT ERROR: Invalid call. Nonexistent 'bool' constructor.
+   at: _ready (res://scripts/industrial_enemy.gd:47)
+   GDScript backtrace (most recent call first):
+       [0] _ready (res://scripts/industrial_enemy.gd:47)
+       [1] _spawn_wave (res://scripts/roguelike_run.gd:746)
+       [2] _load_room (res://scripts/roguelike_run.gd:701)
+       [3] _enter_tower (res://scripts/roguelike_run.gd:231)
+       [4] run_test (res://tests/test_tutorial_arrival.gd:37)
+SCRIPT ERROR: Invalid call. Nonexistent 'bool' constructor.
+   at: _ready (res://scripts/industrial_enemy.gd:47)
+   GDScript backtrace (most recent call first):
+       [0] _ready (res://scripts/industrial_enemy.gd:47)
+       [1] _spawn_wave (res://scripts/roguelike_run.gd:746)
+       [2] _load_room (res://scripts/roguelike_run.gd:701)
+       [3] _enter_tower (res://scripts/roguelike_run.gd:231)
+       [4] run_test (res://tests/test_tutorial_arrival.gd:37)
+SCRIPT ERROR: Invalid call. Nonexistent 'bool' constructor.
+   at: _ready (res://scripts/industrial_enemy.gd:47)
+   GDScript backtrace (most recent call first):
+       [0] _ready (res://scripts/industrial_enemy.gd:47)
+       [1] _spawn_wave (res://scripts/roguelike_run.gd:746)
+       [2] _load_room (res://scripts/roguelike_run.gd:701)
+       [3] _ready (res://scripts/roguelike_run.gd:184)
+       [4] run_test (res://tests/test_tutorial_arrival.gd:49)
+SCRIPT ERROR: Invalid call. Nonexistent 'bool' constructor.
+   at: _ready (res://scripts/industrial_enemy.gd:47)
+   GDScript backtrace (most recent call first):
+       [0] _ready (res://scripts/industrial_enemy.gd:47)
+       [1] _spawn_wave (res://scripts/roguelike_run.gd:746)
+       [2] _load_room (res://scripts/roguelike_run.gd:701)
+       [3] _ready (res://scripts/roguelike_run.gd:184)
+       [4] run_test (res://tests/test_tutorial_arrival.gd:49)
+Tutorial arrival checks: PASS

@@ -44,6 +44,8 @@ func _ready() -> void:
 	custom_attack_warning = true
 	kind = "brute" if design.role in ["AOE","Shield"] else "crawler"
 	super._ready()
+	elite = design.get("is_elite", false) == true
+	stagger_resistance = float(design.get("stagger_resistance", 0.0))
 	display_name = design.name
 	moves = ability_catalog["industrial_%02d" % int(design.id)]
 	health = float(design.hp)

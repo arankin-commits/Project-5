@@ -36,6 +36,22 @@ var custom_attack_warning := false
 var is_in_knockback := false
 var is_dead := false
 var enemy_size := "Medium"
+var elite := false
+var stagger_resistance := 0.0
+
+func try_weapon_stagger(rules: Dictionary) -> bool:
+	if health <= 0 or is_dead:
+		return false
+	if kind == "boss" and not bool(rules.get("boss_eligible", false)):
+		return false
+	if elite and health > max_health * float(rules.elite_health_ratio):
+		return false
+	var resistance := clampf(stagger_resistance + float(rules.resistance) + elemental_state.cc_resistance, 0.0, 1.0)
+	var duration := maxf(0.0, float(rules.duration)) * (1.0-resistance)
+	if duration <= 0:
+		return false
+	wall_stun_timer = maxf(wall_stun_timer, duration)
+	return true
 var elemental_state := ElementalSystem.StatusState.new()
 var toxin_tick_timer := 0.0
 

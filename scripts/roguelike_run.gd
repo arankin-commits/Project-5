@@ -126,6 +126,7 @@ var charging_tempest_energy := 0.0
 var reroll_used := false
 var arrival_pending := true
 var arrival_time := 0.0
+var interact_press_time := -1
 const ARRIVAL := preload("res://scripts/tutorial_arrival.gd")
 
 func _ready() -> void:
@@ -142,6 +143,9 @@ func _ready() -> void:
 	health = maximum_health
 	progression = get_node("/root/CoreProgression")
 	player.configure_skills(progression.unlocked_skills)
+	var inventory := preload("res://scripts/weapon_inventory.gd").new()
+	inventory.player = player
+	add_child(inventory)
 	nanobot_healing = progression.rank("nanobots") * 5
 	wall_damage_bonus = progression.rank("wall") * 0.15
 	var stats: Dictionary = config.call("robot_stats")
@@ -153,6 +157,7 @@ func _ready() -> void:
 	player.core_requested.connect(use_core_power)
 	player.perfect_dodged.connect(_on_perfect_dodge)
 	player.attack_requested.connect(_on_attack)
+	player.ranged_requested.connect(_on_ranged_attack)
 	player.damaged.connect(_on_damage)
 	player.dashed.connect(func(): _effect(player.position, "ring", 55, Color("73f7e4")))
 	player.dashed.connect(func(): $Audio.play_cue("dash"))
@@ -454,7 +459,7 @@ func _on_reroll_requested() -> void:
 					"is_element_card": true
 				})
 		elif config.is_element_reward(promised):
-			reward_choices.append({"id":promised,"name":element.to_upper()+" CORE","description":"Bind %s core\nQ / 25 energy" % element})
+			reward_choices.append({"id":promised,"name":element.to_upper()+" CORE","description":"Bind %s core\nSpecial attacks apply equipped cores" % element})
 		else:
 			var bonus_text := "+45% (High Rarity)" if trap_buff_active else "+25%"
 			reward_choices.append({"id":promised,"name":element.to_upper()+" UPGRADE","description":"Enhance %s core power\n%s effectiveness" % [element, bonus_text]})
@@ -861,11 +866,20 @@ func _process(delta: float) -> void:
 	$Camera2D.offset = Vector2(sin(elapsed*91),cos(elapsed*107))*camera_shake if get_node("/root/GameSettings").screen_shake else Vector2.ZERO
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("interact"):
+		if not event.is_echo():
+			interact_press_time = Time.get_ticks_msec()
+		return
+	if event.is_action_released("interact"):
+		var tap := interact_press_time >= 0 and Time.get_ticks_msec()-interact_press_time <= 300
+		interact_press_time = -1
+		if not tap:
+			return
 	if arrival_pending:
-		if event.is_action_pressed("interact"):
+		if event.is_action_released("interact"):
 			_enter_tower()
 		return
-	if event.is_action_pressed("interact"):
+	if event.is_action_released("interact"):
 		if is_instance_valid(reward_item) and not reward_collected and player.position.distance_to(reward_item.position) <= 85:
 			activate_reward_item()
 			get_viewport().set_input_as_handled()
@@ -943,6 +957,18 @@ func _spawn_player_rock(origin_pos: Vector2, shoot_dir: Vector2, rock_dmg: float
 	rock.effects_callback = Callable(self, "_effect")
 	$Projectiles.add_child(rock)
 
+func _on_ranged_attack(origin: Vector2, direction: Vector2, shot: Dictionary) -> void:
+	if state not in ["combat", "arrival", "exit", "reward"]:
+		return
+	var bullet := preload("res://scripts/player_bullet.gd").new()
+	bullet.position = origin
+	bullet.direction = direction
+	bullet.shot = shot
+	bullet.shooter = player
+	bullet.enemies = enemies
+	$Projectiles.add_child(bullet)
+	$Audio.play_cue("strike")
+
 func _on_attack(origin: Vector2, direction: Vector2, damage: float, reach: float, heavy: bool) -> void:
 	if state != "combat":
 		return
@@ -1001,9 +1027,9 @@ func _on_attack(origin: Vector2, direction: Vector2, damage: float, reach: float
 			hit_damage *= 1.0 + wall_damage_bonus
 		if enemy.call("is_backstab", origin):
 			hit_damage *= float(player.get("backstab_multiplier"))
+		enemy.try_weapon_stagger(player.balance.stagger)
 		enemy.call("take_damage",hit_damage,direction,180.0 if player.charged_strike else (65.0 if heavy else 12.0), "regular", "slam" if heavy else "regular")
 		struck_enemies.append(enemy)
-		player.gain_hit_energy()
 
 		_effect(enemy.position-Vector2(0,35),"burst",35,Color("ffe0a0"))
 		camera_shake = 3 if not heavy else 6
@@ -1335,7 +1361,7 @@ func _check_clear() -> void:
 						})
 				elif config.is_element_reward(promised):
 					reward_choices.append({"id":promised,"name":element.to_upper()+" CORE","description":"Bind %s core
-Q / 25 energy" % element})
+Special attacks apply equipped cores" % element})
 				else:
 					var bonus_text := "+45% (High Rarity)" if trap_buff_active else "+25%"
 					reward_choices.append({"id":promised,"name":element.to_upper()+" UPGRADE","description":"Enhance %s core power
@@ -1380,7 +1406,7 @@ Q / 25 energy" % element})
 				"earth": "Heavy defense, constructs & rocks",
 				"toxin": "Corrosive poison & damage over time"
 			}.get(element, "Elemental power")
-			reward_choices[0] = {"id": "core_" + element, "name": element.to_upper() + " CORE", "description": "%s\nBind slot %d/%d\nQ / 25 energy" % [effect_text, config.core_elements.size() + 1, config.core_limit]}
+			reward_choices[0] = {"id": "core_" + element, "name": element.to_upper() + " CORE", "description": "%s\nBind slot %d/%d\nSpecial attacks apply equipped cores" % [effect_text, config.core_elements.size() + 1, config.core_limit]}
 	reward_collected = false
 	door_exit_warned = false
 	player.set("controls_enabled", true)
@@ -1553,9 +1579,9 @@ func use_grapple(direction: Vector2) -> bool:
 	return true
 
 func use_core_power() -> bool:
-	if state != "combat" or not player.controls_enabled or player.energy < 25 or player.core_cooldown > 0 or config.core_elements.is_empty():
+	if state != "combat" or not player.controls_enabled or player.manual_charging or player.swap_timer > 0 or player.energy < maxf(0.0, float(player.balance.energy.core_cost)) or player.core_cooldown > 0 or config.core_elements.is_empty():
 		return false
-	player.energy -= 25
+	player.energy -= maxf(0.0, float(player.balance.energy.core_cost))
 	player.core_cooldown = 1.0
 	for element in config.core_elements:
 		var tint: Color = CORE_TINTS.get(element, Color("ff9955"))

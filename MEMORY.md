@@ -1,5 +1,16 @@
 # Project Memory
 
+## Weapon Resources and Controls (December 2026)
+
+- Ranged ammunition weapons deal damage and recover energy on successful hits, once at most per ammunition round. Finite ammo prevents unlimited use. Misses and zero-damage hits grant no recovery.
+- Holding R manually recharges energy without ammo, blocks offensive attacks, and multiplies otherwise applicable movement speed by 0.70 without changing base speed. This is distinct from charging a melee strike.
+- Encourage swaps based on enemy types, ammunition, remaining energy, and offensive/defensive needs. Preserve weapon states, ammo, and cooldowns when swapping and saving.
+- Controls: WASD movement; LMB basic attack; RMB special; Space dash/dodge; Q weapon swap; hold R recharge; tap E interact; Tab inventory; Esc menu. Q replaces the old core-burst binding. Equipped core effects remain part of attacks; F remains optional grapple.
+- Interaction is distinct from charging: run interactions activate only on short E release; holding E does not interact.
+- Energy stays between zero and maximum capacity; ammunition never falls below zero. Validate resources before activation, consume once per successful activation, and consume nothing for failed activations. Evaluate stagger eligibility independently from damage eligibility.
+- Weapon and energy stats live in `data/weapon_balance.json`. Every current balancing value is provisional, including the starting blade/repeater loadout. Keep values configurable for equipment, elements, and future upgrades.
+- Unfinalized: individual damage and attack speed; energy-versus-bullet damage; ammunition capacities, acquisition, and types; elite stagger health thresholds; stagger duration/resistance; swap animation duration; inventory storage capacity/replacement duration; dash and individual special energy costs; charging startup; damage interrupting charging; bullet specials consuming ammo in addition to energy. Do not treat defaults as permanent or invent finalized acquisition/replacement rules.
+
 ## Map Rules
 
 - **Reward Previews.** Every exit displays a symbol showing the exact reward or encounter waiting in the next room. Standard rooms offer up to four exits to choose from. [1, 2]
