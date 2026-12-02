@@ -2,7 +2,7 @@
 
 Launch Godot 4.7.2, open `scenes/RoguelikeRun.tscn`, and press F6. The normal route remains Main Hall -> first top door -> Sync Pod -> E -> Start Roguelike Run. Medium is the only unlocked frame. The ship, core terminal, cockpit, and existing transitions are unchanged by this remake.
 
-WASD moves at normalized speed. LMB attacks toward the cursor; J attacks in the facing direction. The third consecutive strike is stronger. RMB/K performs a radial heavy strike with a cooldown. Space dashes in the movement direction (or facing while standing), respects solid geometry, and grants brief invulnerability. E advances only near the teal lift marker after all waves are defeated and a salvage reward has been selected. Esc pauses; F3 shows room and furniture collision boundaries. No extra door artwork was added.
+WASD moves at normalized speed. LMB fires Energy Blast toward the cursor. Hold R to restore energy at 15 per second while walking at 70% speed. J strikes in the facing direction, and the third consecutive strike is stronger. RMB/K performs a radial heavy strike with a cooldown. Space dashes in the movement direction (or facing while standing), respects solid geometry, and grants brief invulnerability. E advances only near the teal lift marker after all waves are defeated and a salvage reward has been selected. Esc pauses. F3 shows room and furniture collision boundaries.
 
 | Room | Encounter | Environment |
 | --- | --- | --- |

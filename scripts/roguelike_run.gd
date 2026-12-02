@@ -9,6 +9,7 @@ const MAINTENANCE_ROOM := preload("res://scripts/maintenance_room.gd")
 const BLOCKOUT_ROOM := preload("res://scripts/blockout_room.gd")
 const ROOM_POOL := preload("res://scripts/room_pool.gd")
 const PROJECTILE := preload("res://scripts/run_projectile.gd")
+const ENERGY_BLAST := preload("res://scripts/energy_blast.gd")
 const PLAYER_ROCK := preload("res://scripts/player_rock_projectile.gd")
 const EFFECT := preload("res://scripts/run_effect.gd")
 const Space := preload("res://scripts/boiler_space.gd")
@@ -726,6 +727,26 @@ func _spawn_summons(summoner: CharacterBody2D, key: String, count: int) -> void:
 			enemy.visual.scale *= .7
 			summoner.visual.scale *= .7
 		_effect(point,"ring",40,Color("c998ff"))
+
+func _physics_process(_delta: float) -> void:
+	if state == "combat" and Input.is_action_pressed("energy_blast"):
+		_fire_energy_blast()
+
+func _fire_energy_blast() -> void:
+	var origin: Vector2 = player.global_position
+	var direction := origin.direction_to(player.get_global_mouse_position())
+	if direction.is_zero_approx():
+		direction = player.facing
+	var damage: float = player.spend_blast_energy()
+	if damage <= 0.0:
+		return
+	var blast := ENERGY_BLAST.new()
+	blast.damage = damage
+	blast.velocity = direction * (650.0 if player.skills.has("energy_hit") else 520.0)
+	blast.enemy_hit.connect(player.gain_hit_energy)
+	$Projectiles.add_child(blast)
+	blast.global_position = origin
+	$Audio.play_cue("strike")
 
 func _process(delta: float) -> void:
 	player_armor_cooldown = maxf(0.0, player_armor_cooldown - delta)

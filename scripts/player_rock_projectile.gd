@@ -33,7 +33,7 @@ func _physics_process(delta: float) -> void:
 	# Deflect enemy projectiles
 	if is_instance_valid(projectiles_node):
 		for proj in projectiles_node.get_children():
-			if is_instance_valid(proj) and proj != self and proj.global_position.distance_to(global_position) < 30.0:
+			if is_instance_valid(proj) and proj != self and not proj.is_in_group("player_projectile") and proj.global_position.distance_to(global_position) < 30.0:
 				if effects_callback.is_valid():
 					effects_callback.call(proj.global_position, "rocksplosion", 35.0, Color("c89650"))
 				proj.queue_free()

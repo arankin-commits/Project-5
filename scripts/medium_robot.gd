@@ -17,6 +17,14 @@ const SLAM_RADIUS := 3.0 * PIXELS_PER_METER
 const MOMENTUM_SLAM_RADIUS := 5.0 * PIXELS_PER_METER
 const SLAM_DAMAGE := 30.0
 const MOMENTUM_SLAM_DAMAGE := 50.0
+const MAX_ENERGY := 100.0
+const BLAST_COST := 10.0
+const BLAST_COOLDOWN := 0.5
+const BLAST_BOOST_THRESHOLD := 75.0
+const BLAST_PROPULSION_DISTANCE := 45.0
+const BLAST_PROPULSION_WINDOW := 0.25
+const RECHARGE_RATE := 15.0
+const RECHARGE_MOVE_MULTIPLIER := 0.7
 
 signal attack_requested(origin: Vector2, direction: Vector2, damage: float, reach: float, heavy: bool)
 signal damaged(amount: float, attacker: Node2D, is_projectile: bool)
@@ -54,7 +62,10 @@ var base_scale := Vector2(0.32, 0.32)
 var skills: Array[String] = []
 var cards: Array[String] = []
 var charge_speed_mult := 1.0
-var energy := 0.0
+var energy := MAX_ENERGY
+var blast_cooldown := 0.0
+var blast_propulsion_timer := 0.0
+var recharging_energy := false
 var charge_time := 0.0
 var charging := false
 var charged_strike := false
@@ -112,7 +123,20 @@ func configure_skills(unlocked: Array) -> void:
 	dash_charges = 2 if skills.has("double_dodge") else 1
 
 func gain_hit_energy() -> void:
-	energy = minf(100.0, energy + (10.0 if skills.has("energy_hit") else 5.0)*(0.6 if enemy_statuses.has("interference") else 1.0))
+	energy = minf(MAX_ENERGY, energy + (10.0 if skills.has("energy_hit") else 5.0)*(0.6 if enemy_statuses.has("interference") else 1.0))
+
+func spend_blast_energy() -> float:
+	if not controls_enabled or blast_cooldown > 0.00001 or energy < BLAST_COST or grapple_active or dash_timer > 0.0:
+		return 0.0
+	var damage := 30.0 if energy >= BLAST_BOOST_THRESHOLD else 20.0
+	if skills.has("charged_attack"):
+		damage += 5.0
+	energy -= BLAST_COST
+	blast_cooldown = BLAST_COOLDOWN
+	if blast_propulsion_timer > 0.0:
+		move_and_collide(dash_direction * BLAST_PROPULSION_DISTANCE)
+		blast_propulsion_timer = 0.0
+	return damage * combat_damage_multiplier()
 
 func _ready() -> void:
 	collision_layer = 2
@@ -145,6 +169,8 @@ func _physics_process(delta: float) -> void:
 	ground_slam_cooldown = maxf(0, ground_slam_cooldown - delta)
 	core_cooldown = maxf(0, core_cooldown - delta)
 	attack_cooldown = maxf(0, attack_cooldown - delta)
+	blast_cooldown = maxf(0.0, blast_cooldown - delta)
+	blast_propulsion_timer = maxf(0.0, blast_propulsion_timer - delta)
 	special_cooldown = maxf(0, special_cooldown - delta)
 	invulnerability = maxf(0, invulnerability - delta)
 	combo_timer = maxf(0, combo_timer - delta)
@@ -155,11 +181,16 @@ func _physics_process(delta: float) -> void:
 		clear_grapple_state()
 		velocity = Vector2.ZERO
 		dash_timer = 0
+		blast_propulsion_timer = 0.0
+		recharging_energy = false
 		charging = false
 		charge_time = 0
 		_update_visual(delta)
 		return
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	recharging_energy = Input.is_action_pressed("energy_recharge")
+	if recharging_energy:
+		energy = minf(MAX_ENERGY, energy + RECHARGE_RATE * delta)
 	if Input.is_action_just_pressed("dash"):
 		start_dash(input)
 	if Input.is_action_just_pressed("grapple") and grapple_cooldown <= 0:
@@ -179,25 +210,25 @@ func _physics_process(delta: float) -> void:
 			# Spend only the remaining dash time on the final physics step.
 			velocity = dash_direction * dash_speed * minf(1.0, dash_timer / delta)
 		dash_timer = maxf(0.0, dash_timer - delta)
+		if dash_timer == 0.0:
+			blast_propulsion_timer = BLAST_PROPULSION_WINDOW
 	else:
 		velocity = input * speed
+		if recharging_energy:
+			velocity *= RECHARGE_MOVE_MULTIPLIER
 		if input.length_squared() > 0.01 and attack_pose <= 0:
 			facing = input
 		if skills.has("charged_attack"):
 			if Input.is_action_pressed("attack"):
 				charging = true
-				facing = _aim_direction()
 				if cards.has("electric_energy") or charge_speed_mult > 1.0:
 					velocity = Vector2.ZERO
 				var mult: float = 3.0 if cards.has("electric_energy") else charge_speed_mult
 				charge_time = minf(1.2, charge_time + delta * mult)
 			elif charging:
-				release_charge(_aim_direction())
+				release_charge(facing)
 		elif Input.is_action_pressed("attack"):
-			var direction := facing
-			if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-				direction = global_position.direction_to(get_global_mouse_position())
-			perform_attack(direction)
+			perform_attack(facing)
 		if Input.is_action_just_pressed("special"):
 			var direction := facing
 			if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
@@ -314,9 +345,6 @@ func perform_attack(direction: Vector2, heavy := false) -> bool:
 
 func combat_damage_multiplier() -> float:
 	return damage_multiplier * (1.25 if perfect_damage_timer > 0 else 1.0) * (0.75 if enemy_statuses.has("weaken") else 1.0)
-
-func _aim_direction() -> Vector2:
-	return global_position.direction_to(get_global_mouse_position()) if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) else facing
 
 func release_charge(direction: Vector2) -> bool:
 	charged_strike = skills.has("charged_attack") and charge_time >= 0.6

@@ -77,7 +77,7 @@ func _ready() -> void:
 	objective = label("",14,Color("b3d9d0"))
 	objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right.add_child(objective)
-	footer = label("WASD  Move     LMB / J  Strike     RMB / K  Heavy strike     SPACE  Dash     E  Slam / Interact     ESC  Pause",14,Color("e1cba9"))
+	footer = label("WASD  Move     LMB  Blast     R  Recharge     J  Strike     RMB / K  Heavy     SPACE  Dash     E  Slam / Interact     ESC  Pause",14,Color("e1cba9"))
 	footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	footer.offset_top = -34
 	footer.offset_bottom = -8
