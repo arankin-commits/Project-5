@@ -39,6 +39,24 @@ var enemy_size := "Medium"
 var elite := false
 var stagger_resistance := 0.0
 
+func hitbox_radius() -> float:
+	if kind == "boss":
+		return 38.0
+	match enemy_size.to_lower().strip_edges():
+		"tiny": return 14.0
+		"small": return 18.0
+		"large": return 26.0
+		_: return 20.0
+
+func hitbox_height() -> float:
+	if kind == "boss":
+		return 115.0
+	match enemy_size.to_lower().strip_edges():
+		"tiny": return 48.0
+		"small": return 72.0
+		"large": return 95.0
+		_: return 75.0
+
 func try_weapon_stagger(rules: Dictionary) -> bool:
 	if health <= 0 or is_dead:
 		return false
@@ -408,7 +426,7 @@ func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO, push_distance
 	if health <= 0:
 		_die()
 		return
-	if knockback.length_squared() > 0:
+	if knockback.length_squared() > 0 and push_distance > 0:
 		apply_knockback(knockback, push_distance, knockback_source)
 	if is_instance_valid(self) and not is_queued_for_deletion():
 		queue_redraw()

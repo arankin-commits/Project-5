@@ -10,9 +10,19 @@ var rotation_speed := 8.0
 var enemies_node: Node2D = null
 var projectiles_node: Node2D = null
 var effects_callback: Callable
+var last_hit_enemy: Node = null
 
 func _ready() -> void:
 	z_index = 6
+
+func _is_enemy_projectile(proj: Node) -> bool:
+	if proj == self or not is_instance_valid(proj):
+		return false
+	if proj.get("target") == origin_player and origin_player != null:
+		if proj.get("spec") is Dictionary:
+			return str(proj.spec.get("kind", "")) in ["shot", "hook"]
+		return true
+	return false
 
 func _physics_process(delta: float) -> void:
 	lifetime -= delta
@@ -33,7 +43,7 @@ func _physics_process(delta: float) -> void:
 	# Deflect enemy projectiles
 	if is_instance_valid(projectiles_node):
 		for proj in projectiles_node.get_children():
-			if is_instance_valid(proj) and proj != self and proj.global_position.distance_to(global_position) < 30.0:
+			if _is_enemy_projectile(proj) and Geometry2D.get_closest_point_to_segment(proj.global_position, global_position, next).distance_to(proj.global_position) < 30.0:
 				if effects_callback.is_valid():
 					effects_callback.call(proj.global_position, "rocksplosion", 35.0, Color("c89650"))
 				proj.queue_free()
@@ -42,13 +52,20 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(enemies_node):
 		for enemy in enemies_node.get_children():
 			if is_instance_valid(enemy) and enemy.get("health") > 0:
-				if enemy.global_position.distance_to(global_position) < 32.0:
+				if returning and enemy == last_hit_enemy:
+					continue
+				var height := float(enemy.hitbox_height()) if enemy.has_method("hitbox_height") else 75.0
+				var radius := (float(enemy.hitbox_radius()) if enemy.has_method("hitbox_radius") else 20.0) + 12.0
+				var closest := Geometry2D.get_closest_points_between_segments(global_position, next, enemy.global_position, enemy.global_position + Vector2(0.0, -height))
+				if closest[0].distance_to(closest[1]) <= radius:
+					last_hit_enemy = enemy
 					enemy.call("take_damage", damage, velocity.normalized(), 35.0, "earth")
 					if effects_callback.is_valid():
 						effects_callback.call(global_position, "rocksplosion", 50.0, Color("c89650"))
 					if can_return and not returning:
 						returning = true
 						damage *= 0.5
+						global_position = next
 						return
 					queue_free()
 					return

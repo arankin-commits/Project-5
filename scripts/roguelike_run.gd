@@ -1016,7 +1016,8 @@ func _on_attack(origin: Vector2, direction: Vector2, damage: float, reach: float
 		if enemy.get("health") <= 0:
 			continue
 		var offset: Vector2 = enemy.position-origin
-		var extra := 45.0 if enemy.get("kind") == "boss" else 15.0
+		var extra := float(enemy.hitbox_radius()) if enemy.has_method("hitbox_radius") else (45.0 if enemy.get("kind") == "boss" else 15.0)
+		extra = maxf(extra, 45.0 if enemy.get("kind") == "boss" else 15.0)
 		if offset.length() > reach+extra:
 			continue
 		if not heavy and offset.length() > 15 and offset.normalized().dot(direction) < 0.2:
@@ -1565,7 +1566,7 @@ func use_grapple(direction: Vector2) -> bool:
 		if enemy.health <= 0 or enemy.kind == "boss" or (enemy.kind == "brute" and not player.skills.has("heavy_grapple")):
 			continue
 		var offset: Vector2 = enemy.position - player.position
-		if offset.length() < nearest and offset.normalized().dot(direction.normalized()) > 0.65:
+		if offset.length() < nearest and (offset.length() < 24.0 or offset.normalized().dot(direction.normalized()) > 0.65):
 			if get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(player.position, enemy.position, 1)).is_empty():
 				target = enemy
 				nearest = offset.length()
@@ -1576,11 +1577,12 @@ func use_grapple(direction: Vector2) -> bool:
 	if player_model != null:
 		player_model.react("Grapple_Launch_Retract", duration)
 	var origin: Vector2 = player.arm_origin("left")
-	var endpoint := target.position if target != null else origin + direction.normalized()*nearest
-	var wall := get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(origin,endpoint,9))
+	var endpoint := target.position + Vector2(0, -32) if target != null else origin + direction.normalized() * nearest
+	var floor_target := target.position if target != null else player.position + direction.normalized() * nearest
+	var wall := get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(player.position, floor_target, 1))
 	if not wall.is_empty():
-		endpoint = wall.position
-		if target != null and origin.distance_to(endpoint) < origin.distance_to(target.position)-20:
+		endpoint = origin + (wall.position - player.position)
+		if target != null and player.position.distance_to(wall.position) < player.position.distance_to(target.position) - 20.0:
 			target = null
 	var line := Line2D.new()
 	line.points = PackedVector2Array([origin, origin])

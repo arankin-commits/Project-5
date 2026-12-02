@@ -61,6 +61,7 @@ func run_checks() -> void:
 	check(not enemy.try_weapon_stagger(player.balance.stagger), "Healthy elite staggered")
 	enemy.health = enemy.max_health*0.2
 	check(enemy.try_weapon_stagger(player.balance.stagger), "Wounded elite failed stagger")
+	enemy.wall_stun_timer = 0
 	player.energy = 0
 	var bullet = load("res://scripts/player_bullet.gd").new()
 	bullet.shot = shots[0]
@@ -68,6 +69,7 @@ func run_checks() -> void:
 	root.add_child(bullet)
 	bullet.set_physics_process(false)
 	bullet.resolve_hit(enemy)
+	check(enemy.wall_stun_timer == 0, "Bullet hit staggered enemy")
 	var gained: float = player.energy
 	bullet.resolve_hit(enemy)
 	check(gained > 0 and player.energy == gained, "Round recovery duplicated or missing")
@@ -82,7 +84,7 @@ func run_checks() -> void:
 	enemy.is_dead = false
 	enemy.wall_stun_timer = 0
 	no_damage.resolve_hit(enemy)
-	check(enemy.wall_stun_timer > 0 and player.energy == gained, "Stagger must be independent of damage/recovery")
+	check(enemy.wall_stun_timer == 0 and player.energy == gained, "Zero-damage bullet applied stagger or energy recovery")
 	player.free()
 	enemy.free()
 	await process_frame

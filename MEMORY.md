@@ -6,6 +6,8 @@
 
 ## Weapon Resources and Controls (December 2026)
 
+- **Bullets do not stagger enemies.** Bullet and energy-cannon projectile impacts deal damage without applying weapon stagger or zero-distance knockback stun. Keep damage and qualifying ammunition-hit energy recovery intact; melee/grapple stagger and explicit elemental status effects are separate mechanics.
+
 - **Robot arms:** The robot's right arm is an energy cannon; its left arm is the grapple. Fire energy projectiles from the right arm and the grapple cable from the left. Use the supplied `Energy_Cannon_Fire` and `Grapple_Launch_Retract` clips on each accepted activation, including grapple misses. Q switches between the right cannon arm and left grapple arm. Basic/special attack inputs use the equipped arm. There is no player Aether Repeater and no F shortcut bypassing arm selection. The legacy `energy_blade` save ID now represents the energy cannon, preserving existing equipped slots and resources.
 
 - Ranged ammunition weapons deal damage and recover energy on successful hits, once at most per ammunition round. Finite ammo prevents unlimited use. Misses and zero-damage hits grant no recovery.

@@ -1,0 +1,4607 @@
+{
+  "title": "Iron \u2014 enemy salvage model pack",
+  "source": "enemy_combat_lab_reactions.html (latest existing 30 enemy animation lab)",
+  "scale": "Original game geometry: 1 source unit = 0.024 m, as in animated enemy GLBs. +Y up, +Z donor forward.",
+  "status": "Candidate drops, not a finalized loot table; no probabilities or balance values assigned.",
+  "asset_count": 164,
+  "categories": {
+    "equipment": 37,
+    "limbs": 102,
+    "armed_arms": 19,
+    "salvage": 6
+  },
+  "assets": [
+    {
+      "name": "Energy sword",
+      "source_enemy": "Cutter Sentry",
+      "source_enemy_id": 1,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Standalone equipment in original donor idle pose.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4851,
+        0.4133,
+        0.7488
+      ],
+      "bounds_min_m": [
+        -0.0654,
+        -0.3527,
+        -0.0785
+      ],
+      "bounds_max_m": [
+        0.4197,
+        0.0606,
+        0.6703
+      ],
+      "triangles": 116,
+      "static": true,
+      "file": "01_cutter_sentry/equipment/energy_sword.glb"
+    },
+    {
+      "name": "Round shield",
+      "source_enemy": "Cutter Sentry",
+      "source_enemy_id": 1,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": false,
+      "notes": "Secondary visible equipment. Slot and stats are provisional.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3903,
+        0.3888,
+        0.1527
+      ],
+      "bounds_min_m": [
+        -0.2151,
+        -0.1944,
+        0.03
+      ],
+      "bounds_max_m": [
+        0.1752,
+        0.1944,
+        0.1827
+      ],
+      "triangles": 356,
+      "static": true,
+      "file": "01_cutter_sentry/equipment/round_shield.glb"
+    },
+    {
+      "name": "Sensor head",
+      "source_enemy": "Cutter Sentry",
+      "source_enemy_id": 1,
+      "candidate_slot": "head",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2793,
+        0.3368,
+        0.247
+      ],
+      "bounds_min_m": [
+        -0.1396,
+        -0.0732,
+        -0.1032
+      ],
+      "bounds_max_m": [
+        0.1396,
+        0.2637,
+        0.1438
+      ],
+      "triangles": 680,
+      "static": true,
+      "file": "01_cutter_sentry/limbs/sensor_head.glb"
+    },
+    {
+      "name": "Left leg",
+      "source_enemy": "Cutter Sentry",
+      "source_enemy_id": 1,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1973,
+        0.9552,
+        0.4514
+      ],
+      "bounds_min_m": [
+        -0.1372,
+        -0.8904,
+        -0.2424
+      ],
+      "bounds_max_m": [
+        0.0601,
+        0.0648,
+        0.209
+      ],
+      "triangles": 712,
+      "static": true,
+      "file": "01_cutter_sentry/limbs/left_leg.glb"
+    },
+    {
+      "name": "Left arm",
+      "source_enemy": "Cutter Sentry",
+      "source_enemy_id": 1,
+      "candidate_slot": "left arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3044,
+        0.5171,
+        0.4588
+      ],
+      "bounds_min_m": [
+        -0.2061,
+        -0.3887,
+        -0.1062
+      ],
+      "bounds_max_m": [
+        0.0983,
+        0.1284,
+        0.3526
+      ],
+      "triangles": 1104,
+      "static": true,
+      "file": "01_cutter_sentry/limbs/left_arm.glb"
+    },
+    {
+      "name": "Left arm with Round shield",
+      "source_enemy": "Cutter Sentry",
+      "source_enemy_id": 1,
+      "candidate_slot": "left arm",
+      "category": "armed_arms",
+      "is_signature_candidate": false,
+      "notes": "Original arm and weapon together; shoulder pivot. Uses original donor pose.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4103,
+        0.6587,
+        0.59
+      ],
+      "bounds_min_m": [
+        -0.3121,
+        -0.5303,
+        -0.1062
+      ],
+      "bounds_max_m": [
+        0.0983,
+        0.1284,
+        0.4838
+      ],
+      "triangles": 1460,
+      "static": true,
+      "file": "01_cutter_sentry/armed_arms/left_arm_with_round_shield.glb"
+    },
+    {
+      "name": "Right leg",
+      "source_enemy": "Cutter Sentry",
+      "source_enemy_id": 1,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1979,
+        0.9552,
+        0.3817
+      ],
+      "bounds_min_m": [
+        -0.0607,
+        -0.8904,
+        -0.0632
+      ],
+      "bounds_max_m": [
+        0.1372,
+        0.0648,
+        0.3186
+      ],
+      "triangles": 712,
+      "static": true,
+      "file": "01_cutter_sentry/limbs/right_leg.glb"
+    },
+    {
+      "name": "Right arm",
+      "source_enemy": "Cutter Sentry",
+      "source_enemy_id": 1,
+      "candidate_slot": "right arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3158,
+        0.6131,
+        0.423
+      ],
+      "bounds_min_m": [
+        -0.0983,
+        -0.4847,
+        -0.1904
+      ],
+      "bounds_max_m": [
+        0.2175,
+        0.1284,
+        0.2326
+      ],
+      "triangles": 1104,
+      "static": true,
+      "file": "01_cutter_sentry/limbs/right_arm.glb"
+    },
+    {
+      "name": "Right arm with Energy sword",
+      "source_enemy": "Cutter Sentry",
+      "source_enemy_id": 1,
+      "candidate_slot": "right arm",
+      "category": "armed_arms",
+      "is_signature_candidate": false,
+      "notes": "Original arm and weapon together; shoulder pivot. Uses original donor pose.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.6629,
+        0.913,
+        1.0418
+      ],
+      "bounds_min_m": [
+        -0.0983,
+        -0.7847,
+        -0.1904
+      ],
+      "bounds_max_m": [
+        0.5647,
+        0.1284,
+        0.8514
+      ],
+      "triangles": 1220,
+      "static": true,
+      "file": "01_cutter_sentry/armed_arms/right_arm_with_energy_sword.glb"
+    },
+    {
+      "name": "Armored gauntlet",
+      "source_enemy": "Boiler Bruiser",
+      "source_enemy_id": 2,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Standalone equipment in original donor idle pose.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.33,
+        0.264,
+        0.21
+      ],
+      "bounds_min_m": [
+        -0.165,
+        -0.132,
+        0.0
+      ],
+      "bounds_max_m": [
+        0.165,
+        0.132,
+        0.21
+      ],
+      "triangles": 120,
+      "static": true,
+      "file": "02_boiler_bruiser/equipment/armored_gauntlet.glb"
+    },
+    {
+      "name": "Sensor head",
+      "source_enemy": "Boiler Bruiser",
+      "source_enemy_id": 2,
+      "candidate_slot": "head",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4642,
+        0.42,
+        0.3027
+      ],
+      "bounds_min_m": [
+        -0.2321,
+        -0.09,
+        -0.1251
+      ],
+      "bounds_max_m": [
+        0.2321,
+        0.33,
+        0.1776
+      ],
+      "triangles": 532,
+      "static": true,
+      "file": "02_boiler_bruiser/limbs/sensor_head.glb"
+    },
+    {
+      "name": "Left leg",
+      "source_enemy": "Boiler Bruiser",
+      "source_enemy_id": 2,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3339,
+        1.272,
+        0.4364
+      ],
+      "bounds_min_m": [
+        -0.1995,
+        -1.182,
+        -0.126
+      ],
+      "bounds_max_m": [
+        0.1344,
+        0.09,
+        0.3104
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "02_boiler_bruiser/limbs/left_leg.glb"
+    },
+    {
+      "name": "Left arm",
+      "source_enemy": "Boiler Bruiser",
+      "source_enemy_id": 2,
+      "candidate_slot": "left arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4967,
+        1.029,
+        0.567
+      ],
+      "bounds_min_m": [
+        -0.2814,
+        -0.852,
+        -0.117
+      ],
+      "bounds_max_m": [
+        0.2153,
+        0.177,
+        0.45
+      ],
+      "triangles": 860,
+      "static": true,
+      "file": "02_boiler_bruiser/limbs/left_arm.glb"
+    },
+    {
+      "name": "Right leg",
+      "source_enemy": "Boiler Bruiser",
+      "source_enemy_id": 2,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3339,
+        1.272,
+        0.4364
+      ],
+      "bounds_min_m": [
+        -0.1344,
+        -1.182,
+        -0.126
+      ],
+      "bounds_max_m": [
+        0.1995,
+        0.09,
+        0.3104
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "02_boiler_bruiser/limbs/right_leg.glb"
+    },
+    {
+      "name": "Right arm",
+      "source_enemy": "Boiler Bruiser",
+      "source_enemy_id": 2,
+      "candidate_slot": "right arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4967,
+        1.029,
+        0.567
+      ],
+      "bounds_min_m": [
+        -0.2153,
+        -0.852,
+        -0.117
+      ],
+      "bounds_max_m": [
+        0.2814,
+        0.177,
+        0.45
+      ],
+      "triangles": 860,
+      "static": true,
+      "file": "02_boiler_bruiser/limbs/right_arm.glb"
+    },
+    {
+      "name": "Circular saw",
+      "source_enemy": "Saw Duelist",
+      "source_enemy_id": 3,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Standalone equipment in original donor idle pose.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.5486,
+        0.1549,
+        0.5486
+      ],
+      "bounds_min_m": [
+        -0.2743,
+        -0.0709,
+        -0.1543
+      ],
+      "bounds_max_m": [
+        0.2743,
+        0.084,
+        0.3943
+      ],
+      "triangles": 324,
+      "static": true,
+      "file": "03_saw_duelist/equipment/circular_saw.glb"
+    },
+    {
+      "name": "Sensor head",
+      "source_enemy": "Saw Duelist",
+      "source_enemy_id": 3,
+      "candidate_slot": "head",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2721,
+        0.336,
+        0.2422
+      ],
+      "bounds_min_m": [
+        -0.136,
+        -0.072,
+        -0.1001
+      ],
+      "bounds_max_m": [
+        0.136,
+        0.264,
+        0.1421
+      ],
+      "triangles": 532,
+      "static": true,
+      "file": "03_saw_duelist/limbs/sensor_head.glb"
+    },
+    {
+      "name": "Left leg",
+      "source_enemy": "Saw Duelist",
+      "source_enemy_id": 3,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1896,
+        1.0176,
+        0.3502
+      ],
+      "bounds_min_m": [
+        -0.1175,
+        -0.9456,
+        -0.1008
+      ],
+      "bounds_max_m": [
+        0.0721,
+        0.072,
+        0.2494
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "03_saw_duelist/limbs/left_leg.glb"
+    },
+    {
+      "name": "Left arm",
+      "source_enemy": "Saw Duelist",
+      "source_enemy_id": 3,
+      "candidate_slot": "left arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.302,
+        0.7464,
+        0.318
+      ],
+      "bounds_min_m": [
+        -0.1846,
+        -0.6048,
+        -0.0936
+      ],
+      "bounds_max_m": [
+        0.1173,
+        0.1416,
+        0.2244
+      ],
+      "triangles": 740,
+      "static": true,
+      "file": "03_saw_duelist/limbs/left_arm.glb"
+    },
+    {
+      "name": "Left arm with Circular saw",
+      "source_enemy": "Saw Duelist",
+      "source_enemy_id": 3,
+      "candidate_slot": "left arm",
+      "category": "armed_arms",
+      "is_signature_candidate": false,
+      "notes": "Original arm and weapon together at shoulder pivot. Not mechanically rigged.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.5486,
+        0.7885,
+        0.6799
+      ],
+      "bounds_min_m": [
+        -0.3194,
+        -0.6469,
+        -0.0936
+      ],
+      "bounds_max_m": [
+        0.2292,
+        0.1416,
+        0.5863
+      ],
+      "triangles": 1064,
+      "static": true,
+      "file": "03_saw_duelist/armed_arms/left_arm_with_circular_saw.glb"
+    },
+    {
+      "name": "Right leg",
+      "source_enemy": "Saw Duelist",
+      "source_enemy_id": 3,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1896,
+        1.0176,
+        0.3502
+      ],
+      "bounds_min_m": [
+        -0.0721,
+        -0.9456,
+        -0.1008
+      ],
+      "bounds_max_m": [
+        0.1175,
+        0.072,
+        0.2494
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "03_saw_duelist/limbs/right_leg.glb"
+    },
+    {
+      "name": "Right arm",
+      "source_enemy": "Saw Duelist",
+      "source_enemy_id": 3,
+      "candidate_slot": "right arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.302,
+        0.7464,
+        0.318
+      ],
+      "bounds_min_m": [
+        -0.1173,
+        -0.6048,
+        -0.0936
+      ],
+      "bounds_max_m": [
+        0.1846,
+        0.1416,
+        0.2244
+      ],
+      "triangles": 740,
+      "static": true,
+      "file": "03_saw_duelist/limbs/right_arm.glb"
+    },
+    {
+      "name": "Right arm with Circular saw",
+      "source_enemy": "Saw Duelist",
+      "source_enemy_id": 3,
+      "candidate_slot": "right arm",
+      "category": "armed_arms",
+      "is_signature_candidate": false,
+      "notes": "Original arm and weapon together at shoulder pivot. Not mechanically rigged.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.5486,
+        0.7885,
+        0.6799
+      ],
+      "bounds_min_m": [
+        -0.2292,
+        -0.6469,
+        -0.0936
+      ],
+      "bounds_max_m": [
+        0.3194,
+        0.1416,
+        0.5863
+      ],
+      "triangles": 1064,
+      "static": true,
+      "file": "03_saw_duelist/armed_arms/right_arm_with_circular_saw.glb"
+    },
+    {
+      "name": "Pike",
+      "source_enemy": "Pike Enforcer",
+      "source_enemy_id": 4,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Standalone equipment in original donor idle pose. Two-handed pike grip required for Pike Enforcer; other weapon grip is a game-side choice.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2246,
+        0.1479,
+        1.6853
+      ],
+      "bounds_min_m": [
+        -0.1123,
+        -0.0695,
+        -0.5909
+      ],
+      "bounds_max_m": [
+        0.1123,
+        0.0783,
+        1.0944
+      ],
+      "triangles": 96,
+      "static": true,
+      "file": "04_pike_enforcer/equipment/pike.glb"
+    },
+    {
+      "name": "Sensor head",
+      "source_enemy": "Pike Enforcer",
+      "source_enemy_id": 4,
+      "candidate_slot": "head",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2893,
+        0.3931,
+        0.2833
+      ],
+      "bounds_min_m": [
+        -0.1446,
+        -0.0842,
+        -0.1171
+      ],
+      "bounds_max_m": [
+        0.1446,
+        0.3089,
+        0.1662
+      ],
+      "triangles": 532,
+      "static": true,
+      "file": "04_pike_enforcer/limbs/sensor_head.glb"
+    },
+    {
+      "name": "Left leg",
+      "source_enemy": "Pike Enforcer",
+      "source_enemy_id": 4,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1991,
+        1.1906,
+        0.4099
+      ],
+      "bounds_min_m": [
+        -0.1251,
+        -1.1064,
+        -0.1179
+      ],
+      "bounds_max_m": [
+        0.074,
+        0.0842,
+        0.292
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "04_pike_enforcer/limbs/left_leg.glb"
+    },
+    {
+      "name": "Left arm",
+      "source_enemy": "Pike Enforcer",
+      "source_enemy_id": 4,
+      "candidate_slot": "left arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4641,
+        0.606,
+        0.7524
+      ],
+      "bounds_min_m": [
+        -0.1212,
+        -0.4403,
+        -0.1095
+      ],
+      "bounds_max_m": [
+        0.3429,
+        0.1657,
+        0.6429
+      ],
+      "triangles": 940,
+      "static": true,
+      "file": "04_pike_enforcer/limbs/left_arm.glb"
+    },
+    {
+      "name": "Right leg",
+      "source_enemy": "Pike Enforcer",
+      "source_enemy_id": 4,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1991,
+        1.1906,
+        0.4099
+      ],
+      "bounds_min_m": [
+        -0.074,
+        -1.1064,
+        -0.1179
+      ],
+      "bounds_max_m": [
+        0.1251,
+        0.0842,
+        0.292
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "04_pike_enforcer/limbs/right_leg.glb"
+    },
+    {
+      "name": "Right arm",
+      "source_enemy": "Pike Enforcer",
+      "source_enemy_id": 4,
+      "candidate_slot": "right arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.5087,
+        0.6339,
+        0.3085
+      ],
+      "bounds_min_m": [
+        -0.3429,
+        -0.4682,
+        -0.1143
+      ],
+      "bounds_max_m": [
+        0.1659,
+        0.1657,
+        0.1942
+      ],
+      "triangles": 940,
+      "static": true,
+      "file": "04_pike_enforcer/limbs/right_arm.glb"
+    },
+    {
+      "name": "Energy baton",
+      "source_enemy": "Bulwark Ram",
+      "source_enemy_id": 5,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Standalone equipment in original donor idle pose.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1668,
+        0.1694,
+        0.4301
+      ],
+      "bounds_min_m": [
+        -0.0808,
+        -0.0847,
+        0.0
+      ],
+      "bounds_max_m": [
+        0.086,
+        0.0847,
+        0.4301
+      ],
+      "triangles": 76,
+      "static": true,
+      "file": "05_bulwark_ram/equipment/energy_baton.glb"
+    },
+    {
+      "name": "Tower shield",
+      "source_enemy": "Bulwark Ram",
+      "source_enemy_id": 5,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": false,
+      "notes": "Secondary visible equipment. Slot and stats are provisional.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4838,
+        0.9139,
+        0.1344
+      ],
+      "bounds_min_m": [
+        -0.2419,
+        -0.457,
+        0.0538
+      ],
+      "bounds_max_m": [
+        0.2419,
+        0.457,
+        0.1882
+      ],
+      "triangles": 112,
+      "static": true,
+      "file": "05_bulwark_ram/equipment/tower_shield.glb"
+    },
+    {
+      "name": "Sensor head",
+      "source_enemy": "Bulwark Ram",
+      "source_enemy_id": 5,
+      "candidate_slot": "head",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.383,
+        0.3763,
+        0.2712
+      ],
+      "bounds_min_m": [
+        -0.1915,
+        -0.0806,
+        -0.1121
+      ],
+      "bounds_max_m": [
+        0.1915,
+        0.2957,
+        0.1591
+      ],
+      "triangles": 532,
+      "static": true,
+      "file": "05_bulwark_ram/limbs/sensor_head.glb"
+    },
+    {
+      "name": "Left leg",
+      "source_enemy": "Bulwark Ram",
+      "source_enemy_id": 5,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2735,
+        1.1397,
+        0.3914
+      ],
+      "bounds_min_m": [
+        -0.1648,
+        -1.0591,
+        -0.1129
+      ],
+      "bounds_max_m": [
+        0.1087,
+        0.0806,
+        0.2785
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "05_bulwark_ram/limbs/left_leg.glb"
+    },
+    {
+      "name": "Left arm",
+      "source_enemy": "Bulwark Ram",
+      "source_enemy_id": 5,
+      "candidate_slot": "left arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4135,
+        0.8367,
+        0.3568
+      ],
+      "bounds_min_m": [
+        -0.2388,
+        -0.6781,
+        -0.1048
+      ],
+      "bounds_max_m": [
+        0.1747,
+        0.1586,
+        0.252
+      ],
+      "triangles": 740,
+      "static": true,
+      "file": "05_bulwark_ram/limbs/left_arm.glb"
+    },
+    {
+      "name": "Left arm with Tower shield",
+      "source_enemy": "Bulwark Ram",
+      "source_enemy_id": 5,
+      "candidate_slot": "left arm",
+      "category": "armed_arms",
+      "is_signature_candidate": false,
+      "notes": "Original arm and weapon together at shoulder pivot. Not mechanically rigged.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4838,
+        1.2607,
+        0.508
+      ],
+      "bounds_min_m": [
+        -0.3091,
+        -1.1021,
+        -0.1048
+      ],
+      "bounds_max_m": [
+        0.1747,
+        0.1586,
+        0.4032
+      ],
+      "triangles": 852,
+      "static": true,
+      "file": "05_bulwark_ram/armed_arms/left_arm_with_tower_shield.glb"
+    },
+    {
+      "name": "Right leg",
+      "source_enemy": "Bulwark Ram",
+      "source_enemy_id": 5,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2735,
+        1.1397,
+        0.3914
+      ],
+      "bounds_min_m": [
+        -0.1087,
+        -1.0591,
+        -0.1129
+      ],
+      "bounds_max_m": [
+        0.1648,
+        0.0806,
+        0.2785
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "05_bulwark_ram/limbs/right_leg.glb"
+    },
+    {
+      "name": "Right arm",
+      "source_enemy": "Bulwark Ram",
+      "source_enemy_id": 5,
+      "candidate_slot": "right arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4135,
+        0.8367,
+        0.3568
+      ],
+      "bounds_min_m": [
+        -0.1747,
+        -0.6781,
+        -0.1048
+      ],
+      "bounds_max_m": [
+        0.2388,
+        0.1586,
+        0.252
+      ],
+      "triangles": 740,
+      "static": true,
+      "file": "05_bulwark_ram/limbs/right_arm.glb"
+    },
+    {
+      "name": "Right arm with Energy baton",
+      "source_enemy": "Bulwark Ram",
+      "source_enemy_id": 5,
+      "candidate_slot": "right arm",
+      "category": "armed_arms",
+      "is_signature_candidate": false,
+      "notes": "Original arm and weapon together at shoulder pivot. Not mechanically rigged.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4135,
+        0.8884,
+        0.7499
+      ],
+      "bounds_min_m": [
+        -0.1747,
+        -0.7298,
+        -0.1048
+      ],
+      "bounds_max_m": [
+        0.2388,
+        0.1586,
+        0.6451
+      ],
+      "triangles": 816,
+      "static": true,
+      "file": "05_bulwark_ram/armed_arms/right_arm_with_energy_baton.glb"
+    },
+    {
+      "name": "Mechanical axe",
+      "source_enemy": "Hook Reaver",
+      "source_enemy_id": 6,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Standalone equipment in original donor idle pose.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4928,
+        0.0709,
+        0.6438
+      ],
+      "bounds_min_m": [
+        -0.0318,
+        -0.0355,
+        -0.0123
+      ],
+      "bounds_max_m": [
+        0.461,
+        0.0355,
+        0.6315
+      ],
+      "triangles": 48,
+      "static": true,
+      "file": "06_hook_reaver/equipment/mechanical_axe.glb"
+    },
+    {
+      "name": "Grapple claw",
+      "source_enemy": "Hook Reaver",
+      "source_enemy_id": 6,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": false,
+      "notes": "Secondary visible equipment. Slot and stats are provisional.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2332,
+        0.1123,
+        0.3012
+      ],
+      "bounds_min_m": [
+        -0.1166,
+        -0.0561,
+        0.0
+      ],
+      "bounds_max_m": [
+        0.1166,
+        0.0561,
+        0.3012
+      ],
+      "triangles": 144,
+      "static": true,
+      "file": "06_hook_reaver/equipment/grapple_claw.glb"
+    },
+    {
+      "name": "Sensor head",
+      "source_enemy": "Hook Reaver",
+      "source_enemy_id": 6,
+      "candidate_slot": "head",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2743,
+        0.336,
+        0.2422
+      ],
+      "bounds_min_m": [
+        -0.1372,
+        -0.072,
+        -0.1001
+      ],
+      "bounds_max_m": [
+        0.1372,
+        0.264,
+        0.1421
+      ],
+      "triangles": 532,
+      "static": true,
+      "file": "06_hook_reaver/limbs/sensor_head.glb"
+    },
+    {
+      "name": "Left leg",
+      "source_enemy": "Hook Reaver",
+      "source_enemy_id": 6,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1913,
+        1.0176,
+        0.3502
+      ],
+      "bounds_min_m": [
+        -0.1184,
+        -0.9456,
+        -0.1008
+      ],
+      "bounds_max_m": [
+        0.0729,
+        0.072,
+        0.2494
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "06_hook_reaver/limbs/left_leg.glb"
+    },
+    {
+      "name": "Left arm",
+      "source_enemy": "Hook Reaver",
+      "source_enemy_id": 6,
+      "candidate_slot": "left arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3041,
+        0.7464,
+        0.318
+      ],
+      "bounds_min_m": [
+        -0.1856,
+        -0.6048,
+        -0.0936
+      ],
+      "bounds_max_m": [
+        0.1186,
+        0.1416,
+        0.2244
+      ],
+      "triangles": 740,
+      "static": true,
+      "file": "06_hook_reaver/limbs/left_arm.glb"
+    },
+    {
+      "name": "Left arm with Grapple claw",
+      "source_enemy": "Hook Reaver",
+      "source_enemy_id": 6,
+      "candidate_slot": "left arm",
+      "category": "armed_arms",
+      "is_signature_candidate": false,
+      "notes": "Original arm and weapon together at shoulder pivot. Not mechanically rigged.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3041,
+        0.7737,
+        0.5867
+      ],
+      "bounds_min_m": [
+        -0.1856,
+        -0.6321,
+        -0.0936
+      ],
+      "bounds_max_m": [
+        0.1186,
+        0.1416,
+        0.4932
+      ],
+      "triangles": 884,
+      "static": true,
+      "file": "06_hook_reaver/armed_arms/left_arm_with_grapple_claw.glb"
+    },
+    {
+      "name": "Right leg",
+      "source_enemy": "Hook Reaver",
+      "source_enemy_id": 6,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1913,
+        1.0176,
+        0.3502
+      ],
+      "bounds_min_m": [
+        -0.0729,
+        -0.9456,
+        -0.1008
+      ],
+      "bounds_max_m": [
+        0.1184,
+        0.072,
+        0.2494
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "06_hook_reaver/limbs/right_leg.glb"
+    },
+    {
+      "name": "Right arm",
+      "source_enemy": "Hook Reaver",
+      "source_enemy_id": 6,
+      "candidate_slot": "right arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3041,
+        0.7464,
+        0.318
+      ],
+      "bounds_min_m": [
+        -0.1186,
+        -0.6048,
+        -0.0936
+      ],
+      "bounds_max_m": [
+        0.1856,
+        0.1416,
+        0.2244
+      ],
+      "triangles": 740,
+      "static": true,
+      "file": "06_hook_reaver/limbs/right_arm.glb"
+    },
+    {
+      "name": "Right arm with Mechanical axe",
+      "source_enemy": "Hook Reaver",
+      "source_enemy_id": 6,
+      "candidate_slot": "right arm",
+      "category": "armed_arms",
+      "is_signature_candidate": false,
+      "notes": "Original arm and weapon together at shoulder pivot. Not mechanically rigged.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.6252,
+        0.7531,
+        0.9171
+      ],
+      "bounds_min_m": [
+        -0.1186,
+        -0.6115,
+        -0.0936
+      ],
+      "bounds_max_m": [
+        0.5066,
+        0.1416,
+        0.8235
+      ],
+      "triangles": 788,
+      "static": true,
+      "file": "06_hook_reaver/armed_arms/right_arm_with_mechanical_axe.glb"
+    },
+    {
+      "name": "Spiral drill",
+      "source_enemy": "Drill Mauler",
+      "source_enemy_id": 7,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Standalone equipment in original donor idle pose.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.326,
+        0.3054,
+        0.7404
+      ],
+      "bounds_min_m": [
+        -0.1745,
+        -0.1638,
+        -0.0155
+      ],
+      "bounds_max_m": [
+        0.1515,
+        0.1416,
+        0.7249
+      ],
+      "triangles": 1012,
+      "static": true,
+      "file": "07_drill_mauler/equipment/spiral_drill.glb"
+    },
+    {
+      "name": "Armored gauntlet",
+      "source_enemy": "Drill Mauler",
+      "source_enemy_id": 7,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": false,
+      "notes": "Secondary visible equipment. Slot and stats are provisional.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3168,
+        0.2534,
+        0.2016
+      ],
+      "bounds_min_m": [
+        -0.1584,
+        -0.1267,
+        0.0
+      ],
+      "bounds_max_m": [
+        0.1584,
+        0.1267,
+        0.2016
+      ],
+      "triangles": 120,
+      "static": true,
+      "file": "07_drill_mauler/equipment/armored_gauntlet.glb"
+    },
+    {
+      "name": "Sensor head",
+      "source_enemy": "Drill Mauler",
+      "source_enemy_id": 7,
+      "candidate_slot": "head",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4294,
+        0.4032,
+        0.2906
+      ],
+      "bounds_min_m": [
+        -0.2147,
+        -0.0864,
+        -0.1201
+      ],
+      "bounds_max_m": [
+        0.2147,
+        0.3168,
+        0.1705
+      ],
+      "triangles": 532,
+      "static": true,
+      "file": "07_drill_mauler/limbs/sensor_head.glb"
+    },
+    {
+      "name": "Left leg",
+      "source_enemy": "Drill Mauler",
+      "source_enemy_id": 7,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3078,
+        1.2211,
+        0.4192
+      ],
+      "bounds_min_m": [
+        -0.1846,
+        -1.1347,
+        -0.121
+      ],
+      "bounds_max_m": [
+        0.1232,
+        0.0864,
+        0.2982
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "07_drill_mauler/limbs/left_leg.glb"
+    },
+    {
+      "name": "Left arm",
+      "source_enemy": "Drill Mauler",
+      "source_enemy_id": 7,
+      "candidate_slot": "left arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4612,
+        0.9878,
+        0.5443
+      ],
+      "bounds_min_m": [
+        -0.2636,
+        -0.8179,
+        -0.1123
+      ],
+      "bounds_max_m": [
+        0.1977,
+        0.1699,
+        0.432
+      ],
+      "triangles": 860,
+      "static": true,
+      "file": "07_drill_mauler/limbs/left_arm.glb"
+    },
+    {
+      "name": "Right leg",
+      "source_enemy": "Drill Mauler",
+      "source_enemy_id": 7,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3078,
+        1.2211,
+        0.4192
+      ],
+      "bounds_min_m": [
+        -0.1232,
+        -1.1347,
+        -0.121
+      ],
+      "bounds_max_m": [
+        0.1846,
+        0.0864,
+        0.2982
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "07_drill_mauler/limbs/right_leg.glb"
+    },
+    {
+      "name": "Right arm",
+      "source_enemy": "Drill Mauler",
+      "source_enemy_id": 7,
+      "candidate_slot": "right arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4612,
+        0.8965,
+        0.3824
+      ],
+      "bounds_min_m": [
+        -0.1977,
+        -0.7266,
+        -0.1123
+      ],
+      "bounds_max_m": [
+        0.2636,
+        0.1699,
+        0.2701
+      ],
+      "triangles": 740,
+      "static": true,
+      "file": "07_drill_mauler/limbs/right_arm.glb"
+    },
+    {
+      "name": "Right arm with Spiral drill",
+      "source_enemy": "Drill Mauler",
+      "source_enemy_id": 7,
+      "candidate_slot": "right arm",
+      "category": "armed_arms",
+      "is_signature_candidate": false,
+      "notes": "Original arm and weapon together at shoulder pivot. Not mechanically rigged.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4612,
+        1.0249,
+        1.0676
+      ],
+      "bounds_min_m": [
+        -0.1977,
+        -0.855,
+        -0.1123
+      ],
+      "bounds_max_m": [
+        0.2636,
+        0.1699,
+        0.9553
+      ],
+      "triangles": 1752,
+      "static": true,
+      "file": "07_drill_mauler/armed_arms/right_arm_with_spiral_drill.glb"
+    },
+    {
+      "name": "Linked chain whip",
+      "source_enemy": "Chain Lash",
+      "source_enemy_id": 8,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Exact relaxed chain pose from latest lab; static link geometry, not a simulated chain.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        1.0882,
+        0.9918,
+        0.9568
+      ],
+      "bounds_min_m": [
+        -0.2471,
+        -0.9739,
+        -0.6942
+      ],
+      "bounds_max_m": [
+        0.8411,
+        0.018,
+        0.2626
+      ],
+      "triangles": 3392,
+      "static": true,
+      "file": "08_chain_lash/equipment/linked_chain_whip.glb"
+    },
+    {
+      "name": "Sensor head",
+      "source_enemy": "Chain Lash",
+      "source_enemy_id": 8,
+      "candidate_slot": "head",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2548,
+        0.3494,
+        0.2518
+      ],
+      "bounds_min_m": [
+        -0.1274,
+        -0.0749,
+        -0.1041
+      ],
+      "bounds_max_m": [
+        0.1274,
+        0.2746,
+        0.1478
+      ],
+      "triangles": 532,
+      "static": true,
+      "file": "08_chain_lash/limbs/sensor_head.glb"
+    },
+    {
+      "name": "Left leg",
+      "source_enemy": "Chain Lash",
+      "source_enemy_id": 8,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1751,
+        1.0583,
+        0.3644
+      ],
+      "bounds_min_m": [
+        -0.1102,
+        -0.9834,
+        -0.1048
+      ],
+      "bounds_max_m": [
+        0.0649,
+        0.0749,
+        0.2596
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "08_chain_lash/limbs/left_leg.glb"
+    },
+    {
+      "name": "Left arm",
+      "source_enemy": "Chain Lash",
+      "source_enemy_id": 8,
+      "candidate_slot": "left arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2882,
+        0.7862,
+        0.4605
+      ],
+      "bounds_min_m": [
+        -0.1817,
+        -0.639,
+        -0.0973
+      ],
+      "bounds_max_m": [
+        0.1064,
+        0.1473,
+        0.3631
+      ],
+      "triangles": 852,
+      "static": true,
+      "file": "08_chain_lash/limbs/left_arm.glb"
+    },
+    {
+      "name": "Right leg",
+      "source_enemy": "Chain Lash",
+      "source_enemy_id": 8,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1751,
+        1.0583,
+        0.3644
+      ],
+      "bounds_min_m": [
+        -0.0649,
+        -0.9834,
+        -0.1048
+      ],
+      "bounds_max_m": [
+        0.1102,
+        0.0749,
+        0.2596
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "08_chain_lash/limbs/right_leg.glb"
+    },
+    {
+      "name": "Right arm",
+      "source_enemy": "Chain Lash",
+      "source_enemy_id": 8,
+      "candidate_slot": "right arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2882,
+        0.7758,
+        0.3304
+      ],
+      "bounds_min_m": [
+        -0.1064,
+        -0.6286,
+        -0.0973
+      ],
+      "bounds_max_m": [
+        0.1817,
+        0.1473,
+        0.233
+      ],
+      "triangles": 740,
+      "static": true,
+      "file": "08_chain_lash/limbs/right_arm.glb"
+    },
+    {
+      "name": "Right arm with Linked chain whip",
+      "source_enemy": "Chain Lash",
+      "source_enemy_id": 8,
+      "candidate_slot": "right arm",
+      "category": "armed_arms",
+      "is_signature_candidate": false,
+      "notes": "Original arm and weapon together at shoulder pivot. Not mechanically rigged.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        1.0882,
+        1.7202,
+        0.9568
+      ],
+      "bounds_min_m": [
+        -0.2062,
+        -1.5729,
+        -0.4945
+      ],
+      "bounds_max_m": [
+        0.882,
+        0.1473,
+        0.4622
+      ],
+      "triangles": 4132,
+      "static": true,
+      "file": "08_chain_lash/armed_arms/right_arm_with_linked_chain_whip.glb"
+    },
+    {
+      "name": "Guillotine jaw",
+      "source_enemy": "Guillotine Hound",
+      "source_enemy_id": 9,
+      "candidate_slot": "unassigned salvage module",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Non-humanoid donor equipment; a player adapter or new mount may be required.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3696,
+        0.3989,
+        0.7094
+      ],
+      "bounds_min_m": [
+        -0.1848,
+        -0.2904,
+        -0.0751
+      ],
+      "bounds_max_m": [
+        0.1848,
+        0.1085,
+        0.6343
+      ],
+      "triangles": 152,
+      "static": true,
+      "file": "09_guillotine_hound/equipment/guillotine_jaw.glb"
+    },
+    {
+      "name": "Rear left leg",
+      "source_enemy": "Guillotine Hound",
+      "source_enemy_id": 9,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2728,
+        0.6176,
+        0.2789
+      ],
+      "bounds_min_m": [
+        -0.2122,
+        -0.5702,
+        -0.0787
+      ],
+      "bounds_max_m": [
+        0.0606,
+        0.0474,
+        0.2001
+      ],
+      "triangles": 452,
+      "static": true,
+      "file": "09_guillotine_hound/limbs/rear_left_leg.glb"
+    },
+    {
+      "name": "Front left leg",
+      "source_enemy": "Guillotine Hound",
+      "source_enemy_id": 9,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2728,
+        0.6176,
+        0.4258
+      ],
+      "bounds_min_m": [
+        -0.2122,
+        -0.5702,
+        -0.2001
+      ],
+      "bounds_max_m": [
+        0.0606,
+        0.0474,
+        0.2257
+      ],
+      "triangles": 452,
+      "static": true,
+      "file": "09_guillotine_hound/limbs/front_left_leg.glb"
+    },
+    {
+      "name": "Rear right leg",
+      "source_enemy": "Guillotine Hound",
+      "source_enemy_id": 9,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2728,
+        0.6176,
+        0.2789
+      ],
+      "bounds_min_m": [
+        -0.0606,
+        -0.5702,
+        -0.0787
+      ],
+      "bounds_max_m": [
+        0.2122,
+        0.0474,
+        0.2001
+      ],
+      "triangles": 452,
+      "static": true,
+      "file": "09_guillotine_hound/limbs/rear_right_leg.glb"
+    },
+    {
+      "name": "Front right leg",
+      "source_enemy": "Guillotine Hound",
+      "source_enemy_id": 9,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2728,
+        0.6176,
+        0.4258
+      ],
+      "bounds_min_m": [
+        -0.0606,
+        -0.5702,
+        -0.2001
+      ],
+      "bounds_max_m": [
+        0.2122,
+        0.0474,
+        0.2257
+      ],
+      "triangles": 452,
+      "static": true,
+      "file": "09_guillotine_hound/limbs/front_right_leg.glb"
+    },
+    {
+      "name": "Energy staff",
+      "source_enemy": "Furnace Monk",
+      "source_enemy_id": 10,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Standalone equipment in original donor idle pose.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.6663,
+        0.1602,
+        1.501
+      ],
+      "bounds_min_m": [
+        -0.256,
+        -0.0801,
+        -0.5574
+      ],
+      "bounds_max_m": [
+        0.4104,
+        0.0801,
+        0.9436
+      ],
+      "triangles": 100,
+      "static": true,
+      "file": "10_furnace_monk/equipment/energy_staff.glb"
+    },
+    {
+      "name": "Sensor head",
+      "source_enemy": "Furnace Monk",
+      "source_enemy_id": 10,
+      "candidate_slot": "head",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2819,
+        0.3797,
+        0.2736
+      ],
+      "bounds_min_m": [
+        -0.141,
+        -0.0814,
+        -0.1131
+      ],
+      "bounds_max_m": [
+        0.141,
+        0.2983,
+        0.1606
+      ],
+      "triangles": 532,
+      "static": true,
+      "file": "10_furnace_monk/limbs/sensor_head.glb"
+    },
+    {
+      "name": "Left leg",
+      "source_enemy": "Furnace Monk",
+      "source_enemy_id": 10,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1943,
+        1.1499,
+        0.3959
+      ],
+      "bounds_min_m": [
+        -0.1219,
+        -1.0685,
+        -0.1139
+      ],
+      "bounds_max_m": [
+        0.0723,
+        0.0814,
+        0.282
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "10_furnace_monk/limbs/left_leg.glb"
+    },
+    {
+      "name": "Left arm",
+      "source_enemy": "Furnace Monk",
+      "source_enemy_id": 10,
+      "candidate_slot": "left arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3176,
+        0.8543,
+        0.5003
+      ],
+      "bounds_min_m": [
+        -0.1991,
+        -0.6943,
+        -0.1057
+      ],
+      "bounds_max_m": [
+        0.1185,
+        0.16,
+        0.3945
+      ],
+      "triangles": 852,
+      "static": true,
+      "file": "10_furnace_monk/limbs/left_arm.glb"
+    },
+    {
+      "name": "Right leg",
+      "source_enemy": "Furnace Monk",
+      "source_enemy_id": 10,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1943,
+        1.1499,
+        0.3959
+      ],
+      "bounds_min_m": [
+        -0.0723,
+        -1.0685,
+        -0.1139
+      ],
+      "bounds_max_m": [
+        0.1219,
+        0.0814,
+        0.282
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "10_furnace_monk/limbs/right_leg.glb"
+    },
+    {
+      "name": "Right arm",
+      "source_enemy": "Furnace Monk",
+      "source_enemy_id": 10,
+      "candidate_slot": "right arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3176,
+        0.843,
+        0.359
+      ],
+      "bounds_min_m": [
+        -0.1185,
+        -0.683,
+        -0.1057
+      ],
+      "bounds_max_m": [
+        0.1991,
+        0.16,
+        0.2533
+      ],
+      "triangles": 740,
+      "static": true,
+      "file": "10_furnace_monk/limbs/right_arm.glb"
+    },
+    {
+      "name": "Right arm with Energy staff",
+      "source_enemy": "Furnace Monk",
+      "source_enemy_id": 10,
+      "candidate_slot": "right arm",
+      "category": "armed_arms",
+      "is_signature_candidate": false,
+      "notes": "Original arm and weapon together at shoulder pivot. Not mechanically rigged.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.6663,
+        0.891,
+        1.501
+      ],
+      "bounds_min_m": [
+        -0.2104,
+        -0.731,
+        -0.3405
+      ],
+      "bounds_max_m": [
+        0.4559,
+        0.16,
+        1.1605
+      ],
+      "triangles": 840,
+      "static": true,
+      "file": "10_furnace_monk/armed_arms/right_arm_with_energy_staff.glb"
+    },
+    {
+      "name": "Talon",
+      "source_enemy": "Talon Wasp",
+      "source_enemy_id": 11,
+      "candidate_slot": "unassigned salvage module",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Non-humanoid donor equipment; a player adapter or new mount may be required.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1931,
+        0.257,
+        0.4039
+      ],
+      "bounds_min_m": [
+        -0.1163,
+        -0.234,
+        -0.0208
+      ],
+      "bounds_max_m": [
+        0.0768,
+        0.023,
+        0.383
+      ],
+      "triangles": 96,
+      "static": true,
+      "file": "11_talon_wasp/equipment/talon.glb"
+    },
+    {
+      "name": "Wasp Wing Assembly",
+      "source_enemy": "Talon Wasp",
+      "source_enemy_id": 11,
+      "candidate_slot": "unassigned flight assembly",
+      "category": "salvage",
+      "is_signature_candidate": false,
+      "notes": "Non-ground assembly only. Does not grant flight by itself.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        1.2587,
+        0.1591,
+        0.4752
+      ],
+      "bounds_min_m": [
+        -0.6293,
+        -0.0404,
+        -0.2808
+      ],
+      "bounds_max_m": [
+        0.6294,
+        0.1187,
+        0.1944
+      ],
+      "triangles": 176,
+      "static": true,
+      "file": "11_talon_wasp/salvage/wasp_wing_assembly.glb"
+    },
+    {
+      "name": "Halo rotor blade",
+      "source_enemy": "Blade Halo",
+      "source_enemy_id": 12,
+      "candidate_slot": "unassigned salvage module",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Non-humanoid donor equipment; a player adapter or new mount may be required.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.432,
+        0.0993,
+        0.339
+      ],
+      "bounds_min_m": [
+        0.0,
+        -0.0496,
+        -0.0504
+      ],
+      "bounds_max_m": [
+        0.432,
+        0.0496,
+        0.2886
+      ],
+      "triangles": 96,
+      "static": true,
+      "file": "12_blade_halo/equipment/halo_rotor_blade.glb"
+    },
+    {
+      "name": "Fang blade",
+      "source_enemy": "Piston Bat",
+      "source_enemy_id": 13,
+      "candidate_slot": "unassigned salvage module",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Non-humanoid donor equipment; a player adapter or new mount may be required.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1931,
+        0.257,
+        0.4039
+      ],
+      "bounds_min_m": [
+        -0.1163,
+        -0.234,
+        -0.0208
+      ],
+      "bounds_max_m": [
+        0.0768,
+        0.023,
+        0.383
+      ],
+      "triangles": 96,
+      "static": true,
+      "file": "13_piston_bat/equipment/fang_blade.glb"
+    },
+    {
+      "name": "Bat Wing Assembly",
+      "source_enemy": "Piston Bat",
+      "source_enemy_id": 13,
+      "candidate_slot": "unassigned flight assembly",
+      "category": "salvage",
+      "is_signature_candidate": false,
+      "notes": "Non-ground assembly only. Does not grant flight by itself.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        1.2635,
+        0.1597,
+        0.4098
+      ],
+      "bounds_min_m": [
+        -0.6316,
+        -0.0404,
+        -0.3672
+      ],
+      "bounds_max_m": [
+        0.6319,
+        0.1193,
+        0.0426
+      ],
+      "triangles": 288,
+      "static": true,
+      "file": "13_piston_bat/salvage/bat_wing_assembly.glb"
+    },
+    {
+      "name": "Grapple hook",
+      "source_enemy": "Hook Shrike",
+      "source_enemy_id": 14,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Standalone equipment in original donor idle pose.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2332,
+        0.1123,
+        0.3012
+      ],
+      "bounds_min_m": [
+        -0.1166,
+        -0.0561,
+        0.0
+      ],
+      "bounds_max_m": [
+        0.1166,
+        0.0561,
+        0.3012
+      ],
+      "triangles": 144,
+      "static": true,
+      "file": "14_hook_shrike/equipment/grapple_hook.glb"
+    },
+    {
+      "name": "Bird Wing Assembly",
+      "source_enemy": "Hook Shrike",
+      "source_enemy_id": 14,
+      "candidate_slot": "unassigned flight assembly",
+      "category": "salvage",
+      "is_signature_candidate": false,
+      "notes": "Non-ground assembly only. Does not grant flight by itself.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        1.6896,
+        0.1768,
+        0.3401
+      ],
+      "bounds_min_m": [
+        -0.8448,
+        -0.0449,
+        -0.2928
+      ],
+      "bounds_max_m": [
+        0.8448,
+        0.1319,
+        0.0473
+      ],
+      "triangles": 688,
+      "static": true,
+      "file": "14_hook_shrike/salvage/bird_wing_assembly.glb"
+    },
+    {
+      "name": "Scythe",
+      "source_enemy": "Scythe Seraph",
+      "source_enemy_id": 15,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Standalone equipment in original donor idle pose.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        1.147,
+        0.0827,
+        1.381
+      ],
+      "bounds_min_m": [
+        -0.2526,
+        -0.0414,
+        -0.6064
+      ],
+      "bounds_max_m": [
+        0.8944,
+        0.0414,
+        0.7746
+      ],
+      "triangles": 44,
+      "static": true,
+      "file": "15_scythe_seraph/equipment/scythe.glb"
+    },
+    {
+      "name": "Bird Wing Assembly",
+      "source_enemy": "Scythe Seraph",
+      "source_enemy_id": 15,
+      "candidate_slot": "unassigned flight assembly",
+      "category": "salvage",
+      "is_signature_candidate": false,
+      "notes": "Non-ground assembly only. Does not grant flight by itself.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        2.112,
+        0.221,
+        0.4252
+      ],
+      "bounds_min_m": [
+        -1.056,
+        -0.0561,
+        -0.366
+      ],
+      "bounds_max_m": [
+        1.056,
+        0.1649,
+        0.0592
+      ],
+      "triangles": 688,
+      "static": true,
+      "file": "15_scythe_seraph/salvage/bird_wing_assembly.glb"
+    },
+    {
+      "name": "Sensor head",
+      "source_enemy": "Scythe Seraph",
+      "source_enemy_id": 15,
+      "candidate_slot": "head",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3147,
+        0.42,
+        0.3027
+      ],
+      "bounds_min_m": [
+        -0.1574,
+        -0.09,
+        -0.1251
+      ],
+      "bounds_max_m": [
+        0.1574,
+        0.33,
+        0.1776
+      ],
+      "triangles": 532,
+      "static": true,
+      "file": "15_scythe_seraph/limbs/sensor_head.glb"
+    },
+    {
+      "name": "Left arm",
+      "source_enemy": "Scythe Seraph",
+      "source_enemy_id": 15,
+      "candidate_slot": "left arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3538,
+        0.945,
+        0.5534
+      ],
+      "bounds_min_m": [
+        -0.2212,
+        -0.768,
+        -0.117
+      ],
+      "bounds_max_m": [
+        0.1326,
+        0.177,
+        0.4364
+      ],
+      "triangles": 852,
+      "static": true,
+      "file": "15_scythe_seraph/limbs/left_arm.glb"
+    },
+    {
+      "name": "Right arm",
+      "source_enemy": "Scythe Seraph",
+      "source_enemy_id": 15,
+      "candidate_slot": "right arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3538,
+        0.9326,
+        0.3972
+      ],
+      "bounds_min_m": [
+        -0.1326,
+        -0.7556,
+        -0.117
+      ],
+      "bounds_max_m": [
+        0.2212,
+        0.177,
+        0.2802
+      ],
+      "triangles": 740,
+      "static": true,
+      "file": "15_scythe_seraph/limbs/right_arm.glb"
+    },
+    {
+      "name": "Right arm with Scythe",
+      "source_enemy": "Scythe Seraph",
+      "source_enemy_id": 15,
+      "candidate_slot": "right arm",
+      "category": "armed_arms",
+      "is_signature_candidate": false,
+      "notes": "Original arm and weapon together at shoulder pivot. Not mechanically rigged.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        1.147,
+        0.9384,
+        1.381
+      ],
+      "bounds_min_m": [
+        -0.2016,
+        -0.7614,
+        -0.3664
+      ],
+      "bounds_max_m": [
+        0.9454,
+        0.177,
+        1.0146
+      ],
+      "triangles": 784,
+      "static": true,
+      "file": "15_scythe_seraph/armed_arms/right_arm_with_scythe.glb"
+    },
+    {
+      "name": "Arc musket",
+      "source_enemy": "Arc Musketeer",
+      "source_enemy_id": 16,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Standalone equipment in original donor idle pose.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.0991,
+        0.1864,
+        0.7536
+      ],
+      "bounds_min_m": [
+        -0.0481,
+        -0.0502,
+        -0.12
+      ],
+      "bounds_max_m": [
+        0.051,
+        0.1362,
+        0.6336
+      ],
+      "triangles": 400,
+      "static": true,
+      "file": "16_arc_musketeer/equipment/arc_musket.glb"
+    },
+    {
+      "name": "Sensor head",
+      "source_enemy": "Arc Musketeer",
+      "source_enemy_id": 16,
+      "candidate_slot": "head",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2563,
+        0.336,
+        0.2422
+      ],
+      "bounds_min_m": [
+        -0.1281,
+        -0.072,
+        -0.1001
+      ],
+      "bounds_max_m": [
+        0.1281,
+        0.264,
+        0.1421
+      ],
+      "triangles": 532,
+      "static": true,
+      "file": "16_arc_musketeer/limbs/sensor_head.glb"
+    },
+    {
+      "name": "Left leg",
+      "source_enemy": "Arc Musketeer",
+      "source_enemy_id": 16,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1772,
+        1.0176,
+        0.3503
+      ],
+      "bounds_min_m": [
+        -0.1108,
+        -0.9456,
+        -0.1008
+      ],
+      "bounds_max_m": [
+        0.0664,
+        0.072,
+        0.2495
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "16_arc_musketeer/limbs/left_leg.glb"
+    },
+    {
+      "name": "Left arm",
+      "source_enemy": "Arc Musketeer",
+      "source_enemy_id": 16,
+      "candidate_slot": "left arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.287,
+        0.756,
+        0.4427
+      ],
+      "bounds_min_m": [
+        -0.1785,
+        -0.6144,
+        -0.0936
+      ],
+      "bounds_max_m": [
+        0.1086,
+        0.1416,
+        0.3492
+      ],
+      "triangles": 852,
+      "static": true,
+      "file": "16_arc_musketeer/limbs/left_arm.glb"
+    },
+    {
+      "name": "Right leg",
+      "source_enemy": "Arc Musketeer",
+      "source_enemy_id": 16,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1772,
+        1.0176,
+        0.3503
+      ],
+      "bounds_min_m": [
+        -0.0664,
+        -0.9456,
+        -0.1008
+      ],
+      "bounds_max_m": [
+        0.1108,
+        0.072,
+        0.2495
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "16_arc_musketeer/limbs/right_leg.glb"
+    },
+    {
+      "name": "Right arm",
+      "source_enemy": "Arc Musketeer",
+      "source_enemy_id": 16,
+      "candidate_slot": "right arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.287,
+        0.7461,
+        0.3178
+      ],
+      "bounds_min_m": [
+        -0.1086,
+        -0.6045,
+        -0.0936
+      ],
+      "bounds_max_m": [
+        0.1785,
+        0.1416,
+        0.2242
+      ],
+      "triangles": 740,
+      "static": true,
+      "file": "16_arc_musketeer/limbs/right_arm.glb"
+    },
+    {
+      "name": "Right arm with Arc musket",
+      "source_enemy": "Arc Musketeer",
+      "source_enemy_id": 16,
+      "candidate_slot": "right arm",
+      "category": "armed_arms",
+      "is_signature_candidate": false,
+      "notes": "Original arm and weapon together at shoulder pivot. Not mechanically rigged.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.287,
+        0.7678,
+        0.9192
+      ],
+      "bounds_min_m": [
+        -0.1086,
+        -0.6262,
+        -0.0936
+      ],
+      "bounds_max_m": [
+        0.1785,
+        0.1416,
+        0.8256
+      ],
+      "triangles": 1140,
+      "static": true,
+      "file": "16_arc_musketeer/armed_arms/right_arm_with_arc_musket.glb"
+    },
+    {
+      "name": "Mortar launcher",
+      "source_enemy": "Mortar Loader",
+      "source_enemy_id": 17,
+      "candidate_slot": "unassigned launcher mount",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Donor uses a shoulder/back mounted launcher; no player mounting rule is finalized.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3923,
+        0.753,
+        0.6935
+      ],
+      "bounds_min_m": [
+        -0.1905,
+        -0.2313,
+        -0.244
+      ],
+      "bounds_max_m": [
+        0.2018,
+        0.5217,
+        0.4495
+      ],
+      "triangles": 340,
+      "static": true,
+      "file": "17_mortar_loader/equipment/mortar_launcher.glb"
+    },
+    {
+      "name": "Armored gauntlet",
+      "source_enemy": "Mortar Loader",
+      "source_enemy_id": 17,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": false,
+      "notes": "Secondary visible equipment. Slot and stats are provisional.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3115,
+        0.2492,
+        0.1982
+      ],
+      "bounds_min_m": [
+        -0.1558,
+        -0.1246,
+        0.0
+      ],
+      "bounds_max_m": [
+        0.1558,
+        0.1246,
+        0.1982
+      ],
+      "triangles": 120,
+      "static": true,
+      "file": "17_mortar_loader/equipment/armored_gauntlet.glb"
+    },
+    {
+      "name": "Sensor head",
+      "source_enemy": "Mortar Loader",
+      "source_enemy_id": 17,
+      "candidate_slot": "head",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4169,
+        0.3965,
+        0.2857
+      ],
+      "bounds_min_m": [
+        -0.2084,
+        -0.085,
+        -0.1181
+      ],
+      "bounds_max_m": [
+        0.2084,
+        0.3115,
+        0.1677
+      ],
+      "triangles": 532,
+      "static": true,
+      "file": "17_mortar_loader/limbs/sensor_head.glb"
+    },
+    {
+      "name": "Left leg",
+      "source_enemy": "Mortar Loader",
+      "source_enemy_id": 17,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2986,
+        1.2008,
+        0.4122
+      ],
+      "bounds_min_m": [
+        -0.1793,
+        -1.1158,
+        -0.1189
+      ],
+      "bounds_max_m": [
+        0.1193,
+        0.085,
+        0.2933
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "17_mortar_loader/limbs/left_leg.glb"
+    },
+    {
+      "name": "Left arm",
+      "source_enemy": "Mortar Loader",
+      "source_enemy_id": 17,
+      "candidate_slot": "left arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4484,
+        0.9714,
+        0.5352
+      ],
+      "bounds_min_m": [
+        -0.257,
+        -0.8043,
+        -0.1104
+      ],
+      "bounds_max_m": [
+        0.1914,
+        0.1671,
+        0.4248
+      ],
+      "triangles": 860,
+      "static": true,
+      "file": "17_mortar_loader/limbs/left_arm.glb"
+    },
+    {
+      "name": "Right leg",
+      "source_enemy": "Mortar Loader",
+      "source_enemy_id": 17,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2986,
+        1.2008,
+        0.4122
+      ],
+      "bounds_min_m": [
+        -0.1193,
+        -1.1158,
+        -0.1189
+      ],
+      "bounds_max_m": [
+        0.1793,
+        0.085,
+        0.2933
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "17_mortar_loader/limbs/right_leg.glb"
+    },
+    {
+      "name": "Right arm",
+      "source_enemy": "Mortar Loader",
+      "source_enemy_id": 17,
+      "candidate_slot": "right arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4484,
+        0.9714,
+        0.5352
+      ],
+      "bounds_min_m": [
+        -0.1914,
+        -0.8043,
+        -0.1104
+      ],
+      "bounds_max_m": [
+        0.257,
+        0.1671,
+        0.4248
+      ],
+      "triangles": 860,
+      "static": true,
+      "file": "17_mortar_loader/limbs/right_arm.glb"
+    },
+    {
+      "name": "Folded tripod laser",
+      "source_enemy": "Beam Surveyor",
+      "source_enemy_id": 18,
+      "candidate_slot": "deployable utility",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Folded carry geometry, not the deployed animation; tripod must be deployed by game logic.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2592,
+        0.5575,
+        0.9331
+      ],
+      "bounds_min_m": [
+        -0.2496,
+        -0.2885,
+        -0.3629
+      ],
+      "bounds_max_m": [
+        0.0096,
+        0.269,
+        0.5702
+      ],
+      "triangles": 392,
+      "static": true,
+      "file": "18_beam_surveyor/equipment/folded_tripod_laser.glb"
+    },
+    {
+      "name": "Sensor head",
+      "source_enemy": "Beam Surveyor",
+      "source_enemy_id": 18,
+      "candidate_slot": "head",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2548,
+        0.3629,
+        0.2615
+      ],
+      "bounds_min_m": [
+        -0.1274,
+        -0.0778,
+        -0.1081
+      ],
+      "bounds_max_m": [
+        0.1274,
+        0.2851,
+        0.1534
+      ],
+      "triangles": 532,
+      "static": true,
+      "file": "18_beam_surveyor/limbs/sensor_head.glb"
+    },
+    {
+      "name": "Left leg",
+      "source_enemy": "Beam Surveyor",
+      "source_enemy_id": 18,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1742,
+        1.099,
+        0.3785
+      ],
+      "bounds_min_m": [
+        -0.1103,
+        -1.0212,
+        -0.1089
+      ],
+      "bounds_max_m": [
+        0.0639,
+        0.0778,
+        0.2696
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "18_beam_surveyor/limbs/left_leg.glb"
+    },
+    {
+      "name": "Left arm",
+      "source_enemy": "Beam Surveyor",
+      "source_enemy_id": 18,
+      "candidate_slot": "left arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2703,
+        0.6091,
+        0.7114
+      ],
+      "bounds_min_m": [
+        -0.1639,
+        -0.4562,
+        -0.1011
+      ],
+      "bounds_max_m": [
+        0.1064,
+        0.1529,
+        0.6104
+      ],
+      "triangles": 852,
+      "static": true,
+      "file": "18_beam_surveyor/limbs/left_arm.glb"
+    },
+    {
+      "name": "Right leg",
+      "source_enemy": "Beam Surveyor",
+      "source_enemy_id": 18,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1742,
+        1.099,
+        0.3785
+      ],
+      "bounds_min_m": [
+        -0.0639,
+        -1.0212,
+        -0.1089
+      ],
+      "bounds_max_m": [
+        0.1103,
+        0.0778,
+        0.2696
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "18_beam_surveyor/limbs/right_leg.glb"
+    },
+    {
+      "name": "Right arm",
+      "source_enemy": "Beam Surveyor",
+      "source_enemy_id": 18,
+      "candidate_slot": "right arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2703,
+        0.6091,
+        0.7114
+      ],
+      "bounds_min_m": [
+        -0.1064,
+        -0.4562,
+        -0.1011
+      ],
+      "bounds_max_m": [
+        0.1639,
+        0.1529,
+        0.6104
+      ],
+      "triangles": 852,
+      "static": true,
+      "file": "18_beam_surveyor/limbs/right_arm.glb"
+    },
+    {
+      "name": "Scatter cannon",
+      "source_enemy": "Scatter Blaster",
+      "source_enemy_id": 19,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Standalone equipment in original donor idle pose.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3208,
+        0.325,
+        0.5386
+      ],
+      "bounds_min_m": [
+        -0.1558,
+        -0.1625,
+        -0.132
+      ],
+      "bounds_max_m": [
+        0.165,
+        0.1625,
+        0.4066
+      ],
+      "triangles": 460,
+      "static": true,
+      "file": "19_scatter_blaster/equipment/scatter_cannon.glb"
+    },
+    {
+      "name": "Sensor head",
+      "source_enemy": "Scatter Blaster",
+      "source_enemy_id": 19,
+      "candidate_slot": "head",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3638,
+        0.3696,
+        0.2664
+      ],
+      "bounds_min_m": [
+        -0.1819,
+        -0.0792,
+        -0.1101
+      ],
+      "bounds_max_m": [
+        0.1819,
+        0.2904,
+        0.1563
+      ],
+      "triangles": 532,
+      "static": true,
+      "file": "19_scatter_blaster/limbs/sensor_head.glb"
+    },
+    {
+      "name": "Left leg",
+      "source_enemy": "Scatter Blaster",
+      "source_enemy_id": 19,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2589,
+        1.1194,
+        0.3846
+      ],
+      "bounds_min_m": [
+        -0.1566,
+        -1.0402,
+        -0.1109
+      ],
+      "bounds_max_m": [
+        0.1024,
+        0.0792,
+        0.2737
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "19_scatter_blaster/limbs/left_leg.glb"
+    },
+    {
+      "name": "Left arm",
+      "source_enemy": "Scatter Blaster",
+      "source_enemy_id": 19,
+      "candidate_slot": "left arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3942,
+        0.8316,
+        0.487
+      ],
+      "bounds_min_m": [
+        -0.2294,
+        -0.6758,
+        -0.1029
+      ],
+      "bounds_max_m": [
+        0.1647,
+        0.1558,
+        0.3841
+      ],
+      "triangles": 852,
+      "static": true,
+      "file": "19_scatter_blaster/limbs/left_arm.glb"
+    },
+    {
+      "name": "Right leg",
+      "source_enemy": "Scatter Blaster",
+      "source_enemy_id": 19,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2589,
+        1.1194,
+        0.3846
+      ],
+      "bounds_min_m": [
+        -0.1024,
+        -1.0402,
+        -0.1109
+      ],
+      "bounds_max_m": [
+        0.1566,
+        0.0792,
+        0.2737
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "19_scatter_blaster/limbs/right_leg.glb"
+    },
+    {
+      "name": "Right arm",
+      "source_enemy": "Scatter Blaster",
+      "source_enemy_id": 19,
+      "candidate_slot": "right arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3942,
+        0.8216,
+        0.3503
+      ],
+      "bounds_min_m": [
+        -0.1647,
+        -0.6659,
+        -0.1029
+      ],
+      "bounds_max_m": [
+        0.2294,
+        0.1558,
+        0.2474
+      ],
+      "triangles": 740,
+      "static": true,
+      "file": "19_scatter_blaster/limbs/right_arm.glb"
+    },
+    {
+      "name": "Right arm with Scatter cannon",
+      "source_enemy": "Scatter Blaster",
+      "source_enemy_id": 19,
+      "candidate_slot": "right arm",
+      "category": "armed_arms",
+      "is_signature_candidate": false,
+      "notes": "Original arm and weapon together at shoulder pivot. Not mechanically rigged.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3942,
+        0.9519,
+        0.7207
+      ],
+      "bounds_min_m": [
+        -0.1647,
+        -0.7961,
+        -0.1029
+      ],
+      "bounds_max_m": [
+        0.2294,
+        0.1558,
+        0.6178
+      ],
+      "triangles": 1200,
+      "static": true,
+      "file": "19_scatter_blaster/armed_arms/right_arm_with_scatter_cannon.glb"
+    },
+    {
+      "name": "Tesla emitter",
+      "source_enemy": "Tesla Marshal",
+      "source_enemy_id": 20,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Standalone equipment in original donor idle pose.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3208,
+        0.325,
+        0.4858
+      ],
+      "bounds_min_m": [
+        -0.1558,
+        -0.1625,
+        -0.132
+      ],
+      "bounds_max_m": [
+        0.165,
+        0.1625,
+        0.3538
+      ],
+      "triangles": 340,
+      "static": true,
+      "file": "20_tesla_marshal/equipment/tesla_emitter.glb"
+    },
+    {
+      "name": "Sensor head",
+      "source_enemy": "Tesla Marshal",
+      "source_enemy_id": 20,
+      "candidate_slot": "head",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2844,
+        0.3696,
+        0.2664
+      ],
+      "bounds_min_m": [
+        -0.1422,
+        -0.0792,
+        -0.1101
+      ],
+      "bounds_max_m": [
+        0.1422,
+        0.2904,
+        0.1563
+      ],
+      "triangles": 532,
+      "static": true,
+      "file": "20_tesla_marshal/limbs/sensor_head.glb"
+    },
+    {
+      "name": "Left leg",
+      "source_enemy": "Tesla Marshal",
+      "source_enemy_id": 20,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1969,
+        1.1194,
+        0.3853
+      ],
+      "bounds_min_m": [
+        -0.1229,
+        -1.0402,
+        -0.1109
+      ],
+      "bounds_max_m": [
+        0.074,
+        0.0792,
+        0.2744
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "20_tesla_marshal/limbs/left_leg.glb"
+    },
+    {
+      "name": "Left arm",
+      "source_enemy": "Tesla Marshal",
+      "source_enemy_id": 20,
+      "candidate_slot": "left arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3179,
+        0.8316,
+        0.487
+      ],
+      "bounds_min_m": [
+        -0.1971,
+        -0.6758,
+        -0.1029
+      ],
+      "bounds_max_m": [
+        0.1208,
+        0.1558,
+        0.3841
+      ],
+      "triangles": 852,
+      "static": true,
+      "file": "20_tesla_marshal/limbs/left_arm.glb"
+    },
+    {
+      "name": "Right leg",
+      "source_enemy": "Tesla Marshal",
+      "source_enemy_id": 20,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1969,
+        1.1194,
+        0.3853
+      ],
+      "bounds_min_m": [
+        -0.074,
+        -1.0402,
+        -0.1109
+      ],
+      "bounds_max_m": [
+        0.1229,
+        0.0792,
+        0.2744
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "20_tesla_marshal/limbs/right_leg.glb"
+    },
+    {
+      "name": "Right arm",
+      "source_enemy": "Tesla Marshal",
+      "source_enemy_id": 20,
+      "candidate_slot": "right arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3179,
+        0.8208,
+        0.3496
+      ],
+      "bounds_min_m": [
+        -0.1208,
+        -0.665,
+        -0.1029
+      ],
+      "bounds_max_m": [
+        0.1971,
+        0.1558,
+        0.2467
+      ],
+      "triangles": 740,
+      "static": true,
+      "file": "20_tesla_marshal/limbs/right_arm.glb"
+    },
+    {
+      "name": "Right arm with Tesla emitter",
+      "source_enemy": "Tesla Marshal",
+      "source_enemy_id": 20,
+      "candidate_slot": "right arm",
+      "category": "armed_arms",
+      "is_signature_candidate": false,
+      "notes": "Original arm and weapon together at shoulder pivot. Not mechanically rigged.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3323,
+        0.9519,
+        0.6679
+      ],
+      "bounds_min_m": [
+        -0.1208,
+        -0.7961,
+        -0.1029
+      ],
+      "bounds_max_m": [
+        0.2115,
+        0.1558,
+        0.565
+      ],
+      "triangles": 1080,
+      "static": true,
+      "file": "20_tesla_marshal/armed_arms/right_arm_with_tesla_emitter.glb"
+    },
+    {
+      "name": "Rail cannon",
+      "source_enemy": "Rail Lancer",
+      "source_enemy_id": 21,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Standalone equipment in original donor idle pose.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.112,
+        0.2106,
+        1.0685
+      ],
+      "bounds_min_m": [
+        -0.0544,
+        -0.0568,
+        -0.1356
+      ],
+      "bounds_max_m": [
+        0.0576,
+        0.1539,
+        0.9329
+      ],
+      "triangles": 400,
+      "static": true,
+      "file": "21_rail_lancer/equipment/rail_cannon.glb"
+    },
+    {
+      "name": "Sensor head",
+      "source_enemy": "Rail Lancer",
+      "source_enemy_id": 21,
+      "candidate_slot": "head",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2768,
+        0.3797,
+        0.2736
+      ],
+      "bounds_min_m": [
+        -0.1384,
+        -0.0814,
+        -0.1131
+      ],
+      "bounds_max_m": [
+        0.1384,
+        0.2983,
+        0.1606
+      ],
+      "triangles": 532,
+      "static": true,
+      "file": "21_rail_lancer/limbs/sensor_head.glb"
+    },
+    {
+      "name": "Left leg",
+      "source_enemy": "Rail Lancer",
+      "source_enemy_id": 21,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1903,
+        1.1499,
+        0.396
+      ],
+      "bounds_min_m": [
+        -0.1198,
+        -1.0685,
+        -0.1139
+      ],
+      "bounds_max_m": [
+        0.0705,
+        0.0814,
+        0.282
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "21_rail_lancer/limbs/left_leg.glb"
+    },
+    {
+      "name": "Left arm",
+      "source_enemy": "Rail Lancer",
+      "source_enemy_id": 21,
+      "candidate_slot": "left arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3131,
+        0.8543,
+        0.5003
+      ],
+      "bounds_min_m": [
+        -0.1975,
+        -0.6943,
+        -0.1057
+      ],
+      "bounds_max_m": [
+        0.1156,
+        0.16,
+        0.3945
+      ],
+      "triangles": 852,
+      "static": true,
+      "file": "21_rail_lancer/limbs/left_arm.glb"
+    },
+    {
+      "name": "Right leg",
+      "source_enemy": "Rail Lancer",
+      "source_enemy_id": 21,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1903,
+        1.1499,
+        0.396
+      ],
+      "bounds_min_m": [
+        -0.0705,
+        -1.0685,
+        -0.1139
+      ],
+      "bounds_max_m": [
+        0.1198,
+        0.0814,
+        0.282
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "21_rail_lancer/limbs/right_leg.glb"
+    },
+    {
+      "name": "Right arm",
+      "source_enemy": "Rail Lancer",
+      "source_enemy_id": 21,
+      "candidate_slot": "right arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3131,
+        0.843,
+        0.359
+      ],
+      "bounds_min_m": [
+        -0.1156,
+        -0.683,
+        -0.1057
+      ],
+      "bounds_max_m": [
+        0.1975,
+        0.16,
+        0.2532
+      ],
+      "triangles": 740,
+      "static": true,
+      "file": "21_rail_lancer/limbs/right_arm.glb"
+    },
+    {
+      "name": "Right arm with Rail cannon",
+      "source_enemy": "Rail Lancer",
+      "source_enemy_id": 21,
+      "candidate_slot": "right arm",
+      "category": "armed_arms",
+      "is_signature_candidate": false,
+      "notes": "Original arm and weapon together at shoulder pivot. Not mechanically rigged.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3131,
+        0.8676,
+        1.2556
+      ],
+      "bounds_min_m": [
+        -0.1156,
+        -0.7076,
+        -0.1057
+      ],
+      "bounds_max_m": [
+        0.1975,
+        0.16,
+        1.1499
+      ],
+      "triangles": 1140,
+      "static": true,
+      "file": "21_rail_lancer/armed_arms/right_arm_with_rail_cannon.glb"
+    },
+    {
+      "name": "Grenade launcher",
+      "source_enemy": "Grenade Porter",
+      "source_enemy_id": 22,
+      "candidate_slot": "unassigned launcher mount",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Donor uses a shoulder/back mounted launcher; no player mounting rule is finalized.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2925,
+        0.6113,
+        0.5533
+      ],
+      "bounds_min_m": [
+        -0.1421,
+        -0.1977,
+        -0.2003
+      ],
+      "bounds_max_m": [
+        0.1505,
+        0.4135,
+        0.353
+      ],
+      "triangles": 340,
+      "static": true,
+      "file": "22_grenade_porter/equipment/grenade_launcher.glb"
+    },
+    {
+      "name": "Armored gauntlet",
+      "source_enemy": "Grenade Porter",
+      "source_enemy_id": 22,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": false,
+      "notes": "Secondary visible equipment. Slot and stats are provisional.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.301,
+        0.2408,
+        0.1915
+      ],
+      "bounds_min_m": [
+        -0.1505,
+        -0.1204,
+        0.0
+      ],
+      "bounds_max_m": [
+        0.1505,
+        0.1204,
+        0.1915
+      ],
+      "triangles": 120,
+      "static": true,
+      "file": "22_grenade_porter/equipment/armored_gauntlet.glb"
+    },
+    {
+      "name": "Sensor head",
+      "source_enemy": "Grenade Porter",
+      "source_enemy_id": 22,
+      "candidate_slot": "head",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3847,
+        0.383,
+        0.2761
+      ],
+      "bounds_min_m": [
+        -0.1924,
+        -0.0821,
+        -0.1141
+      ],
+      "bounds_max_m": [
+        0.1924,
+        0.301,
+        0.162
+      ],
+      "triangles": 532,
+      "static": true,
+      "file": "22_grenade_porter/limbs/sensor_head.glb"
+    },
+    {
+      "name": "Left leg",
+      "source_enemy": "Grenade Porter",
+      "source_enemy_id": 22,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2744,
+        1.1601,
+        0.3985
+      ],
+      "bounds_min_m": [
+        -0.1656,
+        -1.078,
+        -0.1149
+      ],
+      "bounds_max_m": [
+        0.1088,
+        0.0821,
+        0.2836
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "22_grenade_porter/limbs/left_leg.glb"
+    },
+    {
+      "name": "Left arm",
+      "source_enemy": "Grenade Porter",
+      "source_enemy_id": 22,
+      "candidate_slot": "left arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4159,
+        0.9384,
+        0.5171
+      ],
+      "bounds_min_m": [
+        -0.2409,
+        -0.777,
+        -0.1067
+      ],
+      "bounds_max_m": [
+        0.175,
+        0.1614,
+        0.4104
+      ],
+      "triangles": 860,
+      "static": true,
+      "file": "22_grenade_porter/limbs/left_arm.glb"
+    },
+    {
+      "name": "Right leg",
+      "source_enemy": "Grenade Porter",
+      "source_enemy_id": 22,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2744,
+        1.1601,
+        0.3985
+      ],
+      "bounds_min_m": [
+        -0.1088,
+        -1.078,
+        -0.1149
+      ],
+      "bounds_max_m": [
+        0.1656,
+        0.0821,
+        0.2836
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "22_grenade_porter/limbs/right_leg.glb"
+    },
+    {
+      "name": "Right arm",
+      "source_enemy": "Grenade Porter",
+      "source_enemy_id": 22,
+      "candidate_slot": "right arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4159,
+        0.9384,
+        0.5171
+      ],
+      "bounds_min_m": [
+        -0.175,
+        -0.777,
+        -0.1067
+      ],
+      "bounds_max_m": [
+        0.2409,
+        0.1614,
+        0.4104
+      ],
+      "triangles": 860,
+      "static": true,
+      "file": "22_grenade_porter/limbs/right_arm.glb"
+    },
+    {
+      "name": "Siphon rifle",
+      "source_enemy": "Siphon Sniper",
+      "source_enemy_id": 23,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Standalone equipment in original donor idle pose.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1437,
+        0.2253,
+        0.8709
+      ],
+      "bounds_min_m": [
+        -0.0698,
+        -0.0728,
+        -0.1344
+      ],
+      "bounds_max_m": [
+        0.0739,
+        0.1525,
+        0.7365
+      ],
+      "triangles": 400,
+      "static": true,
+      "file": "23_siphon_sniper/equipment/siphon_rifle.glb"
+    },
+    {
+      "name": "Sensor head",
+      "source_enemy": "Siphon Sniper",
+      "source_enemy_id": 23,
+      "candidate_slot": "head",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2693,
+        0.3763,
+        0.2712
+      ],
+      "bounds_min_m": [
+        -0.1347,
+        -0.0806,
+        -0.1121
+      ],
+      "bounds_max_m": [
+        0.1347,
+        0.2957,
+        0.1591
+      ],
+      "triangles": 532,
+      "static": true,
+      "file": "23_siphon_sniper/limbs/sensor_head.glb"
+    },
+    {
+      "name": "Left leg",
+      "source_enemy": "Siphon Sniper",
+      "source_enemy_id": 23,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1846,
+        1.1397,
+        0.3925
+      ],
+      "bounds_min_m": [
+        -0.1166,
+        -1.0591,
+        -0.1129
+      ],
+      "bounds_max_m": [
+        0.0681,
+        0.0806,
+        0.2796
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "23_siphon_sniper/limbs/left_leg.glb"
+    },
+    {
+      "name": "Left arm",
+      "source_enemy": "Siphon Sniper",
+      "source_enemy_id": 23,
+      "candidate_slot": "left arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3059,
+        0.8467,
+        0.4959
+      ],
+      "bounds_min_m": [
+        -0.1941,
+        -0.6881,
+        -0.1048
+      ],
+      "bounds_max_m": [
+        0.1118,
+        0.1586,
+        0.3911
+      ],
+      "triangles": 852,
+      "static": true,
+      "file": "23_siphon_sniper/limbs/left_arm.glb"
+    },
+    {
+      "name": "Right leg",
+      "source_enemy": "Siphon Sniper",
+      "source_enemy_id": 23,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1846,
+        1.1397,
+        0.3925
+      ],
+      "bounds_min_m": [
+        -0.0681,
+        -1.0591,
+        -0.1129
+      ],
+      "bounds_max_m": [
+        0.1166,
+        0.0806,
+        0.2796
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "23_siphon_sniper/limbs/right_leg.glb"
+    },
+    {
+      "name": "Right arm",
+      "source_enemy": "Siphon Sniper",
+      "source_enemy_id": 23,
+      "candidate_slot": "right arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3059,
+        0.8354,
+        0.3557
+      ],
+      "bounds_min_m": [
+        -0.1118,
+        -0.6768,
+        -0.1048
+      ],
+      "bounds_max_m": [
+        0.1941,
+        0.1586,
+        0.2509
+      ],
+      "triangles": 740,
+      "static": true,
+      "file": "23_siphon_sniper/limbs/right_arm.glb"
+    },
+    {
+      "name": "Right arm with Siphon rifle",
+      "source_enemy": "Siphon Sniper",
+      "source_enemy_id": 23,
+      "candidate_slot": "right arm",
+      "category": "armed_arms",
+      "is_signature_candidate": false,
+      "notes": "Original arm and weapon together at shoulder pivot. Not mechanically rigged.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3059,
+        0.8765,
+        1.0564
+      ],
+      "bounds_min_m": [
+        -0.1118,
+        -0.7179,
+        -0.1048
+      ],
+      "bounds_max_m": [
+        0.1941,
+        0.1586,
+        0.9516
+      ],
+      "triangles": 1140,
+      "static": true,
+      "file": "23_siphon_sniper/armed_arms/right_arm_with_siphon_rifle.glb"
+    },
+    {
+      "name": "Flame projector",
+      "source_enemy": "Flame Projector",
+      "source_enemy_id": 24,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Standalone equipment in original donor idle pose.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2503,
+        0.2536,
+        0.7071
+      ],
+      "bounds_min_m": [
+        -0.1215,
+        -0.1268,
+        -0.1392
+      ],
+      "bounds_max_m": [
+        0.1288,
+        0.1268,
+        0.5679
+      ],
+      "triangles": 340,
+      "static": true,
+      "file": "24_flame_projector/equipment/flame_projector.glb"
+    },
+    {
+      "name": "Sensor head",
+      "source_enemy": "Flame Projector",
+      "source_enemy_id": 24,
+      "candidate_slot": "head",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3889,
+        0.3898,
+        0.2809
+      ],
+      "bounds_min_m": [
+        -0.1944,
+        -0.0835,
+        -0.1161
+      ],
+      "bounds_max_m": [
+        0.1944,
+        0.3062,
+        0.1648
+      ],
+      "triangles": 532,
+      "static": true,
+      "file": "24_flame_projector/limbs/sensor_head.glb"
+    },
+    {
+      "name": "Left leg",
+      "source_enemy": "Flame Projector",
+      "source_enemy_id": 24,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2772,
+        1.1804,
+        0.4055
+      ],
+      "bounds_min_m": [
+        -0.1674,
+        -1.0969,
+        -0.1169
+      ],
+      "bounds_max_m": [
+        0.1098,
+        0.0835,
+        0.2886
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "24_flame_projector/limbs/left_leg.glb"
+    },
+    {
+      "name": "Left arm",
+      "source_enemy": "Flame Projector",
+      "source_enemy_id": 24,
+      "candidate_slot": "left arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4207,
+        0.877,
+        0.5136
+      ],
+      "bounds_min_m": [
+        -0.2441,
+        -0.7127,
+        -0.1086
+      ],
+      "bounds_max_m": [
+        0.1766,
+        0.1643,
+        0.405
+      ],
+      "triangles": 852,
+      "static": true,
+      "file": "24_flame_projector/limbs/left_arm.glb"
+    },
+    {
+      "name": "Right leg",
+      "source_enemy": "Flame Projector",
+      "source_enemy_id": 24,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2772,
+        1.1804,
+        0.4055
+      ],
+      "bounds_min_m": [
+        -0.1098,
+        -1.0969,
+        -0.1169
+      ],
+      "bounds_max_m": [
+        0.1674,
+        0.0835,
+        0.2886
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "24_flame_projector/limbs/right_leg.glb"
+    },
+    {
+      "name": "Right arm",
+      "source_enemy": "Flame Projector",
+      "source_enemy_id": 24,
+      "candidate_slot": "right arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4207,
+        0.8665,
+        0.3695
+      ],
+      "bounds_min_m": [
+        -0.1766,
+        -0.7022,
+        -0.1086
+      ],
+      "bounds_max_m": [
+        0.2441,
+        0.1643,
+        0.2609
+      ],
+      "triangles": 740,
+      "static": true,
+      "file": "24_flame_projector/limbs/right_arm.glb"
+    },
+    {
+      "name": "Right arm with Flame projector",
+      "source_enemy": "Flame Projector",
+      "source_enemy_id": 24,
+      "candidate_slot": "right arm",
+      "category": "armed_arms",
+      "is_signature_candidate": false,
+      "notes": "Original arm and weapon together at shoulder pivot. Not mechanically rigged.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4207,
+        0.9592,
+        0.8992
+      ],
+      "bounds_min_m": [
+        -0.1766,
+        -0.795,
+        -0.1086
+      ],
+      "bounds_max_m": [
+        0.2441,
+        0.1643,
+        0.7907
+      ],
+      "triangles": 1080,
+      "static": true,
+      "file": "24_flame_projector/armed_arms/right_arm_with_flame_projector.glb"
+    },
+    {
+      "name": "Proximity mine",
+      "source_enemy": "Mine Layer",
+      "source_enemy_id": 25,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Standalone equipment in original donor idle pose.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.192,
+        0.108,
+        0.192
+      ],
+      "bounds_min_m": [
+        -0.096,
+        -0.024,
+        -0.024
+      ],
+      "bounds_max_m": [
+        0.096,
+        0.084,
+        0.168
+      ],
+      "triangles": 796,
+      "static": true,
+      "file": "25_mine_layer/equipment/proximity_mine.glb"
+    },
+    {
+      "name": "Sensor head",
+      "source_enemy": "Mine Layer",
+      "source_enemy_id": 25,
+      "candidate_slot": "head",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2743,
+        0.336,
+        0.2422
+      ],
+      "bounds_min_m": [
+        -0.1372,
+        -0.072,
+        -0.1001
+      ],
+      "bounds_max_m": [
+        0.1372,
+        0.264,
+        0.1421
+      ],
+      "triangles": 532,
+      "static": true,
+      "file": "25_mine_layer/limbs/sensor_head.glb"
+    },
+    {
+      "name": "Left leg",
+      "source_enemy": "Mine Layer",
+      "source_enemy_id": 25,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1913,
+        1.0176,
+        0.3502
+      ],
+      "bounds_min_m": [
+        -0.1184,
+        -0.9456,
+        -0.1008
+      ],
+      "bounds_max_m": [
+        0.0729,
+        0.072,
+        0.2494
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "25_mine_layer/limbs/left_leg.glb"
+    },
+    {
+      "name": "Left arm",
+      "source_enemy": "Mine Layer",
+      "source_enemy_id": 25,
+      "candidate_slot": "left arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3041,
+        0.756,
+        0.4427
+      ],
+      "bounds_min_m": [
+        -0.1856,
+        -0.6144,
+        -0.0936
+      ],
+      "bounds_max_m": [
+        0.1186,
+        0.1416,
+        0.3492
+      ],
+      "triangles": 852,
+      "static": true,
+      "file": "25_mine_layer/limbs/left_arm.glb"
+    },
+    {
+      "name": "Right leg",
+      "source_enemy": "Mine Layer",
+      "source_enemy_id": 25,
+      "candidate_slot": "leg",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Donor-specific mesh at original scale. Head or hip pivot; requires adapter/rigging if incompatible.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1913,
+        1.0176,
+        0.3502
+      ],
+      "bounds_min_m": [
+        -0.0729,
+        -0.9456,
+        -0.1008
+      ],
+      "bounds_max_m": [
+        0.1184,
+        0.072,
+        0.2494
+      ],
+      "triangles": 580,
+      "static": true,
+      "file": "25_mine_layer/limbs/right_leg.glb"
+    },
+    {
+      "name": "Right arm",
+      "source_enemy": "Mine Layer",
+      "source_enemy_id": 25,
+      "candidate_slot": "right arm",
+      "category": "limbs",
+      "is_signature_candidate": false,
+      "notes": "Original shoulder pivot. Weapon meshes removed when separately exported; hand/wrist may be a socket.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3041,
+        0.7464,
+        0.318
+      ],
+      "bounds_min_m": [
+        -0.1186,
+        -0.6048,
+        -0.0936
+      ],
+      "bounds_max_m": [
+        0.1856,
+        0.1416,
+        0.2244
+      ],
+      "triangles": 740,
+      "static": true,
+      "file": "25_mine_layer/limbs/right_arm.glb"
+    },
+    {
+      "name": "Right arm with Proximity mine",
+      "source_enemy": "Mine Layer",
+      "source_enemy_id": 25,
+      "candidate_slot": "right arm",
+      "category": "armed_arms",
+      "is_signature_candidate": false,
+      "notes": "Original arm and weapon together at shoulder pivot. Not mechanically rigged.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.3041,
+        0.7464,
+        0.4536
+      ],
+      "bounds_min_m": [
+        -0.1186,
+        -0.6048,
+        -0.0936
+      ],
+      "bounds_max_m": [
+        0.1856,
+        0.1416,
+        0.36
+      ],
+      "triangles": 1536,
+      "static": true,
+      "file": "25_mine_layer/armed_arms/right_arm_with_proximity_mine.glb"
+    },
+    {
+      "name": "Rocket launcher",
+      "source_enemy": "Rocket Gull",
+      "source_enemy_id": 26,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Standalone equipment in original donor idle pose.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.1837,
+        0.1861,
+        0.5141
+      ],
+      "bounds_min_m": [
+        -0.0892,
+        -0.0931,
+        -0.126
+      ],
+      "bounds_max_m": [
+        0.0945,
+        0.0931,
+        0.3881
+      ],
+      "triangles": 340,
+      "static": true,
+      "file": "26_rocket_gull/equipment/rocket_launcher.glb"
+    },
+    {
+      "name": "Bird Wing Assembly",
+      "source_enemy": "Rocket Gull",
+      "source_enemy_id": 26,
+      "candidate_slot": "unassigned flight assembly",
+      "category": "salvage",
+      "is_signature_candidate": false,
+      "notes": "Non-ground assembly only. Does not grant flight by itself.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        1.7741,
+        0.1857,
+        0.3572
+      ],
+      "bounds_min_m": [
+        -0.887,
+        -0.0472,
+        -0.3074
+      ],
+      "bounds_max_m": [
+        0.887,
+        0.1385,
+        0.0497
+      ],
+      "triangles": 688,
+      "static": true,
+      "file": "26_rocket_gull/salvage/bird_wing_assembly.glb"
+    },
+    {
+      "name": "Arc discharge core housing",
+      "source_enemy": "Arc Drone",
+      "source_enemy_id": 27,
+      "candidate_slot": "unassigned salvage module",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Non-humanoid donor equipment; a player adapter or new mount may be required.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.5472,
+        0.627,
+        0.568
+      ],
+      "bounds_min_m": [
+        -0.2736,
+        -0.2508,
+        -0.2385
+      ],
+      "bounds_max_m": [
+        0.2736,
+        0.3762,
+        0.3295
+      ],
+      "triangles": 780,
+      "static": true,
+      "file": "27_arc_drone/equipment/arc_discharge_core_housing.glb"
+    },
+    {
+      "name": "Orbiting shield panel",
+      "source_enemy": "Arc Drone",
+      "source_enemy_id": 27,
+      "candidate_slot": "unassigned defense module",
+      "category": "equipment",
+      "is_signature_candidate": false,
+      "notes": "Secondary visible equipment. Slot and stats are provisional.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.4958,
+        0.265,
+        0.1918
+      ],
+      "bounds_min_m": [
+        -0.2479,
+        -0.2166,
+        -0.1006
+      ],
+      "bounds_max_m": [
+        0.2479,
+        0.0484,
+        0.0912
+      ],
+      "triangles": 264,
+      "static": true,
+      "file": "27_arc_drone/equipment/orbiting_shield_panel.glb"
+    },
+    {
+      "name": "Bombard bomb-release pod",
+      "source_enemy": "Bombard Moth",
+      "source_enemy_id": 28,
+      "candidate_slot": "unassigned launcher mount",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Source Moth uses a grenade-style pod mesh for bomb release; gameplay bombs are separate effects.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.2566,
+        0.26,
+        0.4896
+      ],
+      "bounds_min_m": [
+        -0.1246,
+        -0.13,
+        -0.12
+      ],
+      "bounds_max_m": [
+        0.132,
+        0.13,
+        0.3696
+      ],
+      "triangles": 340,
+      "static": true,
+      "file": "28_bombard_moth/equipment/bombard_bomb_release_pod.glb"
+    },
+    {
+      "name": "Moth Wing Assembly",
+      "source_enemy": "Bombard Moth",
+      "source_enemy_id": 28,
+      "candidate_slot": "unassigned flight assembly",
+      "category": "salvage",
+      "is_signature_candidate": false,
+      "notes": "Non-ground assembly only. Does not grant flight by itself.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        1.4461,
+        0.1771,
+        0.5993
+      ],
+      "bounds_min_m": [
+        -0.723,
+        -0.0449,
+        -0.552
+      ],
+      "bounds_max_m": [
+        0.7231,
+        0.1322,
+        0.0473
+      ],
+      "triangles": 312,
+      "static": true,
+      "file": "28_bombard_moth/salvage/moth_wing_assembly.glb"
+    },
+    {
+      "name": "Needle launcher",
+      "source_enemy": "Needle Skater",
+      "source_enemy_id": 29,
+      "candidate_slot": "arm weapon",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Standalone equipment in original donor idle pose.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.0831,
+        0.085,
+        0.5563
+      ],
+      "bounds_min_m": [
+        -0.0404,
+        -0.0425,
+        -0.114
+      ],
+      "bounds_max_m": [
+        0.0428,
+        0.0425,
+        0.4423
+      ],
+      "triangles": 340,
+      "static": true,
+      "file": "29_needle_skater/equipment/needle_launcher.glb"
+    },
+    {
+      "name": "Eye Beacon head (closed)",
+      "source_enemy": "Eye Beacon",
+      "source_enemy_id": 30,
+      "candidate_slot": "unassigned salvage module",
+      "category": "equipment",
+      "is_signature_candidate": true,
+      "notes": "Non-humanoid donor equipment; a player adapter or new mount may be required.",
+      "pivot": "donor attachment point; local +Y up, +Z donor forward; original idle orientation retained",
+      "size_m": [
+        0.6624,
+        0.759,
+        0.6751
+      ],
+      "bounds_min_m": [
+        -0.3312,
+        -0.3036,
+        -0.2887
+      ],
+      "bounds_max_m": [
+        0.3312,
+        0.4554,
+        0.3864
+      ],
+      "triangles": 828,
+      "static": true,
+      "file": "30_eye_beacon/equipment/eye_beacon_head_closed.glb"
+    }
+  ]
+}

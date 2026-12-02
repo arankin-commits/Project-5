@@ -252,12 +252,12 @@ func _physics_process(delta: float) -> void:
 		elif Input.is_action_pressed("attack"):
 			var direction := facing
 			if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-				direction = global_position.direction_to(get_global_mouse_position())
+				direction = _mouse_aim_direction()
 			perform_attack(direction)
 		if Input.is_action_just_pressed("special"):
 			var direction := facing
 			if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-				direction = global_position.direction_to(get_global_mouse_position())
+				direction = _mouse_aim_direction()
 			perform_attack(direction, true)
 	move_and_slide()
 	_update_visual(delta)
@@ -334,6 +334,7 @@ func perform_attack(direction: Vector2, heavy := false) -> bool:
 		var shot: Dictionary = data.duplicate(true)
 		shot.damage = damage * combat_damage_multiplier()
 		shot.reach = reach
+		shot.heavy = heavy
 		shot.hit_energy = float(data.hit_energy) * (2.0 if skills.has("energy_hit") else 1.0) if ammo_cost > 0 else 0.0
 		shot.stagger = balance.stagger.duplicate(true)
 		ranged_requested.emit(arm_origin("right"), facing, shot)
@@ -347,13 +348,23 @@ func perform_attack(direction: Vector2, heavy := false) -> bool:
 func combat_damage_multiplier() -> float:
 	return damage_multiplier * (1.25 if perfect_damage_timer > 0 else 1.0) * (0.75 if enemy_statuses.has("weaken") else 1.0)
 
+func aim_origin() -> Vector2:
+	return global_position + Vector2(0, -38)
+
+func _mouse_aim_direction() -> Vector2:
+	var delta := get_global_mouse_position() - aim_origin()
+	return delta.normalized() if delta.length_squared() > 1.0 else facing
+
 func arm_origin(arm: String) -> Vector2:
-	# The supplied +Z-forward rig places its cannon on local +X.
+	# The supplied +Z-forward rig places its cannon on local +X;
+	# match the 2:1 orthographic camera foreshortening on vertical offsets.
 	var right := Vector2(facing.y, -facing.x)
-	return global_position + Vector2(0,-38) + right * (16.0 if arm == "right" else -16.0) + facing*12.0
+	var side := Vector2(right.x * 16.0, right.y * 8.0)
+	var forward := Vector2(facing.x * 12.0, facing.y * 6.0)
+	return global_position + Vector2(0, -38) + side * (1.0 if arm == "right" else -1.0) + forward
 
 func _aim_direction() -> Vector2:
-	return global_position.direction_to(get_global_mouse_position()) if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) else facing
+	return _mouse_aim_direction() if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) else facing
 
 func release_charge(direction: Vector2) -> bool:
 	charged_strike = skills.has("charged_attack") and charge_time >= 0.6
