@@ -14,6 +14,7 @@ var room_subtitle: Label
 var health_label: Label
 var health_bar: ProgressBar
 var dash_label: Label
+var mobility_label: Label
 var objective: Label
 var progress_labels: Array[Label] = []
 var boss_bar: ProgressBar
@@ -51,6 +52,8 @@ func _ready() -> void:
 	left.add_child(health_bar)
 	dash_label = label("DASH READY",13,Color("a6c6c0"))
 	left.add_child(dash_label)
+	mobility_label = label("",13,Color("a6c6c0"))
+	left.add_child(mobility_label)
 	var middle := VBoxContainer.new()
 	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(middle)
@@ -74,7 +77,7 @@ func _ready() -> void:
 	objective = label("",14,Color("b3d9d0"))
 	objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right.add_child(objective)
-	footer = label("WASD  Move     LMB / J  Strike     RMB / K  Heavy strike     SPACE Dash   Q Arms   Hold R Recharge   Tap E Interact   Tab Inventory   ESC Menu",14,Color("e1cba9"))
+	footer = label("WASD  Move     LMB / J  Strike / Grapple     RMB / K  Heavy / Slam     SPACE  Dash   Q  Arms   Hold R  Recharge   Tap E  Interact   Tab  Inventory   ESC  Menu",14,Color("e1cba9"))
 	footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	footer.offset_top = -34
 	footer.offset_bottom = -8
@@ -205,6 +208,9 @@ func update_stats(health: float, maximum: float, dash: float, special: float) ->
 	health_bar.max_value = maximum
 	health_bar.value = health
 	dash_label.text = ("DASH READY" if dash <= 0 else "DASH %.1fs" % dash) + "    /    " + ("HEAVY READY" if special <= 0 else "HEAVY %.1fs" % special)
+
+func update_mobility(grapple: float, slam: float) -> void:
+	mobility_label.text = ("GRAPPLE READY" if grapple <= 0 else "GRAPPLE %.1fs" % grapple) + "    /    " + ("SLAM READY" if slam <= 0 else "SLAM %.1fs" % slam)
 
 func set_boss(boss: Node) -> void:
 	boss_box.visible = is_instance_valid(boss) and boss.get("health") > 0

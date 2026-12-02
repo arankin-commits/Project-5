@@ -42,7 +42,7 @@ func _run() -> void:
 	var e1 = ind_script.new()
 	e1.design = catalog["industrial_03"]
 	e1.target = run.player
-	e1.position = Vector2(500, 390) # Behind/upward, inside slam radius (140), tests 360-deg Ground Slam
+	e1.position = Vector2(500, 420) # Behind/upward, inside slam radius (90), tests 360-deg Ground Slam
 	e1.active = true
 	e1.defeated.connect(run._on_enemy_defeated)
 	run.enemies.add_child(e1)

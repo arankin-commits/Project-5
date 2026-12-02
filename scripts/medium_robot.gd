@@ -4,10 +4,25 @@ const IDLE_ART := preload("res://art/characters/medium_v2/directions.png")
 const WALK_ART := preload("res://art/characters/medium_v2/walk.png")
 const STRIKE_ART := preload("res://art/characters/medium_v2/strike.png")
 
+# Convert the pitch's real-world distances and speeds to 2D world units.
+const PIXELS_PER_METER := 30.0
+const GRAPPLE_RANGE := 12.0 * PIXELS_PER_METER
+const GRAPPLE_SPEED := 14.0 * PIXELS_PER_METER
+const GRAPPLE_COOLDOWN := 4.0
+const MOMENTUM_DURATION := 1.5
+const MOMENTUM_DASH_MULTIPLIER := 1.5
+const GROUND_SLAM_COOLDOWN := 5.0
+const GRAPPLE_SLAM_REFUND := 2.0
+const SLAM_RADIUS := 3.0 * PIXELS_PER_METER
+const MOMENTUM_SLAM_RADIUS := 5.0 * PIXELS_PER_METER
+const SLAM_DAMAGE := 30.0
+const MOMENTUM_SLAM_DAMAGE := 50.0
+
 signal attack_requested(origin: Vector2, direction: Vector2, damage: float, reach: float, heavy: bool)
 signal damaged(amount: float, attacker: Node2D, is_projectile: bool)
 signal dashed
-signal grapple_requested(direction: Vector2)
+signal grapple_requested(direction: Vector2, distance: float)
+signal ground_slam_requested(origin: Vector2, damage: float, radius: float, empowered: bool)
 signal core_requested
 signal perfect_dodged
 
@@ -22,6 +37,7 @@ var backstab_multiplier := 2.0
 var dash_speed := 850.0
 var dash_recharge := 0.7
 var dash_duration := 0.18
+var effective_dash_duration := 0.0
 var facing := Vector2.DOWN
 var dash_direction := Vector2.DOWN
 var dash_timer := 0.0
@@ -134,12 +150,16 @@ var perfect_damage_timer := 0.0
 var dash_elapsed := 0.0
 var perfect_triggered := false
 var dash_charges := 1
+var grapple_active := false
+var grapple_target := Vector2.ZERO
 var grapple_cooldown := 0.0
+var momentum_timer := 0.0
+var ground_slam_cooldown := 0.0
 var core_cooldown := 0.0
 var enemy_statuses := {}
 
 func apply_enemy_status(effect: String, duration: float, source: Node, distance := 60.0) -> void:
-	if (dash_timer > 0 and (cards.has("light_speed") or dash_elapsed <= dash_duration * 0.5)) or not controls_enabled:
+	if (dash_timer > 0 and (cards.has("light_speed") or dash_elapsed <= effective_dash_duration * 0.5)) or not controls_enabled:
 		return
 	# Refresh duration instead of stacking repeated applications.
 	var clock := float(enemy_statuses.get(effect,{}).get("clock",0))
@@ -242,6 +262,8 @@ func _physics_process(delta: float) -> void:
 	perfect_reward_timer = maxf(0, perfect_reward_timer - delta)
 	perfect_damage_timer = maxf(0, perfect_damage_timer - delta)
 	grapple_cooldown = maxf(0, grapple_cooldown - delta)
+	momentum_timer = maxf(0, momentum_timer - delta)
+	ground_slam_cooldown = maxf(0, ground_slam_cooldown - delta)
 	core_cooldown = maxf(0, core_cooldown - delta)
 	attack_cooldown = maxf(0, attack_cooldown - delta)
 	special_cooldown = maxf(0, special_cooldown - delta)
@@ -252,6 +274,7 @@ func _physics_process(delta: float) -> void:
 	if combo_timer <= 0:
 		combo = 0
 	if not controls_enabled:
+		clear_grapple_state()
 		velocity = Vector2.ZERO
 		dash_timer = 0
 		charging = false
@@ -263,20 +286,34 @@ func _physics_process(delta: float) -> void:
 	if not grappled:
 		if Input.is_action_just_pressed("dash"):
 			start_dash(input)
-		if Input.is_action_just_pressed("swap_weapon"):
+		if not grapple_active and Input.is_action_just_pressed("swap_weapon"):
 			swap_weapon()
+		if Input.is_action_just_pressed("core_power"):
+			core_requested.emit()
 	if grappled:
+		clear_grapple_state()
 		velocity = Vector2.ZERO
 		dash_timer = 0.0
 		charging = false
 		charge_time = 0.0
 		manual_charging = false
+	elif grapple_active:
+		_travel_grapple(delta)
+		if Input.is_action_just_pressed("special") and weapon_data().kind == "grapple":
+			var slam_dir := facing
+			if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+				slam_dir = _mouse_aim_direction()
+			perform_attack(slam_dir, true)
+		_update_visual(delta)
+		queue_redraw()
+		return
 	elif dash_timer > 0:
-		dash_timer -= delta
 		if cards.has("light_speed"):
 			velocity = Vector2.ZERO
 		else:
-			velocity = dash_direction * dash_speed
+			# Spend only the remaining dash time on the final physics step.
+			velocity = dash_direction * dash_speed * minf(1.0, dash_timer / delta)
+		dash_timer = maxf(0.0, dash_timer - delta)
 	else:
 		velocity = input * movement_speed()
 		if input.length_squared() > 0.01 and attack_pose <= 0:
@@ -296,7 +333,7 @@ func _physics_process(delta: float) -> void:
 		elif Input.is_action_pressed("attack"):
 			var direction := facing
 			if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-				direction = _mouse_aim_direction()
+				direction = (get_global_mouse_position() - global_position).normalized() if weapon_data().kind == "grapple" else _mouse_aim_direction()
 			perform_attack(direction)
 		if Input.is_action_just_pressed("special"):
 			var direction := facing
@@ -307,10 +344,65 @@ func _physics_process(delta: float) -> void:
 	_update_visual(delta)
 	queue_redraw()
 
+func start_grapple(direction: Vector2, distance: float = GRAPPLE_RANGE) -> bool:
+	if not controls_enabled or enemy_statuses.has("reel") or weapon_data().kind != "grapple" or grapple_active or grapple_cooldown > 0 or dash_timer > 0 or swap_timer > 0 or manual_charging:
+		return false
+	if not direction.is_finite() or direction.is_zero_approx() or not is_finite(distance) or distance <= 0:
+		return false
+	var heading := direction.normalized()
+	var reach := minf(distance, GRAPPLE_RANGE)
+	# Sweep the player collider against the room's current collision mask.
+	var hit := move_and_collide(heading * reach, true)
+	if hit:
+		reach = minf(reach, hit.get_travel().dot(heading))
+		if reach <= safe_margin:
+			return false
+	grapple_target = global_position + heading * reach
+	grapple_active = true
+	grapple_cooldown = GRAPPLE_COOLDOWN
+	momentum_timer = 0.0
+	charging = false
+	charge_time = 0.0
+	facing = heading
+	queue_redraw()
+	return true
+
+func _travel_grapple(delta: float) -> void:
+	var motion := grapple_target - global_position
+	velocity = motion.normalized() * GRAPPLE_SPEED
+	var hit := move_and_collide(motion.limit_length(GRAPPLE_SPEED * delta))
+	if hit or global_position.distance_squared_to(grapple_target) < 0.0001:
+		clear_grapple_state()
+		momentum_timer = MOMENTUM_DURATION
+
+func clear_grapple_state() -> void:
+	if not grapple_active and momentum_timer <= 0:
+		return
+	if grapple_active:
+		velocity = Vector2.ZERO
+	grapple_active = false
+	momentum_timer = 0.0
+	queue_redraw()
+
+func start_ground_slam() -> bool:
+	var empowered := momentum_timer > 0
+	if not controls_enabled or enemy_statuses.has("reel") or weapon_data().kind != "grapple" or ground_slam_cooldown > 0 or (not grapple_active and not empowered):
+		return false
+	if grapple_active:
+		clear_grapple_state()
+	ground_slam_cooldown = GROUND_SLAM_COOLDOWN
+	var damage := MOMENTUM_SLAM_DAMAGE if empowered else SLAM_DAMAGE
+	var radius := MOMENTUM_SLAM_RADIUS if empowered else SLAM_RADIUS
+	ground_slam_requested.emit(global_position, damage * combat_damage_multiplier(), radius, empowered)
+	return true
+
+func refund_grapple_cooldown() -> void:
+	grapple_cooldown = maxf(0.0, grapple_cooldown - GRAPPLE_SLAM_REFUND)
+
 func start_dash(direction: Vector2) -> bool:
 	if dash_cooldown <= 0:
 		dash_charges = arch_player.dodge.max_charges(self)
-	if not controls_enabled or enemy_statuses.has("reel") or dash_charges <= 0 or dash_timer > 0 or swap_timer > 0 or energy < maxf(0.0, float(balance.energy.dash_cost)):
+	if not controls_enabled or enemy_statuses.has("reel") or grapple_active or dash_charges <= 0 or swap_timer > 0 or energy < maxf(0.0, float(balance.energy.dash_cost)):
 		return false
 	energy -= maxf(0.0, float(balance.energy.dash_cost))
 	manual_charging = false
@@ -322,38 +414,38 @@ func start_dash(direction: Vector2) -> bool:
 	charge_time = 0
 	dash_direction = direction.normalized() if direction.length_squared() > 0.01 else facing
 	facing = dash_direction
-	dash_timer = dash_duration
+	effective_dash_duration = dash_duration * (MOMENTUM_DASH_MULTIPLIER if momentum_timer > 0 else 1.0)
+	dash_timer = effective_dash_duration
 	dash_cooldown = dash_recharge
 	last_dash_start = global_position
-	var dash_distance := dash_speed * dash_duration
+	var dash_distance := dash_speed * effective_dash_duration
 	if cards.has("light_speed"):
-		invulnerability = maxf(invulnerability, dash_duration)
+		invulnerability = maxf(invulnerability, effective_dash_duration)
 		move_and_collide(dash_direction * dash_distance)
 		last_dash_end = global_position
 		velocity = Vector2.ZERO
 	else:
-		invulnerability = maxf(invulnerability, dash_duration * 0.5)
+		invulnerability = maxf(invulnerability, effective_dash_duration * 0.5)
 		velocity = dash_direction * dash_speed
 		last_dash_end = global_position + dash_direction * dash_distance
 	dashed.emit()
 	return true
 
 func perform_attack(direction: Vector2, heavy := false) -> bool:
-	if not controls_enabled or enemy_statuses.has("reel") or manual_charging or swap_timer > 0 or attack_cooldown > 0 or dash_timer > 0 or stagger_timer > 0 or (heavy and special_cooldown > 0):
-		return false
 	var data := weapon_data()
+	var is_grapple_slam: bool = str(data.get("kind", "")) == "grapple" and heavy
+	if not controls_enabled or enemy_statuses.has("reel") or manual_charging or swap_timer > 0 or dash_timer > 0 or stagger_timer > 0:
+		return false
+	if is_grapple_slam:
+		return not arch_player.ground_slam.execute(self, arch_player.grapple, direction, data).is_empty()
+	if attack_cooldown > 0 or (heavy and special_cooldown > 0):
+		return false
 	var cost := maxf(0.0, float(data.special_energy_cost if heavy else data.energy_cost))
 	var ammo_cost := maxi(0, int(data.special_ammo_cost)) if heavy else (1 if data.kind == "bullet" else 0)
 	var resources := weapon_state()
 	if energy < cost or int(resources.ammo) < ammo_cost:
 		return false
 	if data.kind == "grapple":
-		if heavy:
-			var slam: Dictionary = arch_player.ground_slam.execute(self, arch_player.grapple, direction, data)
-			if slam.is_empty():
-				return false
-			attack_requested.emit(global_position, slam.direction, float(slam.damage), float(slam.reach), true)
-			return true
 		return arch_player.grapple.launch(self, direction, data)
 	if data.kind in ["bullet", "energy"]:
 		resources.ammo = maxi(0, int(resources.ammo)-ammo_cost)
@@ -422,7 +514,7 @@ func release_charge(direction: Vector2) -> bool:
 	return success
 
 func take_damage(amount: float, attacker: Node2D = null, is_projectile := false) -> bool:
-	if controls_enabled and dash_timer > 0 and not perfect_triggered and (cards.has("light_speed") or dash_elapsed <= dash_duration * 0.5):
+	if controls_enabled and dash_timer > 0 and not perfect_triggered and (cards.has("light_speed") or dash_elapsed <= effective_dash_duration * 0.5):
 		perfect_triggered = true
 		perfect_reward_timer = 5.0
 		if skills.has("perfect_reprisal"):
@@ -489,6 +581,12 @@ func get_primary_element_color() -> Color:
 	return Color(0.3, 0.95, 0.9, 0.8)
 
 func _draw() -> void:
+	if grapple_active:
+		var anchor := to_local(grapple_target)
+		var hand := Vector2(0, -28)
+		draw_line(hand, anchor, Color("513620"), 6.0, true)
+		draw_line(hand, anchor, Color("ffce83"), 3.0, true)
+		draw_circle(anchor, 6.0, Color("fff0bb"), false, 2.0, true)
 	if enemy_statuses.has("haze"):
 		draw_circle(Vector2(0,-30),65,Color(.5,.45,.4,.22))
 	if not enemy_statuses.is_empty():
@@ -499,6 +597,8 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, 22, Color(0,0,0,0.5))
 	var elem_col := get_primary_element_color()
 	draw_arc(Vector2.ZERO, 24, 0, TAU, 40, elem_col, 2, true)
+	if momentum_timer > 0:
+		draw_arc(Vector2.ZERO, 33, -PI / 2, -PI / 2 + TAU * momentum_timer / MOMENTUM_DURATION, 40, Color("ffce83"), 4, true)
 	if dash_timer > 0:
 		if cards.has("light_speed"):
 			draw_line(-dash_direction * 15, -dash_direction * 100, Color(1.0, 0.9, 0.2, 0.8), 8, true)

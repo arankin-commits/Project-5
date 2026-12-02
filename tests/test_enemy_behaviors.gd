@@ -92,6 +92,8 @@ func _run() -> void:
 	run.use_grapple(Vector2.RIGHT)
 	await create_timer(0.35).timeout
 	check(flyer_wasp.position == Vector2(610, 500) and flyer_halo.position == Vector2(620, 500) and flyer_shrike.position == Vector2(630, 500), "Flying enemies must not be grapple-dragged")
+	run.player.clear_grapple_state()
+	run.player.position = Vector2(500, 500)
 	flyer_wasp.free()
 	flyer_halo.free()
 	flyer_shrike.free()
@@ -100,7 +102,9 @@ func _run() -> void:
 	ground_cutter.set_physics_process(true)
 	check(not ground_cutter.is_flying(), "Ground enemy Cutter Sentry must report is_flying() == false")
 	run.player.grapple_cooldown = 0.0
-	run.use_grapple(Vector2.RIGHT)
+	check(run.use_grapple(Vector2.RIGHT), "Player Grapple must activate cleanly")
+	run.player.clear_grapple_state()
+	ground_cutter.start_grapple_drag(run.player, 100.0, 0.25)
 	await create_timer(0.18).timeout
 	ground_cutter.get_node("ModelVisual")._process(0.016)
 	check(ground_cutter.get_node("ModelVisual").current_clip == "Grapple_Drag", "Grappled ground enemy must play Grapple_Drag (legs drag), got " + ground_cutter.get_node("ModelVisual").current_clip)

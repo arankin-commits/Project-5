@@ -195,8 +195,8 @@ func _run() -> void:
 	run.enemies.add_child(g_enemy)
 	var grappled: bool = run.use_grapple(Vector2.RIGHT)
 	check(grappled, "Grapple failed to activate")
-	await create_timer(0.35).timeout
-	check(g_enemy.position.x < 680.0, "Grapple across pit near north wall failed to pull enemy")
+	check(run.player.grapple_active and run.player.grapple_target.x > 560.0 and g_enemy.position.x == 680.0, "Grapple across pit near north wall failed to zip player without displacing enemy")
+	run.player.clear_grapple_state()
 	var g_enemy_ref: WeakRef = weakref(g_enemy)
 	g_enemy.free()
 	g_pit.free()

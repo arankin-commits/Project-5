@@ -1,5 +1,6 @@
 extends Node2D
 
+const PLAYER := preload("res://scripts/medium_robot.gd")
 const ENEMY := preload("res://scripts/run_enemy.gd")
 const INDUSTRIAL_ENEMY := preload("res://scripts/industrial_enemy.gd")
 const BIOME_BOSS := preload("res://scripts/biome_boss.gd")
@@ -163,6 +164,7 @@ func _ready() -> void:
 	player.set("backstab_multiplier", stats["backstab"] * (1.0 + progression.rank("backstab") * 0.2))
 	player.grapple_requested.connect(use_grapple)
 	player.grapple_handler = use_grapple
+	player.ground_slam_requested.connect(_on_ground_slam)
 	player.core_requested.connect(use_core_power)
 	player.perfect_dodged.connect(_on_perfect_dodge)
 	player.attack_requested.connect(_on_attack)
@@ -663,6 +665,7 @@ func _spawn_trap_wave() -> void:
 func _load_room(index: int) -> void:
 	arrival_pending = false
 	_end_perfect_slow()
+	player.clear_grapple_state()
 	player.clear_enemy_statuses()
 	reroll_used = false
 	if not visited_rooms.has(index):
@@ -915,6 +918,7 @@ func _process(delta: float) -> void:
 		elif state == "exit":
 			hud.objective.text = "E  CONTINUE" if player.position.distance_to(room.get("exit_position")) < 85 else "REACH THE TEAL LIFT MARKER"
 	hud.call("update_stats",health,maximum_health,player.get("dash_cooldown"),player.get("special_cooldown"))
+	hud.update_mobility(player.grapple_cooldown, player.ground_slam_cooldown)
 	hud.call("set_boss",boss if is_instance_valid(boss) else null)
 	hud.call("update_progression", player.energy, config.core_elements, config.core_limit, run_xp, run_items, player.perfect_reward_timer, player.perfect_damage_timer)
 	var desired := Vector2(768,545)+(player.position-Vector2(768,610))*Vector2(0.17,0.12)
@@ -1226,44 +1230,7 @@ func _on_attack(origin: Vector2, direction: Vector2, damage: float, reach: float
 	for enemy in struck_enemies:
 		_apply_weapon_elemental_effects(enemy, direction, heavy, combo_hit, true)
 	if heavy:
-		if player_cards.has("lightning_slam"):
-			_effect(origin, "ring", reach * 1.2, Color("ffe600"))
-			get_tree().create_timer(1.0).timeout.connect(func():
-				_effect(origin, "lightning_slam", reach * 1.3, Color("ffe600"))
-				for enemy in enemies.get_children():
-					if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.2:
-						enemy.take_damage(40.0, Vector2.ZERO, 0.0, "lightning")
-						_effect(enemy.position - Vector2(0, 35), "burst", 45, Color("ffe600"))
-			)
-		if player_cards.has("fire_slam"):
-			_effect(origin, "fire_slam", reach * 1.3, Color("ff3b30"))
-			for enemy in enemies.get_children():
-				if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.3:
-					enemy.take_damage(18.0, Vector2.ZERO, 0.0, "fire")
-		if player_cards.has("tidal_slam"):
-			_effect(origin, "tidal_slam", reach * 1.3, Color("3399ff"))
-			for enemy in enemies.get_children():
-				if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.3:
-					enemy.take_damage(16.0, origin.direction_to(enemy.position), 90.0 * (1.30 if player_cards.has("gust") else 1.0), "water")
-		if player_cards.has("whirlpool"):
-			_spawn_whirlpool(origin)
-		if player_cards.has("ice_slam"):
-			_effect(origin, "ice_slam", reach * 1.3, Color("a8f0ff"))
-			for enemy in enemies.get_children():
-				if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.2:
-					enemy.wall_stun_timer = maxf(enemy.wall_stun_timer, 2.0)
-					enemy.take_damage(22.0, Vector2.ZERO, 0.0, "ice")
-					_effect(enemy.position, "ice_spikes", 45.0, Color("a8f0ff"))
-		if player_cards.has("earthen_slam") or player_cards.has("earth_slam"):
-			_effect(origin, "earth_slam", reach * 1.3, Color("a65e2e"))
-			for enemy in enemies.get_children():
-				if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.2:
-					enemy.take_damage(26.0, Vector2.ZERO, 0.0, "earth")
-		if player_cards.has("caustic_pool") or player_cards.has("toxin_slam"):
-			_effect(origin, "caustic_pool", reach * 1.3, Color("88ee33"))
-			for enemy in enemies.get_children():
-				if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.2:
-					enemy.take_damage(35.0, Vector2.ZERO, 0.0, "toxin")
+		_trigger_slam_cards(origin, reach)
 
 func _on_player_dashed() -> void:
 	if not is_instance_valid(player):
@@ -1501,6 +1468,7 @@ func _check_clear() -> void:
 	_clear_projectiles()
 	room.set("hazards_enabled",false)
 	player.clear_enemy_statuses()
+	player.clear_grapple_state()
 	_award_progress(25, 1 if room_index == 3 else 0)
 	if is_trap_room:
 		trap_buff_active = true
@@ -1533,8 +1501,7 @@ func _check_clear() -> void:
 							"is_element_card": true
 						})
 				elif config.is_element_reward(promised):
-					reward_choices.append({"id":promised,"name":element.to_upper()+" CORE","description":"Bind %s core
-Special attacks apply equipped cores" % element})
+					reward_choices.append({"id":promised,"name":element.to_upper()+" CORE","description":"Bind %s core\nSpecial attacks apply equipped cores" % element})
 				else:
 					var bonus_text := "+45% (High Rarity)" if trap_buff_active else "+25%"
 					reward_choices.append({"id":promised,"name":element.to_upper()+" UPGRADE","description":"Enhance %s core power
@@ -1785,69 +1752,78 @@ func _award_progress(amount: int, items := 0) -> void:
 	run_items += items
 	arch_main.progression.award(amount, items)
 
-func use_grapple(direction: Vector2) -> bool:
+func use_grapple(direction: Vector2, distance: float = -1.0) -> bool:
 	if player.weapon_data().kind != "grapple":
 		return false
-	if state not in ["combat", "arrival", "exit", "reward"] or not player.controls_enabled or player.grapple_cooldown > 0 or player.manual_charging or player.swap_timer > 0 or player.dash_timer > 0:
+	if state not in ["combat", "arrival", "exit", "reward"]:
 		return false
-	var settings: Dictionary = player.balance.grapple
-	var target: CharacterBody2D
-	var nearest := float(settings.range)
-	for enemy in enemies.get_children():
-		if enemy.health <= 0 or enemy.kind == "boss" or (enemy.kind == "brute" and not player.skills.has("heavy_grapple")):
-			continue
-		if enemy.has_method("is_flying") and enemy.is_flying():
-			continue
-		var offset: Vector2 = enemy.position - player.position
-		if offset.length() < nearest and (offset.length() < 24.0 or offset.normalized().dot(direction.normalized()) > 0.65):
-			if get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(player.position, enemy.position, 1)).is_empty():
-				target = enemy
-				nearest = offset.length()
-	player.facing = direction.normalized()
-	player.grapple_cooldown = float(settings.cooldown)
-	var duration := float(settings.duration)
+	var use_dist := distance
+	if use_dist < 0.0:
+		use_dist = (player.get_global_mouse_position() - player.global_position).length() if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) else PLAYER.GRAPPLE_RANGE
+	if not player.start_grapple(direction, use_dist):
+		return false
 	var player_model := player.get_node_or_null("ModelVisual")
 	if player_model != null:
-		player_model.react("Grapple_Launch_Retract", duration)
-	var origin: Vector2 = player.arm_origin("left")
-	var endpoint := target.position + Vector2(0, -32) if target != null else origin + direction.normalized() * nearest
-	var floor_target := target.position if target != null else player.position + direction.normalized() * nearest
-	var wall := get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(player.position, floor_target, 1))
-	if not wall.is_empty():
-		endpoint = origin + (wall.position - player.position)
-		if target != null and player.position.distance_to(wall.position) < player.position.distance_to(target.position) - 20.0:
-			target = null
-	var line := Line2D.new()
-	line.points = PackedVector2Array([origin, origin])
-	line.width = 3
-	line.default_color = Color("ffce83")
-	$Effects.add_child(line)
-	var target_ref: WeakRef = weakref(target) if target != null else null
-	var tween := create_tween()
-	tween.tween_method(func(weight: float):
-		if is_instance_valid(line):
-			line.points = PackedVector2Array([player.arm_origin("left"), origin.lerp(endpoint,weight)]), 0.0, 1.0, duration*float(settings.extension_fraction))
-	tween.tween_callback(func():
-		var victim = target_ref.get_ref() if target_ref != null else null
-		if is_instance_valid(victim) and victim.health > 0:
-			var retract_dur := duration * (1.0 - float(settings.extension_fraction))
-			var pull_dist := maxf(0.0, victim.position.distance_to(player.position) - float(settings.stop_distance))
-			if victim.has_method("start_grapple_drag"):
-				victim.start_grapple_drag(player, pull_dist, retract_dur)
-			else:
-				var target_model = victim.get_node_or_null("ModelVisual")
-				if target_model != null:
-					target_model.react("Grapple_Drag" if target_model.ground_drag else "Stagger", retract_dur)
-				victim.apply_knockback(victim.position.direction_to(player.position), pull_dist))
-	tween.tween_method(func(weight: float):
-		if is_instance_valid(line):
-			var hand: Vector2 = player.arm_origin("left")
-			var victim = target_ref.get_ref() if target_ref != null else null
-			var dragging: bool = is_instance_valid(victim) and float(victim.get("grapple_drag_timer") if victim.get("grapple_drag_timer") != null else 0.0) > 0.0
-			var tip_pos: Vector2 = victim.position + Vector2(0, -32) if dragging else endpoint.lerp(hand, weight)
-			line.points = PackedVector2Array([hand, tip_pos]), 0.0, 1.0, duration*(1.0-float(settings.extension_fraction)))
-	tween.tween_callback(line.queue_free)
+		player_model.react("Grapple_Launch_Retract", float(player.balance.grapple.duration))
 	return true
+
+func _trigger_slam_cards(origin: Vector2, reach: float) -> void:
+	if player_cards.has("lightning_slam"):
+		_effect(origin, "ring", reach * 1.2, Color("ffe600"))
+		get_tree().create_timer(1.0).timeout.connect(func():
+			_effect(origin, "lightning_slam", reach * 1.3, Color("ffe600"))
+			for enemy in enemies.get_children():
+				if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.2:
+					enemy.take_damage(40.0, Vector2.ZERO, 0.0, "lightning")
+					_effect(enemy.position - Vector2(0, 35), "burst", 45, Color("ffe600"))
+		)
+	if player_cards.has("fire_slam"):
+		_effect(origin, "fire_slam", reach * 1.3, Color("ff3b30"))
+		for enemy in enemies.get_children():
+			if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.3:
+				enemy.take_damage(18.0, Vector2.ZERO, 0.0, "fire")
+	if player_cards.has("tidal_slam"):
+		_effect(origin, "tidal_slam", reach * 1.3, Color("3399ff"))
+		for enemy in enemies.get_children():
+			if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.3:
+				enemy.take_damage(16.0, origin.direction_to(enemy.position), 90.0 * (1.30 if player_cards.has("gust") else 1.0), "water")
+	if player_cards.has("whirlpool"):
+		_spawn_whirlpool(origin)
+	if player_cards.has("ice_slam"):
+		_effect(origin, "ice_slam", reach * 1.3, Color("a8f0ff"))
+		for enemy in enemies.get_children():
+			if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.2:
+				enemy.wall_stun_timer = maxf(enemy.wall_stun_timer, 2.0)
+				enemy.take_damage(22.0, Vector2.ZERO, 0.0, "ice")
+				_effect(enemy.position, "ice_spikes", 45.0, Color("a8f0ff"))
+	if player_cards.has("earthen_slam") or player_cards.has("earth_slam"):
+		_effect(origin, "earth_slam", reach * 1.3, Color("a65e2e"))
+		for enemy in enemies.get_children():
+			if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.2:
+				enemy.take_damage(26.0, Vector2.ZERO, 0.0, "earth")
+	if player_cards.has("caustic_pool") or player_cards.has("toxin_slam"):
+		_effect(origin, "caustic_pool", reach * 1.3, Color("88ee33"))
+		for enemy in enemies.get_children():
+			if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.2:
+				enemy.take_damage(35.0, Vector2.ZERO, 0.0, "toxin")
+
+func _on_ground_slam(origin: Vector2, damage: float, radius: float, empowered: bool) -> void:
+	var impact: Vector2 = $Effects.to_local(origin)
+	_effect(impact, "ring", radius, Color("fff0bb") if empowered else Color("ea9852"))
+	if empowered:
+		_effect(impact, "burst", radius * 0.75, Color("ffce83"))
+	camera_shake = 9.0 if empowered else 5.0
+	var struck: Array[CharacterBody2D] = []
+	for enemy in enemies.get_children():
+		if enemy.health <= 0 or enemy.global_position.distance_squared_to(origin) > radius * radius:
+			continue
+		enemy.take_damage(damage, Vector2.ZERO, 0.0, "regular", "slam")
+		struck.append(enemy)
+	for enemy in struck:
+		_apply_weapon_elemental_effects(enemy, origin.direction_to(enemy.position), true, 3, false)
+	if not struck.is_empty():
+		player.refund_grapple_cooldown()
+	_trigger_slam_cards(origin, radius)
 
 func use_core_power() -> bool:
 	if state != "combat" or not player.controls_enabled or player.manual_charging or player.swap_timer > 0 or player.energy < maxf(0.0, float(player.balance.energy.core_cost)) or player.core_cooldown > 0 or config.core_elements.is_empty():
