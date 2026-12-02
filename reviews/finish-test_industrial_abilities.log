@@ -1,0 +1,593 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+ERROR: Move selection: 0/1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 0/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 1/0
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing windup
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:79)
+ERROR: Missing active animation: 1/0
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:83)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move did not release
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:85)
+ERROR: Move selection: 1/1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing windup
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:79)
+ERROR: Missing active animation: 1/1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:83)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move did not release
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:85)
+ERROR: Move selection: 1/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing windup
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:79)
+ERROR: Missing active animation: 1/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:83)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move did not release
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:85)
+ERROR: Move selection: 2/1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 2/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 3/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 4/1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 4/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 5/0
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 5/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 6/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 7/1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 7/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 8/1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 8/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 9/1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 9/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 10/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 11/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 12/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 13/1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 13/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 14/0
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 14/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 15/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 16/1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 16/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 17/1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 17/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 18/1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 18/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 19/1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 19/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 20/1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 20/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 21/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 22/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 23/1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 23/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 24/1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 24/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 25/1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 25/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 26/1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 26/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 27/1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 27/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 28/1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 28/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 29/1
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+ERROR: Move selection: 29/2
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:77)
+ERROR: Missing individual cooldown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/test_industrial_abilities.gd:17)
+       [1] _run (res://tests/test_industrial_abilities.gd:84)
+SCRIPT ERROR: Invalid access to property or key 'industrial_30' on a base object of type 'Dictionary'.
+   at: spawn_enemy (res://tests/test_industrial_abilities.gd:21)
+   GDScript backtrace (most recent call first):
+       [0] spawn_enemy (res://tests/test_industrial_abilities.gd:21)
+       [1] _run (res://tests/test_industrial_abilities.gd:75)
+SCRIPT ERROR: Invalid assignment of property or key 'move_cooldowns' with value of type 'Array' on a base object of type 'Nil'.
+   at: start_move (res://tests/test_industrial_abilities.gd:35)
+   GDScript backtrace (most recent call first):
+       [0] start_move (res://tests/test_industrial_abilities.gd:35)
+       [1] _run (res://tests/test_industrial_abilities.gd:76)
+SCRIPT ERROR: Invalid access to property or key 'move_index' on a base object of type 'Nil'.
+   at: _run (res://tests/test_industrial_abilities.gd:77)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tests/test_industrial_abilities.gd:77)

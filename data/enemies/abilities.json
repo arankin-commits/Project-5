@@ -1,0 +1,103 @@
+{
+  "industrial_00": [
+    {"kind": "dash", "damage": 10, "reach": 130, "velocity": 650.0, "name": "Talon Dive", "tell": 0.5, "recovery": 0.55, "cooldown": 3.0, "animation_slot": "combo", "contact_frame_seconds": 0.39}
+  ],
+  "industrial_01": [],
+  "industrial_02": [
+    {"kind": "ring", "damage": 18, "reach": 110, "name": "Ground Smash", "tell": 0.75, "recovery": 0.9, "cooldown": 4.5, "animation_slot": "combo", "contact_frame_seconds": 0.53}
+  ],
+  "industrial_03": [
+    {"kind": "cone", "damage": 9, "reach": 88, "arc": 100, "name": "Two-Hit Sword Combo", "tell": 0.45, "recovery": 0.5, "cooldown": 3.2, "animation_slot": "combo", "contact_frame_seconds": 0.36, "animation_beats": [[0.28, 0.79]]},
+    {"kind": "disk", "damage": 12, "reach": 75, "name": "Shield Bash", "tell": 0.22, "recovery": 0.26, "cooldown": 4.8, "animation_slot": "bash", "contact_frame_seconds": 0.29}
+  ],
+  "industrial_04": [
+    {"kind": "beam", "damage": 8, "reach": 520, "duration": 0.11, "count": 12, "interval": 0.16, "name": "Eye Barrage", "tell": 0.38, "recovery": 2.2, "cooldown": 4.2, "animation_slot": "combo", "contact_frame_seconds": 0.3}
+  ],
+  "industrial_05": [
+    {"kind": "hook", "damage": 6, "reach": 156, "velocity": 525.0, "hook_duration": 4, "name": "Grapple Launch", "tell": 0.26, "recovery": 0.18, "cooldown": 4.5, "animation_slot": "combo", "contact_frame_seconds": 0.24, "animation_end": 0.55},
+    {"kind": "reel", "damage": 0, "reach": 156, "duration": 0.3, "name": "Cable Reel", "tell": 0.1, "recovery": 0.16, "cooldown": 2.5, "animation_slot": "combo", "contact_frame_seconds": 0.7, "animation_start": 0.57, "animation_end": 1.03},
+    {"kind": "cone", "damage": 13, "reach": 80, "name": "Axe Strike", "tell": 0.4, "recovery": 0.6, "cooldown": 3.2, "animation_slot": "combo", "contact_frame_seconds": 1.33, "animation_start": 1.05}
+  ],
+  "industrial_06": [
+    {"kind": "cone", "damage": 14, "reach": 125, "arc": 125, "name": "Scythe Sweep", "tell": 0.55, "recovery": 0.5, "cooldown": 3.5, "animation_slot": "combo", "contact_frame_seconds": 0.5},
+    {"kind": "dash", "damage": 16, "reach": 140, "velocity": 650.0, "name": "Scythe Dash", "tell": 0.52, "recovery": 0.55, "cooldown": 4.2, "animation_slot": "bash", "contact_frame_seconds": 0.4}
+  ],
+  "industrial_07": [
+    {"kind": "beam", "damage": 8, "reach": 520, "duration": 3.0, "turn_rate": 0.7854, "tick_interval": 0.25, "name": "Tripod Laser Beam", "tell": 0.6, "recovery": 0.6, "cooldown": 4.5, "animation_slot": "combo", "contact_frame_seconds": 0.63, "animation_beats": [[3, 2.45]]}
+  ],
+  "industrial_08": [
+    {"kind": "dash", "damage": 16, "reach": 150, "velocity": 650.0, "name": "Guillotine Bite", "tell": 0.55, "recovery": 0.55, "cooldown": 4.0, "animation_slot": "combo", "contact_frame_seconds": 0.4}
+  ],
+  "industrial_09": [
+    {"kind": "dash", "damage": 11, "reach": 115, "velocity": 650.0, "name": "Fang Lunge", "tell": 0.45, "recovery": 0.45, "cooldown": 3.2, "animation_slot": "combo", "contact_frame_seconds": 0.36}
+  ],
+  "industrial_10": [
+    {"kind": "lob", "damage": 11, "reach": 350, "radius": 42, "count": 3, "delay": 0.2, "name": "Line Barrage", "tell": 0.65, "recovery": 0.65, "cooldown": 4.5, "animation_slot": "combo", "contact_frame_seconds": 0.46},
+    {"kind": "lob", "damage": 10, "reach": 350, "radius": 42, "count": 3, "delay": 0.2, "name": "Triangle Barrage", "tell": 0.7, "recovery": 0.7, "cooldown": 5.0, "animation_slot": "bash", "contact_frame_seconds": 0.46}
+  ],
+  "industrial_11": [
+    {"kind": "combo", "damage": 10, "second_damage": 14, "reach": 95, "delay": 0.25, "name": "Two-Hit Saw Combo", "tell": 0.5, "recovery": 0.55, "cooldown": 3.8, "animation_slot": "combo", "contact_frame_seconds": 0.33, "animation_beats": [[0.25, 0.76]]},
+    {"kind": "dash", "damage": 13, "reach": 95, "velocity": 800.0, "name": "Triple Dash", "tell": 0.45, "recovery": 0.6, "cooldown": 4.5, "animation_slot": "bash", "contact_frame_seconds": 0.26}
+  ],
+  "industrial_12": [
+    {"kind": "dash", "damage": 17, "reach": 155, "velocity": 625.0, "name": "Shield Run", "tell": 0.55, "recovery": 0.75, "cooldown": 4.5, "animation_slot": "combo", "contact_frame_seconds": 0.33},
+    {"kind": "cone", "damage": 12, "reach": 85, "arc": 135, "name": "Energy Baton Swing", "tell": 0.5, "recovery": 0.55, "cooldown": 3.8, "animation_slot": "bash", "contact_frame_seconds": 0.32}
+  ],
+  "industrial_13": [
+    {"kind": "beam", "damage": 14, "reach": 620, "duration": 0.26, "name": "Rail Beam", "tell": 0.75, "recovery": 0.6, "cooldown": 4.0, "animation_slot": "combo", "contact_frame_seconds": 0.56}
+  ],
+  "industrial_14": [
+    {"kind": "hook", "damage": 8, "reach": 165, "velocity": 525.0, "hook_duration": 4, "name": "Hook Swoop", "tell": 0.26, "recovery": 0.18, "cooldown": 4.5, "animation_slot": "combo", "contact_frame_seconds": 0.24, "animation_end": 0.55},
+    {"kind": "reel", "damage": 0, "reach": 165, "duration": 0.3, "name": "Talon Reel", "tell": 0.1, "recovery": 0.16, "cooldown": 2.5, "animation_slot": "combo", "contact_frame_seconds": 0.7, "animation_start": 0.57, "animation_end": 1.03},
+    {"kind": "cone", "damage": 14, "reach": 100, "arc": 130, "name": "Shrike Slash", "tell": 0.45, "recovery": 0.55, "cooldown": 3.5, "animation_slot": "combo", "contact_frame_seconds": 1.37, "animation_start": 1.05}
+  ],
+  "industrial_15": [
+    {"kind": "combo", "damage": 12, "second_damage": 15, "reach": 160, "delay": 0.25, "name": "Forward Whip Combo", "tell": 0.45, "recovery": 0.5, "cooldown": 3.8, "animation_slot": "combo", "contact_frame_seconds": 0.33, "animation_beats": [[0.28, 0.66], [0.56, 1.07]]},
+    {"kind": "cone", "damage": 12, "reach": 120, "arc": 130, "name": "Circular AOE Whip Combo", "tell": 0.55, "recovery": 0.6, "cooldown": 4.5, "animation_slot": "bash", "contact_frame_seconds": 0.43, "animation_beats": [[0.42, 1.02]]}
+  ],
+  "industrial_16": [
+    {"kind": "shot", "damage": 11, "reach": 440, "count": 1, "name": "Twin Homing Rockets", "tell": 0.6, "recovery": 0.55, "cooldown": 4.0, "animation_slot": "combo", "contact_frame_seconds": 0.36}
+  ],
+  "industrial_17": [
+    {"kind": "dash", "damage": 19, "reach": 156, "velocity": 787.5, "name": "Drill Dash", "tell": 0.65, "recovery": 0.7, "cooldown": 4.5, "animation_slot": "combo", "contact_frame_seconds": 0.43}
+  ],
+  "industrial_18": [
+    {"kind": "lob", "damage": 14, "reach": 420, "radius": 45, "name": "Mortar Shell", "tell": 0.75, "recovery": 0.65, "cooldown": 4.2, "animation_slot": "combo", "contact_frame_seconds": 0.49}
+  ],
+  "industrial_19": [
+    {"kind": "dash", "damage": 12, "reach": 224, "velocity": 662.5, "name": "Bombing Run", "tell": 0.6, "recovery": 0.65, "cooldown": 4.5, "animation_slot": "combo", "contact_frame_seconds": 0.33}
+  ],
+  "industrial_20": [
+    {"kind": "ring", "damage": 11, "reach": 120, "full_sweep": true, "name": "Circular Electric AOE", "tell": 0.65, "recovery": 0.55, "cooldown": 4.0, "animation_slot": "combo", "contact_frame_seconds": 0.53}
+  ],
+  "industrial_21": [
+    {"kind": "cone", "damage": 12, "reach": 145, "arc": 36, "name": "Single Thrust", "tell": 0.24, "recovery": 0.45, "cooldown": 3.2, "animation_slot": "combo", "contact_frame_seconds": 0.33},
+    {"kind": "combo", "damage": 14, "second_damage": 18, "reach": 145, "delay": 0.46, "name": "Three-Hit Thrust Combo", "tell": 0.24, "recovery": 0.6, "cooldown": 4.0, "animation_slot": "bash", "contact_frame_seconds": 0.28, "animation_beats": [[0.46, 0.77], [0.96, 1.3]]}
+  ],
+  "industrial_22": [
+    {"kind": "cone", "damage": 14, "reach": 115, "arc": 220, "name": "Spinning Staff Strike", "tell": 0.55, "recovery": 0.55, "cooldown": 4.0, "animation_slot": "combo", "contact_frame_seconds": 0.49},
+    {"kind": "backstep", "damage": 6, "reach": 70, "name": "Shove", "tell": 0.3, "recovery": 0.4, "cooldown": 3.5, "animation_slot": "bash", "contact_frame_seconds": 0.27}
+  ],
+  "industrial_23": [
+    {"kind": "beam", "damage": 10, "reach": 480, "duration": 0.26, "status": "steal", "name": "Siphon Beam", "tell": 0.65, "recovery": 0.55, "cooldown": 3.8, "animation_slot": "combo", "contact_frame_seconds": 0.53}
+  ],
+  "industrial_24": [
+    {"kind": "cone", "damage": 8, "reach": 170, "arc": 60, "name": "Flame Cone", "tell": 0.45, "recovery": 0.45, "cooldown": 3.2, "animation_slot": "combo", "contact_frame_seconds": 0.66}
+  ],
+  "industrial_25": [
+    {"kind": "shot", "damage": 8, "reach": 460, "count": 1, "name": "Paired Darts", "tell": 0.45, "recovery": 0.4, "cooldown": 3.0, "animation_slot": "combo", "contact_frame_seconds": 0.36}
+  ],
+  "industrial_26": [
+    {"kind": "pool", "damage": 14, "reach": 140, "duration": 10.0, "name": "Deploy Mine", "tell": 0.45, "recovery": 0.5, "cooldown": 3.8, "animation_slot": "combo", "contact_frame_seconds": 0.53}
+  ],
+  "industrial_27": [
+    {"kind": "shot", "damage": 10, "reach": 260, "count": 1, "name": "Scatter Arc", "tell": 0.5, "recovery": 0.5, "cooldown": 3.4, "animation_slot": "combo", "contact_frame_seconds": 0.29}
+  ],
+  "industrial_28": [
+    {"kind": "shot", "damage": 11, "reach": 260, "count": 1, "status": "interference", "name": "Tesla Blast", "tell": 0.55, "recovery": 0.5, "cooldown": 3.5, "animation_slot": "combo", "contact_frame_seconds": 0.42},
+    {"kind": "supercharge", "damage": 0, "reach": 260, "relay_reach": 170, "duration": 5.0, "name": "Arc Drone Supercharge", "tell": 0.45, "recovery": 0.4, "cooldown": 6.5, "animation_slot": "bash", "contact_frame_seconds": 0.32}
+  ],
+  "industrial_29": [
+    {"kind": "shot", "damage": 9, "reach": 420, "count": 1, "name": "Three-Round Burst", "tell": 0.5, "recovery": 0.5, "cooldown": 3.4, "animation_slot": "combo", "contact_frame_seconds": 0.3, "animation_beats": [[0.15, 0.47], [0.3, 0.68]]}
+  ]
+}

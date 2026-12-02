@@ -1,0 +1,115 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+--- Running Biome Bosses Tests ---
+PASS: maintenance boss name must be 'OVERSEER SERAPH', got 'OVERSEER SERAPH'
+PASS: maintenance boss health must be 3750.000000, got 3750.000000
+PASS: maintenance boss max_health must be 3750.000000, got 3750.000000
+PASS: maintenance boss phase subtitle must be 'EMERGENCY PROTOCOL', got 'EMERGENCY PROTOCOL'
+PASS: maintenance boss idle texture must load successfully
+PASS: maintenance boss attack texture must load successfully
+PASS: maintenance boss kind must be 'boss'
+PASS: maintenance boss move 0 must enter windup
+PASS: maintenance boss move index must match cycle
+PASS: maintenance boss move 0 must transition to chase or charge
+PASS: maintenance boss move 1 must enter windup
+PASS: maintenance boss move index must match cycle
+PASS: maintenance boss move 1 must transition to chase or charge
+PASS: maintenance boss move 2 must enter windup
+PASS: maintenance boss move index must match cycle
+PASS: maintenance boss move 2 must transition to chase or charge
+PASS: maintenance boss move 3 must enter windup
+PASS: maintenance boss move index must match cycle
+PASS: maintenance boss move 3 must transition to chase or charge
+PASS: factory boss name must be 'FOUNDRY TYRANT', got 'FOUNDRY TYRANT'
+PASS: factory boss health must be 5000.000000, got 5000.000000
+PASS: factory boss max_health must be 5000.000000, got 5000.000000
+PASS: factory boss phase subtitle must be 'ACCELERATED LINE', got 'ACCELERATED LINE'
+PASS: factory boss idle texture must load successfully
+PASS: factory boss attack texture must load successfully
+PASS: factory boss kind must be 'boss'
+PASS: factory boss move 0 must enter windup
+PASS: factory boss move index must match cycle
+PASS: factory boss move 0 must transition to chase or charge
+PASS: factory boss move 1 must enter windup
+PASS: factory boss move index must match cycle
+PASS: factory boss move 1 must transition to chase or charge
+PASS: factory boss move 2 must enter windup
+PASS: factory boss move index must match cycle
+PASS: factory boss move 2 must transition to chase or charge
+PASS: factory boss move 3 must enter windup
+PASS: factory boss move index must match cycle
+PASS: factory boss move 3 must transition to chase or charge
+PASS: boiler boss name must be 'MAGMA COLOSSUS', got 'MAGMA COLOSSUS'
+PASS: boiler boss health must be 5000.000000, got 5000.000000
+PASS: boiler boss max_health must be 5000.000000, got 5000.000000
+PASS: boiler boss phase subtitle must be 'OVERPRESSURE', got 'OVERPRESSURE'
+PASS: boiler boss idle texture must load successfully
+PASS: boiler boss attack texture must load successfully
+PASS: boiler boss kind must be 'boss'
+PASS: boiler boss move 0 must enter windup
+PASS: boiler boss move index must match cycle
+PASS: boiler boss move 0 must transition to chase or charge
+PASS: boiler boss move 1 must enter windup
+PASS: boiler boss move index must match cycle
+PASS: boiler boss move 1 must transition to chase or charge
+PASS: boiler boss move 2 must enter windup
+PASS: boiler boss move index must match cycle
+PASS: boiler boss move 2 must transition to chase or charge
+PASS: boiler boss move 3 must enter windup
+PASS: boiler boss move index must match cycle
+PASS: boiler boss move 3 must transition to chase or charge
+PASS: toxin_refinery boss name must be 'VENOM COIL LEVIATHAN', got 'VENOM COIL LEVIATHAN'
+PASS: toxin_refinery boss health must be 5000.000000, got 5000.000000
+PASS: toxin_refinery boss max_health must be 5000.000000, got 5000.000000
+PASS: toxin_refinery boss phase subtitle must be 'FEEDING FRENZY', got 'FEEDING FRENZY'
+PASS: toxin_refinery boss idle texture must load successfully
+PASS: toxin_refinery boss attack texture must load successfully
+PASS: toxin_refinery boss kind must be 'boss'
+PASS: toxin_refinery boss move 0 must enter windup
+PASS: toxin_refinery boss move index must match cycle
+PASS: toxin_refinery boss move 0 must transition to chase or charge
+PASS: toxin_refinery boss move 1 must enter windup
+PASS: toxin_refinery boss move index must match cycle
+PASS: toxin_refinery boss move 1 must transition to chase or charge
+PASS: toxin_refinery boss move 2 must enter windup
+PASS: toxin_refinery boss move index must match cycle
+PASS: toxin_refinery boss move 2 must transition to chase or charge
+PASS: toxin_refinery boss move 3 must enter windup
+PASS: toxin_refinery boss move index must match cycle
+PASS: toxin_refinery boss move 3 must transition to chase or charge
+PASS: Run boss must be active for biome maintenance
+PASS: Run boss display_name must be 'OVERSEER SERAPH'
+PASS: Run boss health must be 3750.000000 in maintenance
+PASS: Boss HUD bar must be visible
+PASS: Boss HUD max_value must match boss max_health
+PASS: Boss HUD title must begin with boss name
+PASS: Boss must enter phase two at <= 50%% HP
+PASS: Boss HUD title must display phase subtitle 'EMERGENCY PROTOCOL'
+PASS: Run boss must be active for biome factory
+PASS: Run boss display_name must be 'FOUNDRY TYRANT'
+PASS: Run boss health must be 5000.000000 in factory
+PASS: Boss HUD bar must be visible
+PASS: Boss HUD max_value must match boss max_health
+PASS: Boss HUD title must begin with boss name
+PASS: Boss must enter phase two at <= 50%% HP
+PASS: Boss HUD title must display phase subtitle 'ACCELERATED LINE'
+PASS: Run boss must be active for biome boiler
+PASS: Run boss display_name must be 'MAGMA COLOSSUS'
+PASS: Run boss health must be 5000.000000 in boiler
+PASS: Boss HUD bar must be visible
+PASS: Boss HUD max_value must match boss max_health
+PASS: Boss HUD title must begin with boss name
+PASS: Boss must enter phase two at <= 50%% HP
+PASS: Boss HUD title must display phase subtitle 'OVERPRESSURE'
+PASS: Run boss must be active for biome toxin_refinery
+PASS: Run boss display_name must be 'VENOM COIL LEVIATHAN'
+PASS: Run boss health must be 5000.000000 in toxin_refinery
+PASS: Boss HUD bar must be visible
+PASS: Boss HUD max_value must match boss max_health
+PASS: Boss HUD title must begin with boss name
+PASS: Boss must enter phase two at <= 50%% HP
+PASS: Boss HUD title must display phase subtitle 'FEEDING FRENZY'
+--- Biome Bosses Tests Completed ---
+BIOME_BOSS_CHECKS=108 FAILURES=0

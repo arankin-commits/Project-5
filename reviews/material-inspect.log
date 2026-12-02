@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+MATERIAL #ae7437 COLOR (0.6824, 0.4549, 0.2157, 1.0) EMISSION false (0.0, 0.0, 0.0, 1.0)
+MATERIAL #30262c COLOR (0.1882, 0.149, 0.1725, 1.0) EMISSION false (0.0, 0.0, 0.0, 1.0)
+MATERIAL #e0c39a COLOR (0.8784, 0.7647, 0.6039, 1.0) EMISSION false (0.0, 0.0, 0.0, 1.0)
+MATERIAL #e3a34f COLOR (0.8902, 0.6392, 0.3098, 1.0) EMISSION false (0.0, 0.0, 0.0, 1.0)
+MATERIAL #ff4324_Emissive COLOR (1.0, 0.2627, 0.1412, 1.0) EMISSION true (1.0, 0.2627, 0.1412, 1.0)
+MATERIAL #615057 COLOR (0.3804, 0.3137, 0.3412, 1.0) EMISSION false (0.0, 0.0, 0.0, 1.0)
+MATERIAL #ad713b COLOR (0.6784, 0.4431, 0.2314, 1.0) EMISSION false (0.0, 0.0, 0.0, 1.0)
+MATERIAL #e6c89d COLOR (0.902, 0.7843, 0.6157, 1.0) EMISSION false (0.0, 0.0, 0.0, 1.0)
+MATERIAL #ffd18a_Emissive COLOR (1.0, 0.8196, 0.5412, 1.0) EMISSION true (1.0, 0.8196, 0.5412, 1.0)
