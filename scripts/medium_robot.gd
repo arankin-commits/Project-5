@@ -53,7 +53,19 @@ var swap_timer := 0.0
 var manual_charging := false
 var recharge_elapsed := 0.0
 var recharge_interrupted := false
+var grapple_handler: Callable
 signal ranged_requested(origin: Vector2, direction: Vector2, shot: Dictionary)
+
+func normalize_arm_loadout() -> void:
+	var previous: String = str(equipped_weapons[equipped_index]) if equipped_index >= 0 and equipped_index < equipped_weapons.size() else "energy_blade"
+	equipped_weapons = balance.starting_weapons.duplicate()
+	equipped_index = maxi(0,equipped_weapons.find(previous))
+	for id in weapon_states.keys():
+		if not equipped_weapons.has(id):
+			weapon_states.erase(id)
+	if previous == "repeater":
+		attack_cooldown = float(weapon_state().attack_cooldown)
+		special_cooldown = float(weapon_state().special_cooldown)
 
 func weapon_data() -> Dictionary:
 	return balance.weapons[equipped_weapons[equipped_index]]
@@ -174,6 +186,11 @@ func _ready() -> void:
 	visual.scale = base_scale
 	add_child(visual)
 	_update_visual(0.0)
+	var model_visual := preload("res://scripts/model_visual.gd").new()
+	model_visual.name = "ModelVisual"
+	model_visual.is_player = true
+	model_visual.visible_height = 105.0
+	add_child(model_visual)
 
 func _physics_process(delta: float) -> void:
 	swap_timer = maxf(0.0, swap_timer-delta)
@@ -208,8 +225,6 @@ func _physics_process(delta: float) -> void:
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if Input.is_action_just_pressed("dash"):
 		start_dash(input)
-	if Input.is_action_just_pressed("grapple") and grapple_cooldown <= 0 and not manual_charging and swap_timer <= 0:
-		grapple_requested.emit(_aim_direction())
 	if Input.is_action_just_pressed("swap_weapon"):
 		swap_weapon()
 	if dash_timer > 0:
@@ -288,6 +303,17 @@ func perform_attack(direction: Vector2, heavy := false) -> bool:
 	var resources := weapon_state()
 	if energy < cost or int(resources.ammo) < ammo_cost:
 		return false
+	if data.kind == "grapple":
+		if not grapple_handler.is_valid() or not grapple_handler.call(direction):
+			return false
+		energy -= cost
+		resources.ammo = maxi(0,int(resources.ammo)-ammo_cost)
+		attack_cooldown = float(data.special_interval if heavy else data.attack_interval)
+		if heavy:
+			special_cooldown = float(data.special_cooldown)
+		resources.attack_cooldown = attack_cooldown
+		resources.special_cooldown = special_cooldown
+		return true
 	energy -= cost
 	resources.ammo = maxi(0, int(resources.ammo)-ammo_cost)
 	facing = direction.normalized() if direction.length_squared() > 0.01 else facing
@@ -304,13 +330,13 @@ func perform_attack(direction: Vector2, heavy := false) -> bool:
 		special_cooldown = float(data.special_cooldown)
 	resources.attack_cooldown = attack_cooldown
 	resources.special_cooldown = special_cooldown
-	if data.kind == "bullet":
+	if data.kind in ["bullet", "energy"]:
 		var shot: Dictionary = data.duplicate(true)
 		shot.damage = damage * combat_damage_multiplier()
 		shot.reach = reach
 		shot.hit_energy = float(data.hit_energy) * (2.0 if skills.has("energy_hit") else 1.0) if ammo_cost > 0 else 0.0
 		shot.stagger = balance.stagger.duplicate(true)
-		ranged_requested.emit(global_position, facing, shot)
+		ranged_requested.emit(arm_origin("right"), facing, shot)
 		return true
 	if charged_strike:
 		damage *= 2.0
@@ -320,6 +346,11 @@ func perform_attack(direction: Vector2, heavy := false) -> bool:
 
 func combat_damage_multiplier() -> float:
 	return damage_multiplier * (1.25 if perfect_damage_timer > 0 else 1.0) * (0.75 if enemy_statuses.has("weaken") else 1.0)
+
+func arm_origin(arm: String) -> Vector2:
+	# The supplied +Z-forward rig places its cannon on local +X.
+	var right := Vector2(facing.y, -facing.x)
+	return global_position + Vector2(0,-38) + right * (16.0 if arm == "right" else -16.0) + facing*12.0
 
 func _aim_direction() -> Vector2:
 	return global_position.direction_to(get_global_mouse_position()) if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) else facing

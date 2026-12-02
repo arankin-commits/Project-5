@@ -41,7 +41,7 @@ func _process(_delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	var data: Dictionary = player.weapon_data()
-	var ammo := "%d / %d rounds" % [player.weapon_state().ammo,data.ammo_capacity] if data.kind == "bullet" else "Energy weapon"
+	var ammo := "%d / %d rounds" % [player.weapon_state().ammo,data.ammo_capacity] if data.kind == "bullet" else ("Grapple arm" if data.kind == "grapple" else "Energy weapon")
 	status.text = "%s  |  %s  |  Energy %d/%d%s" % [data.name,ammo,player.energy,player.maximum_energy,"  /  RECHARGING" if player.manual_charging else ""]
 	if opened:
 		details.text = "INVENTORY\n\nEnergy: %d / %d\n" % [player.energy,player.maximum_energy]
@@ -49,7 +49,7 @@ func _process(_delta: float) -> void:
 			var weapon: Dictionary = player.balance.weapons[id]
 			var rounds: int = int(player.weapon_states.get(id,{}).get("ammo",weapon.initial_ammo))
 			details.text += "\n%s%s\n  Basic: %.0f energy | Special: %.0f energy%s\n" % ["> " if id == player.equipped_weapons[player.equipped_index] else "",weapon.name,weapon.energy_cost,weapon.special_energy_cost," | Ammo: %d/%d" % [rounds,weapon.ammo_capacity] if weapon.kind == "bullet" else ""]
-		details.text += "\nQ swaps equipped weapons during play.\nHold R to recharge; movement reduced to 70%.\n"
+		details.text += "\nQ switches arms. Mouse attacks use the selected arm.\nHold R to recharge; movement reduced to 70%.\n"
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("inventory") and not event.is_echo():

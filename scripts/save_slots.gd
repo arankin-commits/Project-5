@@ -309,7 +309,7 @@ func save_run(run: Node) -> void:
 		snapshot.config[key] = config.get(key)
 	for key in ["health", "maximum_health", "kills", "elapsed", "run_xp", "run_items", "player_cards", "final_stand_used", "visited_rooms", "rooms", "room_index", "arrival_pending"]:
 		snapshot.run[key] = run.get(key)
-	for key in ["damage_multiplier", "dash_recharge", "speed", "backstab_multiplier", "maximum_energy", "energy", "equipped_weapons", "equipped_index", "weapon_states", "attack_cooldown", "special_cooldown", "swap_timer"]:
+	for key in ["damage_multiplier", "dash_recharge", "speed", "backstab_multiplier", "maximum_energy", "energy", "equipped_weapons", "equipped_index", "weapon_states", "attack_cooldown", "special_cooldown", "swap_timer", "grapple_cooldown"]:
 		snapshot.player[key] = run.player.get(key)
 	checkpoint = {"scene":"res://scenes/RoguelikeRun.tscn", "location":config.biome.replace("_", " ").capitalize() + " / Room %d" % (run.room_index+1), "run":snapshot.duplicate(true)}
 	save_current()

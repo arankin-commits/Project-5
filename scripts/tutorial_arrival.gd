@@ -67,7 +67,7 @@ func _draw() -> void:
 	_text(Vector2(568,65),"THE TOWER",36)
 	_text(Vector2(568,420),"E  /  ENTER TOWER",24)
 	if show_controls:
-		for entry in [[Vector2(220,4240),"W A S D","MOVE"],[Vector2(900,4250),"LEFT / RIGHT MOUSE","ATTACK / SPECIAL"],[Vector2(220,3300),"ESC","MENU"],[Vector2(900,3300),"SPACE","DASH"],[Vector2(220,2250),"E","INTERACT"],[Vector2(900,2250),"TAB","INVENTORY"],[Vector2(900,1200),"HOLD R","RECHARGE ENERGY"],[Vector2(220,1200),"Q","SWAP WEAPONS"]]:
+		for entry in [[Vector2(220,4240),"W A S D","MOVE"],[Vector2(900,4250),"LEFT / RIGHT MOUSE","ATTACK / SPECIAL"],[Vector2(220,3300),"ESC","MENU"],[Vector2(900,3300),"SPACE","DASH"],[Vector2(220,2250),"E","INTERACT"],[Vector2(900,2250),"TAB","INVENTORY"],[Vector2(900,1200),"HOLD R","RECHARGE ENERGY"],[Vector2(220,1200),"Q","SWITCH ARMS"]]:
 			var at: Vector2 = entry[0]
 			draw_line(at+Vector2(30,20),at+Vector2(370,20),Color("9b7852"),3)
 			_text(at,entry[1],27)

@@ -129,7 +129,7 @@ func _display() -> void:
 
 func _controls() -> void:
 	_text("Controls",Rect2(620,218,310,35),28)
-	_text("Move     WASD / Arrow keys\nStrike     Left mouse / J\nHeavy     Right mouse / K\nDash      Space\nInteract  E\nGrapple  F\nSwap       Q\nRecharge Hold R\nInventory Tab\nBack       Esc",Rect2(620,264,320,245),20)
+	_text("Move     WASD / Arrow keys\nStrike     Left mouse / J\nHeavy     Right mouse / K\nDash      Space\nInteract  E\nArms       Q\nRecharge Hold R\nInventory Tab\nBack       Esc",Rect2(620,264,320,245),20)
 
 func back() -> void:
 	settings.save()

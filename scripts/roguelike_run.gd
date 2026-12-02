@@ -154,6 +154,7 @@ func _ready() -> void:
 	player.set("damage_multiplier", stats["damage"])
 	player.set("backstab_multiplier", stats["backstab"] * (1.0 + progression.rank("backstab") * 0.2))
 	player.grapple_requested.connect(use_grapple)
+	player.grapple_handler = use_grapple
 	player.core_requested.connect(use_core_power)
 	player.perfect_dodged.connect(_on_perfect_dodge)
 	player.attack_requested.connect(_on_attack)
@@ -174,6 +175,7 @@ func _ready() -> void:
 		set(key, snapshot.run[key])
 	for key in snapshot.get("player", {}):
 		player.set(key, snapshot.player[key])
+	player.normalize_arm_loadout()
 	saves.restoring = false
 	hud.footer.visible = config.total_dives == 1
 	# Older checkpoints already represent a combat chamber.
@@ -1552,10 +1554,13 @@ func _award_progress(amount: int, items := 0) -> void:
 	progression.award(amount, items)
 
 func use_grapple(direction: Vector2) -> bool:
-	if state != "combat" or not player.controls_enabled or player.grapple_cooldown > 0:
+	if player.weapon_data().kind != "grapple":
 		return false
+	if state not in ["combat", "arrival", "exit", "reward"] or not player.controls_enabled or player.grapple_cooldown > 0 or player.manual_charging or player.swap_timer > 0 or player.dash_timer > 0:
+		return false
+	var settings: Dictionary = player.balance.grapple
 	var target: CharacterBody2D
-	var nearest := 360.0
+	var nearest := float(settings.range)
 	for enemy in enemies.get_children():
 		if enemy.health <= 0 or enemy.kind == "boss" or (enemy.kind == "brute" and not player.skills.has("heavy_grapple")):
 			continue
@@ -1564,18 +1569,41 @@ func use_grapple(direction: Vector2) -> bool:
 			if get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(player.position, enemy.position, 1)).is_empty():
 				target = enemy
 				nearest = offset.length()
-	if target == null:
-		return false
-	player.grapple_cooldown = 2.0
+	player.facing = direction.normalized()
+	player.grapple_cooldown = float(settings.cooldown)
+	var duration := float(settings.duration)
+	var player_model := player.get_node_or_null("ModelVisual")
+	if player_model != null:
+		player_model.react("Grapple_Launch_Retract", duration)
+	var origin: Vector2 = player.arm_origin("left")
+	var endpoint := target.position if target != null else origin + direction.normalized()*nearest
+	var wall := get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(origin,endpoint,9))
+	if not wall.is_empty():
+		endpoint = wall.position
+		if target != null and origin.distance_to(endpoint) < origin.distance_to(target.position)-20:
+			target = null
 	var line := Line2D.new()
-	line.points = PackedVector2Array([player.position, target.position])
-	line.width = 4
+	line.points = PackedVector2Array([origin, origin])
+	line.width = 3
 	line.default_color = Color("ffce83")
 	$Effects.add_child(line)
+	var target_ref: WeakRef = weakref(target) if target != null else null
 	var tween := create_tween()
-	tween.tween_property(line,"modulate:a",0.0,0.25)
+	tween.tween_method(func(weight: float):
+		if is_instance_valid(line):
+			line.points = PackedVector2Array([player.arm_origin("left"), origin.lerp(endpoint,weight)]), 0.0, 1.0, duration*float(settings.extension_fraction))
+	tween.tween_callback(func():
+		var victim = target_ref.get_ref() if target_ref != null else null
+		if is_instance_valid(victim) and victim.health > 0:
+			var target_model = victim.get_node_or_null("ModelVisual")
+			if target_model != null:
+				target_model.react("Grapple_Drag" if target_model.ground_drag else "Stagger", duration)
+			victim.apply_knockback(victim.position.direction_to(player.position), maxf(0, victim.position.distance_to(player.position)-float(settings.stop_distance))))
+	tween.tween_method(func(weight: float):
+		if is_instance_valid(line):
+			var hand: Vector2 = player.arm_origin("left")
+			line.points = PackedVector2Array([hand, endpoint.lerp(hand,weight)]), 0.0, 1.0, duration*(1.0-float(settings.extension_fraction)))
 	tween.tween_callback(line.queue_free)
-	target.apply_knockback(target.position.direction_to(player.position), maxf(0, nearest - 65))
 	return true
 
 func use_core_power() -> bool:

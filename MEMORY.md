@@ -1,14 +1,20 @@
 # Project Memory
 
+## User-Provided References
+
+- When the user provides a reference, use that reference directly to guide the implementation. Inspect supplied images, models, animations, layouts, and documents before making changes. Match the relevant appearance, structure, behavior, and details instead of substituting an invented interpretation or generic placeholder. Use supplied assets and animations when applicable, and verify the result against the reference. If a reference cannot be used or a material deviation is necessary, explain the specific limitation rather than silently replacing it.
+
 ## Weapon Resources and Controls (December 2026)
+
+- **Robot arms:** The robot's right arm is an energy cannon; its left arm is the grapple. Fire energy projectiles from the right arm and the grapple cable from the left. Use the supplied `Energy_Cannon_Fire` and `Grapple_Launch_Retract` clips on each accepted activation, including grapple misses. Q switches between the right cannon arm and left grapple arm. Basic/special attack inputs use the equipped arm. There is no player Aether Repeater and no F shortcut bypassing arm selection. The legacy `energy_blade` save ID now represents the energy cannon, preserving existing equipped slots and resources.
 
 - Ranged ammunition weapons deal damage and recover energy on successful hits, once at most per ammunition round. Finite ammo prevents unlimited use. Misses and zero-damage hits grant no recovery.
 - Holding R manually recharges energy without ammo, blocks offensive attacks, and multiplies otherwise applicable movement speed by 0.70 without changing base speed. This is distinct from charging a melee strike.
 - Encourage swaps based on enemy types, ammunition, remaining energy, and offensive/defensive needs. Preserve weapon states, ammo, and cooldowns when swapping and saving.
-- Controls: WASD movement; LMB basic attack; RMB special; Space dash/dodge; Q weapon swap; hold R recharge; tap E interact; Tab inventory; Esc menu. Q replaces the old core-burst binding. Equipped core effects remain part of attacks; F remains optional grapple.
+- Controls: WASD movement; LMB basic attack; RMB special; Space dash/dodge; Q switch equipped arms; hold R recharge; tap E interact; Tab inventory; Esc menu. Q replaces the old core-burst binding. Equipped core effects remain part of attacks; the grapple is used through the selected left arm.
 - Interaction is distinct from charging: run interactions activate only on short E release; holding E does not interact.
 - Energy stays between zero and maximum capacity; ammunition never falls below zero. Validate resources before activation, consume once per successful activation, and consume nothing for failed activations. Evaluate stagger eligibility independently from damage eligibility.
-- Weapon and energy stats live in `data/weapon_balance.json`. Every current balancing value is provisional, including the starting blade/repeater loadout. Keep values configurable for equipment, elements, and future upgrades.
+- Weapon and energy stats live in `data/weapon_balance.json`. Every current balancing value is provisional, including the starting cannon/grapple arm loadout. Keep values configurable for equipment, elements, and future upgrades.
 - Unfinalized: individual damage and attack speed; energy-versus-bullet damage; ammunition capacities, acquisition, and types; elite stagger health thresholds; stagger duration/resistance; swap animation duration; inventory storage capacity/replacement duration; dash and individual special energy costs; charging startup; damage interrupting charging; bullet specials consuming ammo in addition to energy. Do not treat defaults as permanent or invent finalized acquisition/replacement rules.
 
 ## Map Rules

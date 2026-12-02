@@ -1,13 +1,77 @@
 {
   "provisional": true,
-  "energy": {"maximum": 100.0, "initial": 100.0, "dash_cost": 10.0, "core_cost": 25.0, "charge_per_second": 24.0, "charge_startup": 0.25, "damage_interrupts_charge": false},
+  "energy": {
+    "maximum": 100.0,
+    "initial": 100.0,
+    "dash_cost": 10.0,
+    "core_cost": 25.0,
+    "charge_per_second": 24.0,
+    "charge_startup": 0.25,
+    "damage_interrupts_charge": false
+  },
   "swap_duration": 0.15,
   "inventory_capacity": 4,
   "replacement_duration": 0.3,
-  "stagger": {"duration": 0.25, "elite_health_ratio": 0.35, "resistance": 0.0, "boss_eligible": false},
-  "starting_weapons": ["energy_blade", "repeater"],
+  "stagger": {
+    "duration": 0.25,
+    "elite_health_ratio": 0.35,
+    "resistance": 0.0,
+    "boss_eligible": false
+  },
+  "starting_weapons": [
+    "energy_blade",
+    "grapple_arm"
+  ],
   "weapons": {
-    "energy_blade": {"name": "Energy Blade", "kind": "melee", "ammo_type": "none", "ammo_capacity": 0, "initial_ammo": 0, "damage": 24.0, "finisher_damage": 36.0, "attack_interval": 0.3, "finisher_interval": 0.4, "energy_cost": 4.0, "reach": 115.0, "special_damage": 55.0, "special_energy_cost": 20.0, "special_ammo_cost": 0, "special_interval": 0.55, "special_cooldown": 1.8, "special_reach": 155.0, "hit_energy": 0.0, "element": "regular"},
-    "repeater": {"name": "Aether Repeater", "kind": "bullet", "ammo_type": "rounds", "ammo_capacity": 60, "initial_ammo": 60, "damage": 28.0, "attack_interval": 0.25, "energy_cost": 0.0, "reach": 900.0, "projectile_speed": 1100.0, "special_damage": 65.0, "special_energy_cost": 20.0, "special_ammo_cost": 1, "special_interval": 0.55, "special_cooldown": 1.8, "special_reach": 900.0, "hit_energy": 12.0, "element": "regular"}
+    "energy_blade": {
+      "name": "Right-arm Energy Cannon",
+      "kind": "energy",
+      "ammo_type": "none",
+      "ammo_capacity": 0,
+      "initial_ammo": 0,
+      "damage": 24.0,
+      "finisher_damage": 36.0,
+      "attack_interval": 0.3,
+      "finisher_interval": 0.4,
+      "energy_cost": 4.0,
+      "reach": 900.0,
+      "special_damage": 55.0,
+      "special_energy_cost": 20.0,
+      "special_ammo_cost": 0,
+      "special_interval": 0.55,
+      "special_cooldown": 1.8,
+      "special_reach": 1000.0,
+      "hit_energy": 0.0,
+      "element": "regular",
+      "projectile_speed": 1100.0,
+      "arm": "right"
+    },
+    "grapple_arm": {
+      "name": "Left-arm Grapple",
+      "arm": "left",
+      "kind": "grapple",
+      "ammo_type": "none",
+      "ammo_capacity": 0,
+      "initial_ammo": 0,
+      "damage": 0.0,
+      "attack_interval": 2.0,
+      "energy_cost": 0.0,
+      "reach": 360.0,
+      "special_damage": 0.0,
+      "special_energy_cost": 0.0,
+      "special_ammo_cost": 0,
+      "special_interval": 2.0,
+      "special_cooldown": 2.0,
+      "special_reach": 360.0,
+      "hit_energy": 0.0,
+      "element": "regular"
+    }
+  },
+  "grapple": {
+    "range": 360.0,
+    "cooldown": 2.0,
+    "duration": 0.64,
+    "extension_fraction": 0.4,
+    "stop_distance": 65.0
   }
 }

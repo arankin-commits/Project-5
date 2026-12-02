@@ -74,7 +74,7 @@ func _ready() -> void:
 	objective = label("",14,Color("b3d9d0"))
 	objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right.add_child(objective)
-	footer = label("WASD  Move     LMB / J  Strike     RMB / K  Heavy strike     SPACE Dash   Q Swap   Hold R Recharge   Tap E Interact   Tab Inventory   ESC Menu",14,Color("e1cba9"))
+	footer = label("WASD  Move     LMB / J  Strike     RMB / K  Heavy strike     SPACE Dash   Q Arms   Hold R Recharge   Tap E Interact   Tab Inventory   ESC Menu",14,Color("e1cba9"))
 	footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	footer.offset_top = -34
 	footer.offset_bottom = -8
@@ -268,7 +268,7 @@ func hide_pause() -> void:
 		modal_actions.get_child(0).grab_focus()
 
 func update_progression(energy: float, elements: Array, capacity: int, xp: int, items: int, buff: float, damage_buff := 0.0) -> void:
-	progression_label.text = "ENERGY %d  |  CORES %d/%d: %s\n+%d XP  |  +%d Aether Gears  |  F Grapple  |  Q Swap  |  Hold R Recharge  |  Tab Inventory" % [int(energy),elements.size(),capacity,", ".join(elements).to_upper() if not elements.is_empty() else "NONE",xp,items]
+	progression_label.text = "ENERGY %d  |  CORES %d/%d: %s\n+%d XP  |  +%d Aether Gears  |  Q Arms  |  Hold R Recharge  |  Tab Inventory" % [int(energy),elements.size(),capacity,", ".join(elements).to_upper() if not elements.is_empty() else "NONE",xp,items]
 	if buff > 0:
 		progression_label.text += "  |  PERFECT 2x XP %.1fs" % buff
 	if damage_buff > 0:

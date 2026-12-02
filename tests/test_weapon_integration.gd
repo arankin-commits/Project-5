@@ -20,9 +20,32 @@ func run_checks() -> void:
 	run._process_arrival(0.5)
 	run.player.set_physics_process(false)
 	var player = run.player
+	var model = player.get_node("ModelVisual")
+	var start_energy: float = player.energy
+	check(player.perform_attack(Vector2.UP),"Energy cannon did not fire")
+	check(model.current_clip == "Energy_Cannon_Fire" and model.reaction_time > 0,"Cannon animation not triggered by activation")
+	check(player.energy < start_energy and player.weapon_state().ammo == 0,"Energy cannon used wrong resource")
+	check(player.arm_origin("right") != player.arm_origin("left"),"Arm origins overlap")
+	player.facing = Vector2.DOWN
+	check(player.arm_origin("right").x > player.arm_origin("left").x,"Arm origins do not match the supplied rig")
+	player.attack_cooldown = 0
+	player.attack_pose = 0
+	model.advance_pose(0.1)
+	player.perform_attack(Vector2.UP)
+	check(model.pose_time == 0,"Repeated cannon fire did not restart clip")
+	player.attack_pose = 0
+	check(not run.use_grapple(Vector2.RIGHT),"Unequipped grapple bypassed arm selection")
+	check(player.swap_weapon(),"Q did not switch to left arm")
+	player.swap_timer = 0
+	check(player.weapon_data().kind == "grapple","Left arm is not grapple")
+	check(player.perform_attack(Vector2.RIGHT),"Equipped grapple should launch without a target")
+	check(model.current_clip == "Grapple_Launch_Retract" and model.reaction_time > 0.5,"Grapple animation truncated or missing")
+	run._clear_projectiles()
+	await process_frame
 	player.swap_weapon()
 	player.swap_timer = 0
-	player.energy = 0
+	player.energy = 80
+	player.attack_cooldown = 0
 	var enemy = load("res://scripts/run_enemy.gd").new()
 	run.enemies.add_child(enemy)
 	enemy.position = player.position + Vector2(0,-180)
@@ -31,7 +54,11 @@ func run_checks() -> void:
 	check(player.perform_attack(Vector2.UP),"Ranged activation failed")
 	for i in 25:
 		await physics_frame
-	check(enemy.health < before and player.energy > 0,"Projectile failed to hit and restore energy in world")
+	check(enemy.health < before and player.energy < 80,"Cannon projectile failed to hit or consume energy")
+	player.attack_pose = 0
+	check(player.swap_weapon(),"Failed to reselect left arm")
+	player.swap_timer = 0
+	check(not player.equipped_weapons.has("repeater"),"Repeater remains in player loadout")
 	var stored_energy: float = player.energy
 	var stored_ammo: int = player.weapon_state().ammo
 	saves.active_slot = 1
@@ -73,6 +100,12 @@ func run_checks() -> void:
 	run.interact_press_time = Time.get_ticks_msec()
 	run._unhandled_input(press)
 	check(not run.arrival_pending,"Tap E failed to interact")
+	run.player.equipped_weapons = ["energy_blade","repeater"]
+	run.player.equipped_index = 1
+	run.player.weapon_states["repeater"] = {"ammo":42,"attack_cooldown":0.0,"special_cooldown":0.0}
+	run.player.normalize_arm_loadout()
+	check(not run.player.equipped_weapons.has("repeater") and not run.player.weapon_states.has("repeater"),"Legacy repeater was not removed")
+	check(run.player.weapon_data().kind == "energy","Legacy selected repeater did not migrate to cannon")
 	run.free()
 	saves.active_slot = 0
 	await process_frame

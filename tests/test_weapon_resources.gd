@@ -28,6 +28,11 @@ func run_checks() -> void:
 	check(not player.perform_attack(Vector2.RIGHT,true), "Special allowed during charging")
 	player.tick_recharge(false,0)
 	check(player.speed == original_speed and player.movement_speed() == original_speed, "Charging changed base speed")
+	# Ammunition behavior remains supported for future equipment, but the
+	# actual player has only cannon/grapple arms. Use an isolated test fixture.
+	player.balance.weapons["repeater"] = player.balance.weapons.energy_blade.duplicate(true)
+	player.balance.weapons.repeater.merge({"kind":"bullet","energy_cost":0.0,"ammo_capacity":60,"initial_ammo":60,"hit_energy":12.0},true)
+	player.equipped_weapons[1] = "repeater"
 	check(player.swap_weapon(), "Weapon swap failed")
 	player.swap_timer = 0
 	player.energy = 0

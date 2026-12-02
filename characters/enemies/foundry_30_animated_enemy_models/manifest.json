@@ -1,0 +1,1892 @@
+[
+  {
+    "id": 1,
+    "name": "Cutter Sentry",
+    "group": "melee",
+    "file": "01_cutter_sentry.glb",
+    "triangles": 5956,
+    "mesh_parts": 84,
+    "deforming_plate_parts": 0,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Walk",
+        "duration": 0.82,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Run",
+        "duration": 0.57,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Sword_Two_Hit",
+        "duration": 1.18,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Shield_Bash",
+        "duration": 0.72,
+        "clipId": "bash",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.48,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.25,
+        "clipId": "shutdown",
+        "loop": false
+      },
+      {
+        "name": "Grapple_Drag",
+        "duration": 0.92,
+        "clipId": "drag",
+        "loop": false
+      }
+    ],
+    "stagger": "Shield catches impact; sword lifts; guarded recovery",
+    "grapple_drag": "Shield and sword tucked, staggered heel scrape",
+    "can_be_ground_dragged": true,
+    "file_bytes": 1181428
+  },
+  {
+    "id": 2,
+    "name": "Boiler Bruiser",
+    "group": "melee",
+    "file": "02_boiler_bruiser.glb",
+    "triangles": 5412,
+    "mesh_parts": 117,
+    "deforming_plate_parts": 0,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Walk",
+        "duration": 0.86,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Run",
+        "duration": 0.58,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Boiler_Smash",
+        "duration": 1.22,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.64,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      },
+      {
+        "name": "Grapple_Drag",
+        "duration": 0.92,
+        "clipId": "drag",
+        "loop": false
+      }
+    ],
+    "stagger": "Heavy boiler rocks back, fists flare, wide planted recovery",
+    "grapple_drag": "Heavy heels plow with wide stance and fists held low",
+    "can_be_ground_dragged": true,
+    "file_bytes": 1072852
+  },
+  {
+    "id": 3,
+    "name": "Saw Duelist",
+    "group": "melee",
+    "file": "03_saw_duelist.glb",
+    "triangles": 4804,
+    "mesh_parts": 104,
+    "deforming_plate_parts": 0,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Walk",
+        "duration": 0.86,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Run",
+        "duration": 0.58,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Saw_Two_Hit",
+        "duration": 1.12,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Three_Reaimable_Saw_Dashes",
+        "duration": 1.48,
+        "clipId": "bash",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.48,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      },
+      {
+        "name": "Grapple_Drag",
+        "duration": 0.92,
+        "clipId": "drag",
+        "loop": false
+      }
+    ],
+    "stagger": "Opposite saws flare outward, asymmetric hip twist",
+    "grapple_drag": "One saw trails behind, other held away from cable",
+    "can_be_ground_dragged": true,
+    "file_bytes": 1203232
+  },
+  {
+    "id": 4,
+    "name": "Pike Enforcer",
+    "group": "melee",
+    "file": "04_pike_enforcer.glb",
+    "triangles": 4812,
+    "mesh_parts": 84,
+    "deforming_plate_parts": 2,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Walk",
+        "duration": 0.86,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Run",
+        "duration": 0.58,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Pike_Single_Thrust",
+        "duration": 0.76,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Pike_Three_Distinct_Thrusts",
+        "duration": 1.8,
+        "clipId": "bash",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.58,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      },
+      {
+        "name": "Grapple_Drag",
+        "duration": 0.92,
+        "clipId": "drag",
+        "loop": false
+      }
+    ],
+    "stagger": "Pike recoils along its axis, drops low, both hands retain grip",
+    "grapple_drag": "Pike held cross-body near chest, both hands locked",
+    "can_be_ground_dragged": true,
+    "file_bytes": 1155536
+  },
+  {
+    "id": 5,
+    "name": "Bulwark Ram",
+    "group": "melee",
+    "file": "05_bulwark_ram.glb",
+    "triangles": 4624,
+    "mesh_parts": 92,
+    "deforming_plate_parts": 0,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Walk",
+        "duration": 0.86,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Run",
+        "duration": 0.58,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Shield_Run",
+        "duration": 1.6,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Baton_Sweep",
+        "duration": 0.84,
+        "clipId": "bash",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.61,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      },
+      {
+        "name": "Grapple_Drag",
+        "duration": 0.92,
+        "clipId": "drag",
+        "loop": false
+      }
+    ],
+    "stagger": "Shield absorbs impact; baton remains tucked; wide brace",
+    "grapple_drag": "Tower shield held diagonally, heavy boots scrape",
+    "can_be_ground_dragged": true,
+    "file_bytes": 985472
+  },
+  {
+    "id": 6,
+    "name": "Hook Reaver",
+    "group": "melee",
+    "file": "06_hook_reaver.glb",
+    "triangles": 4376,
+    "mesh_parts": 81,
+    "deforming_plate_parts": 1,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Walk",
+        "duration": 0.86,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Run",
+        "duration": 0.58,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Grapple_Reel_Axe",
+        "duration": 1.8,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.51,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      },
+      {
+        "name": "Grapple_Drag",
+        "duration": 0.92,
+        "clipId": "drag",
+        "loop": false
+      }
+    ],
+    "stagger": "Grapple arm extends for balance while axe pulls high",
+    "grapple_drag": "Grapple arm reaches toward pull, axe tucked back",
+    "can_be_ground_dragged": true,
+    "file_bytes": 991736
+  },
+  {
+    "id": 7,
+    "name": "Drill Mauler",
+    "group": "melee",
+    "file": "07_drill_mauler.glb",
+    "triangles": 6192,
+    "mesh_parts": 172,
+    "deforming_plate_parts": 0,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Walk",
+        "duration": 0.86,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Run",
+        "duration": 0.58,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Drill_Dash",
+        "duration": 1.48,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.66,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      },
+      {
+        "name": "Grapple_Drag",
+        "duration": 0.92,
+        "clipId": "drag",
+        "loop": false
+      }
+    ],
+    "stagger": "Drill arm drops and heavy opposite fist braces",
+    "grapple_drag": "Drill points down and away while heavy legs skid",
+    "can_be_ground_dragged": true,
+    "file_bytes": 1718248
+  },
+  {
+    "id": 8,
+    "name": "Chain Lash",
+    "group": "melee",
+    "file": "08_chain_lash.glb",
+    "triangles": 7692,
+    "mesh_parts": 289,
+    "deforming_plate_parts": 1,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Walk",
+        "duration": 0.86,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Run",
+        "duration": 0.58,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Whip_Forward_Combo",
+        "duration": 1.56,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Whip_Circular_Combo",
+        "duration": 1.78,
+        "clipId": "bash",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.53,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      },
+      {
+        "name": "Grapple_Drag",
+        "duration": 0.92,
+        "clipId": "drag",
+        "loop": false
+      }
+    ],
+    "stagger": "Whip arm curls inward, off arm counterbalances torso",
+    "grapple_drag": "Whip arm trails safely behind, free hand reaches forward",
+    "can_be_ground_dragged": true,
+    "file_bytes": 3731244
+  },
+  {
+    "id": 9,
+    "name": "Guillotine Hound",
+    "group": "melee",
+    "file": "09_guillotine_hound.glb",
+    "triangles": 2332,
+    "mesh_parts": 63,
+    "deforming_plate_parts": 0,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Walk",
+        "duration": 0.86,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Run",
+        "duration": 0.58,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Lunging_Bite",
+        "duration": 1.02,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.49,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      },
+      {
+        "name": "Grapple_Drag",
+        "duration": 0.92,
+        "clipId": "drag",
+        "loop": false
+      }
+    ],
+    "stagger": "Hound shoulders dip, claws splay, head recoils",
+    "grapple_drag": "All four paws skid, forelegs splay, haunches drop",
+    "can_be_ground_dragged": true,
+    "file_bytes": 568092
+  },
+  {
+    "id": 10,
+    "name": "Furnace Monk",
+    "group": "melee",
+    "file": "10_furnace_monk.glb",
+    "triangles": 4528,
+    "mesh_parts": 84,
+    "deforming_plate_parts": 1,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Walk",
+        "duration": 0.86,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Run",
+        "duration": 0.58,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Staff_Spin",
+        "duration": 1.28,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Shove",
+        "duration": 0.6,
+        "clipId": "bash",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.56,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      },
+      {
+        "name": "Grapple_Drag",
+        "duration": 0.92,
+        "clipId": "drag",
+        "loop": false
+      }
+    ],
+    "stagger": "Staff rotates upright as monk staggers into braced stance",
+    "grapple_drag": "Staff stays upright while free hand reaches for balance",
+    "can_be_ground_dragged": true,
+    "file_bytes": 1067556
+  },
+  {
+    "id": 11,
+    "name": "Talon Wasp",
+    "group": "flying melee",
+    "file": "11_talon_wasp.glb",
+    "triangles": 976,
+    "mesh_parts": 26,
+    "deforming_plate_parts": 6,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Slow_Flight",
+        "duration": 1.1,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Fast_Flight",
+        "duration": 0.7,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Talon_Dive",
+        "duration": 1.02,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.45,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      }
+    ],
+    "stagger": "Wasp drops briefly, wings flare and talons tuck",
+    "grapple_drag": null,
+    "can_be_ground_dragged": false,
+    "file_bytes": 1336860
+  },
+  {
+    "id": 12,
+    "name": "Blade Halo",
+    "group": "flying melee",
+    "file": "12_blade_halo.glb",
+    "triangles": 1368,
+    "mesh_parts": 30,
+    "deforming_plate_parts": 0,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Slow_Flight",
+        "duration": 1.1,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Fast_Flight",
+        "duration": 0.7,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Passive_Blade_Rotation",
+        "duration": 0.5,
+        "clipId": "combo",
+        "loop": true
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.54,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      }
+    ],
+    "stagger": "Halo tilts and wobbles while its blades keep rotating",
+    "grapple_drag": null,
+    "can_be_ground_dragged": false,
+    "file_bytes": 280484
+  },
+  {
+    "id": 13,
+    "name": "Piston Bat",
+    "group": "flying melee",
+    "file": "13_piston_bat.glb",
+    "triangles": 1048,
+    "mesh_parts": 28,
+    "deforming_plate_parts": 4,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Slow_Flight",
+        "duration": 1.1,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Fast_Flight",
+        "duration": 0.7,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Jaw_Lunge",
+        "duration": 1,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.49,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      }
+    ],
+    "stagger": "Bat pitches back, folds wings then flaps hard",
+    "grapple_drag": null,
+    "can_be_ground_dragged": false,
+    "file_bytes": 960924
+  },
+  {
+    "id": 14,
+    "name": "Hook Shrike",
+    "group": "flying melee",
+    "file": "14_hook_shrike.glb",
+    "triangles": 1428,
+    "mesh_parts": 49,
+    "deforming_plate_parts": 0,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Slow_Flight",
+        "duration": 1.1,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Fast_Flight",
+        "duration": 0.7,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Grapple_Reel_Strike",
+        "duration": 1.8,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.53,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      }
+    ],
+    "stagger": "Shrike banks sideways with hook tucked, feathers recover",
+    "grapple_drag": null,
+    "can_be_ground_dragged": false,
+    "file_bytes": 372260
+  },
+  {
+    "id": 15,
+    "name": "Scythe Seraph",
+    "group": "flying melee",
+    "file": "15_scythe_seraph.glb",
+    "triangles": 5128,
+    "mesh_parts": 120,
+    "deforming_plate_parts": 4,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Slow_Flight",
+        "duration": 1.1,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Fast_Flight",
+        "duration": 0.7,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Scythe_Sweep",
+        "duration": 1.26,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Scythe_Dash",
+        "duration": 1.3,
+        "clipId": "bash",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.62,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      }
+    ],
+    "stagger": "Seraph recoils airborne, scythe raised and wings spread",
+    "grapple_drag": null,
+    "can_be_ground_dragged": false,
+    "file_bytes": 1775228
+  },
+  {
+    "id": 16,
+    "name": "Arc Musketeer",
+    "group": "ranged",
+    "file": "16_arc_musketeer.glb",
+    "triangles": 4904,
+    "mesh_parts": 94,
+    "deforming_plate_parts": 1,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Walk",
+        "duration": 0.86,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Run",
+        "duration": 0.58,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Musket_Burst",
+        "duration": 1.1,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.46,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      },
+      {
+        "name": "Grapple_Drag",
+        "duration": 0.92,
+        "clipId": "drag",
+        "loop": false
+      }
+    ],
+    "stagger": "Musket muzzle rises with recoil, support hand stays near stock",
+    "grapple_drag": "Musket cradled, one boot trails farther than other",
+    "can_be_ground_dragged": true,
+    "file_bytes": 1046068
+  },
+  {
+    "id": 17,
+    "name": "Mortar Loader",
+    "group": "ranged",
+    "file": "17_mortar_loader.glb",
+    "triangles": 5016,
+    "mesh_parts": 102,
+    "deforming_plate_parts": 0,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Walk",
+        "duration": 0.86,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Run",
+        "duration": 0.58,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Mortar_Shell",
+        "duration": 1.35,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.65,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      },
+      {
+        "name": "Grapple_Drag",
+        "duration": 0.92,
+        "clipId": "drag",
+        "loop": false
+      }
+    ],
+    "stagger": "Mortar pack pitches back, fists brace against its weight",
+    "grapple_drag": "Mortar weight tilts back, both heavy heels drag",
+    "can_be_ground_dragged": true,
+    "file_bytes": 976236
+  },
+  {
+    "id": 18,
+    "name": "Beam Surveyor",
+    "group": "ranged",
+    "file": "18_beam_surveyor.glb",
+    "triangles": 6048,
+    "mesh_parts": 118,
+    "deforming_plate_parts": 1,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Walk",
+        "duration": 0.86,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Run",
+        "duration": 0.58,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Deploy_Aim_Laser",
+        "duration": 2.65,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.56,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      },
+      {
+        "name": "Grapple_Drag",
+        "duration": 0.92,
+        "clipId": "drag",
+        "loop": false
+      },
+      {
+        "name": "Retrieve_Tripod",
+        "duration": 0.42,
+        "clipId": "pack",
+        "loop": false
+      }
+    ],
+    "stagger": "Surveyor clamps tripod against chest while rocking sideways",
+    "grapple_drag": "Tripod held securely with folded legs, boots trail",
+    "can_be_ground_dragged": true,
+    "file_bytes": 1423972
+  },
+  {
+    "id": 19,
+    "name": "Scatter Blaster",
+    "group": "ranged",
+    "file": "19_scatter_blaster.glb",
+    "triangles": 5008,
+    "mesh_parts": 104,
+    "deforming_plate_parts": 0,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Walk",
+        "duration": 0.86,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Run",
+        "duration": 0.58,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Scatter_Shot",
+        "duration": 1.01,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.59,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      },
+      {
+        "name": "Grapple_Drag",
+        "duration": 0.92,
+        "clipId": "drag",
+        "loop": false
+      }
+    ],
+    "stagger": "Scatter cannon kicks upward; wide stance absorbs impact",
+    "grapple_drag": "Scatter gun held tight while broad heels drag",
+    "can_be_ground_dragged": true,
+    "file_bytes": 1000432
+  },
+  {
+    "id": 20,
+    "name": "Tesla Marshal",
+    "group": "ranged",
+    "file": "20_tesla_marshal.glb",
+    "triangles": 4844,
+    "mesh_parts": 92,
+    "deforming_plate_parts": 1,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Walk",
+        "duration": 0.86,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Run",
+        "duration": 0.58,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Tesla_Discharge",
+        "duration": 1.14,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Arc_Drone_Supercharge",
+        "duration": 5.45,
+        "clipId": "bash",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.53,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      },
+      {
+        "name": "Grapple_Drag",
+        "duration": 0.92,
+        "clipId": "drag",
+        "loop": false
+      }
+    ],
+    "stagger": "Tesla staff-arm jerks outward, off hand lifts to stabilize",
+    "grapple_drag": "Tesla emitter turned away, free arm counterbalances",
+    "can_be_ground_dragged": true,
+    "file_bytes": 1402384
+  },
+  {
+    "id": 21,
+    "name": "Rail Lancer",
+    "group": "ranged",
+    "file": "21_rail_lancer.glb",
+    "triangles": 4828,
+    "mesh_parts": 94,
+    "deforming_plate_parts": 1,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Walk",
+        "duration": 0.86,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Run",
+        "duration": 0.58,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Rail_Shot",
+        "duration": 1.32,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.55,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      },
+      {
+        "name": "Grapple_Drag",
+        "duration": 0.92,
+        "clipId": "drag",
+        "loop": false
+      }
+    ],
+    "stagger": "Rail Lancer recoils sharply with barrel high, then re-aims",
+    "grapple_drag": "Rail barrel lifted above ground, legs fully trailing",
+    "can_be_ground_dragged": true,
+    "file_bytes": 1070760
+  },
+  {
+    "id": 22,
+    "name": "Grenade Porter",
+    "group": "ranged",
+    "file": "22_grenade_porter.glb",
+    "triangles": 6136,
+    "mesh_parts": 146,
+    "deforming_plate_parts": 0,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Walk",
+        "duration": 0.86,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Run",
+        "duration": 0.58,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Line_Grenades",
+        "duration": 1.36,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Triangle_Grenades",
+        "duration": 1.48,
+        "clipId": "bash",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.65,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      },
+      {
+        "name": "Grapple_Drag",
+        "duration": 0.92,
+        "clipId": "drag",
+        "loop": false
+      }
+    ],
+    "stagger": "Grenade rack lurches, hands spread to steady the payload",
+    "grapple_drag": "Grenade rack tilts, wide boots plow",
+    "can_be_ground_dragged": true,
+    "file_bytes": 1403108
+  },
+  {
+    "id": 23,
+    "name": "Siphon Sniper",
+    "group": "ranged",
+    "file": "23_siphon_sniper.glb",
+    "triangles": 5108,
+    "mesh_parts": 105,
+    "deforming_plate_parts": 1,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Walk",
+        "duration": 0.86,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Run",
+        "duration": 0.58,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Siphon_Beam",
+        "duration": 1.33,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.54,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      },
+      {
+        "name": "Grapple_Drag",
+        "duration": 0.92,
+        "clipId": "drag",
+        "loop": false
+      }
+    ],
+    "stagger": "Siphon rifle drops diagonally before a measured recovery",
+    "grapple_drag": "Siphon weapon cradled diagonally, heels scrape",
+    "can_be_ground_dragged": true,
+    "file_bytes": 1116384
+  },
+  {
+    "id": 24,
+    "name": "Flame Projector",
+    "group": "ranged",
+    "file": "24_flame_projector.glb",
+    "triangles": 5200,
+    "mesh_parts": 111,
+    "deforming_plate_parts": 0,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Walk",
+        "duration": 0.86,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Run",
+        "duration": 0.58,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Flame_Cone",
+        "duration": 1.55,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.65,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      },
+      {
+        "name": "Grapple_Drag",
+        "duration": 0.92,
+        "clipId": "drag",
+        "loop": false
+      }
+    ],
+    "stagger": "Flame tank pulls torso backward, nozzle dips and braces",
+    "grapple_drag": "Flame nozzle down, fuel tank leans backward",
+    "can_be_ground_dragged": true,
+    "file_bytes": 1076184
+  },
+  {
+    "id": 25,
+    "name": "Mine Layer",
+    "group": "ranged",
+    "file": "25_mine_layer.glb",
+    "triangles": 8672,
+    "mesh_parts": 136,
+    "deforming_plate_parts": 0,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Walk",
+        "duration": 0.86,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Run",
+        "duration": 0.58,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Place_Mine",
+        "duration": 1.2,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.57,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      },
+      {
+        "name": "Grapple_Drag",
+        "duration": 0.92,
+        "clipId": "drag",
+        "loop": false
+      }
+    ],
+    "stagger": "Mine Layer squats protectively around its mine and pack",
+    "grapple_drag": "Mine protected against torso, low seated skid",
+    "can_be_ground_dragged": true,
+    "file_bytes": 1341456
+  },
+  {
+    "id": 26,
+    "name": "Rocket Gull",
+    "group": "flying ranged",
+    "file": "26_rocket_gull.glb",
+    "triangles": 1936,
+    "mesh_parts": 64,
+    "deforming_plate_parts": 0,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Slow_Flight",
+        "duration": 1.1,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Fast_Flight",
+        "duration": 0.7,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Twin_Rockets",
+        "duration": 1.02,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.52,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      }
+    ],
+    "stagger": "Gull banks away, wing feathers spread, nose rises",
+    "grapple_drag": null,
+    "can_be_ground_dragged": false,
+    "file_bytes": 438336
+  },
+  {
+    "id": 27,
+    "name": "Arc Drone",
+    "group": "flying ranged",
+    "file": "27_arc_drone.glb",
+    "triangles": 2632,
+    "mesh_parts": 45,
+    "deforming_plate_parts": 0,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Slow_Flight",
+        "duration": 1.1,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Fast_Flight",
+        "duration": 0.7,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Circular_Electric_Release",
+        "duration": 1.48,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.6,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      }
+    ],
+    "stagger": "Arc core dips and rolls while four shields continue orbiting",
+    "grapple_drag": null,
+    "can_be_ground_dragged": false,
+    "file_bytes": 419188
+  },
+  {
+    "id": 28,
+    "name": "Bombard Moth",
+    "group": "flying ranged",
+    "file": "28_bombard_moth.glb",
+    "triangles": 1600,
+    "mesh_parts": 46,
+    "deforming_plate_parts": 4,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Slow_Flight",
+        "duration": 1.1,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Fast_Flight",
+        "duration": 0.7,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Continuous_Bombing_Run",
+        "duration": 2.4,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.58,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      }
+    ],
+    "stagger": "Moth wings fold sharply then reopen to arrest altitude loss",
+    "grapple_drag": null,
+    "can_be_ground_dragged": false,
+    "file_bytes": 1748692
+  },
+  {
+    "id": 29,
+    "name": "Needle Skater",
+    "group": "flying ranged",
+    "file": "29_needle_skater.glb",
+    "triangles": 1124,
+    "mesh_parts": 40,
+    "deforming_plate_parts": 2,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Slow_Flight",
+        "duration": 1.1,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Fast_Flight",
+        "duration": 0.7,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Paired_Darts",
+        "duration": 1.05,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.42,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      }
+    ],
+    "stagger": "Skater pitches and yaws like a struck aircraft, regains flight",
+    "grapple_drag": null,
+    "can_be_ground_dragged": false,
+    "file_bytes": 440836
+  },
+  {
+    "id": 30,
+    "name": "Eye Beacon",
+    "group": "flying ranged",
+    "file": "30_eye_beacon.glb",
+    "triangles": 2012,
+    "mesh_parts": 46,
+    "deforming_plate_parts": 4,
+    "animations": [
+      {
+        "name": "Idle",
+        "duration": 1.8,
+        "clipId": "idle",
+        "loop": true
+      },
+      {
+        "name": "Slow_Flight",
+        "duration": 1.1,
+        "clipId": "walk",
+        "loop": true
+      },
+      {
+        "name": "Fast_Flight",
+        "duration": 0.7,
+        "clipId": "run",
+        "loop": true
+      },
+      {
+        "name": "Eye_Open_Rapid_Barrage_Cooldown",
+        "duration": 4.5,
+        "clipId": "combo",
+        "loop": false
+      },
+      {
+        "name": "Dash",
+        "duration": 0.28,
+        "clipId": "dash",
+        "loop": false
+      },
+      {
+        "name": "Stagger",
+        "duration": 0.56,
+        "clipId": "stagger",
+        "loop": false
+      },
+      {
+        "name": "Shutdown",
+        "duration": 1.35,
+        "clipId": "shutdown",
+        "loop": false
+      }
+    ],
+    "stagger": "Beacon rocks back with appendages closing protectively",
+    "grapple_drag": null,
+    "can_be_ground_dragged": false,
+    "file_bytes": 912852
+  }
+]

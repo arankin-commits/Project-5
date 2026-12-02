@@ -49,5 +49,6 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	draw_line(-direction*24,Vector2.ZERO,Color("ffba59"),5,true)
+	var tint := Color("65efff") if shot.get("kind", "bullet") == "energy" else Color("ffba59")
+	draw_line(-direction*24,Vector2.ZERO,tint,5,true)
 	draw_circle(Vector2.ZERO,3,Color("fff4cf"))

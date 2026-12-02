@@ -92,6 +92,11 @@ func _ready() -> void:
 	reference_material.set_shader_parameter("gait", float(reference_gait))
 	visual.material = reference_material
 	_update_animation(0.0)
+	var model_visual := preload("res://scripts/model_visual.gd").new()
+	model_visual.name = "ModelVisual"
+	model_visual.model_id = int(model_visual.catalog.industrial_mapping["industrial_%02d" % int(design.id)])
+	model_visual.visible_height = 115.0 if enemy_size == "Large" else (55.0 if design.role == "Swarm" else 90.0)
+	add_child(model_visual)
 
 const RANGED_KINDS := ["shot", "lob", "hook", "radial"]
 
