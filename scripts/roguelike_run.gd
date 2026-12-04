@@ -9,7 +9,6 @@ const MAINTENANCE_ROOM := preload("res://scripts/maintenance_room.gd")
 const BLOCKOUT_ROOM := preload("res://scripts/blockout_room.gd")
 const ROOM_POOL := preload("res://scripts/room_pool.gd")
 const PROJECTILE := preload("res://scripts/run_projectile.gd")
-const ENERGY_BLAST := preload("res://scripts/energy_blast.gd")
 const PLAYER_ROCK := preload("res://scripts/player_rock_projectile.gd")
 const EFFECT := preload("res://scripts/run_effect.gd")
 const Space := preload("res://scripts/boiler_space.gd")
@@ -126,6 +125,17 @@ var trap_buff_active := false
 var player_armor_cooldown := 0.0
 var charging_tempest_energy := 0.0
 var reroll_used := false
+var arrival_pending := true
+var arrival_time := 0.0
+var interact_press_time := -1
+const ARRIVAL := preload("res://scripts/tutorial_arrival.gd")
+const DROP_PICKUP := preload("res://scripts/enemy_drop_pickup.gd")
+const EARTH_CONSTRUCT := preload("res://scripts/earth_construct.gd")
+const ARCH_MAIN := preload("res://scripts/architecture/Main.gd")
+var arch_main := ARCH_MAIN.new()
+var collected_drops: Array[Dictionary] = []
+var active_elemental_zones: Array[Dictionary] = []
+var earth_contact_cooldown := 0.0
 
 func _ready() -> void:
 	get_node("/root/BackgroundMusic").play_boiler()
@@ -140,7 +150,11 @@ func _ready() -> void:
 	maximum_health = config.call("max_health")
 	health = maximum_health
 	progression = get_node("/root/CoreProgression")
+	arch_main.bind(self, hud, player, progression)
 	player.configure_skills(progression.unlocked_skills)
+	var inventory := preload("res://scripts/weapon_inventory.gd").new()
+	inventory.player = player
+	add_child(inventory)
 	nanobot_healing = progression.rank("nanobots") * 5
 	wall_damage_bonus = progression.rank("wall") * 0.15
 	var stats: Dictionary = config.call("robot_stats")
@@ -149,10 +163,12 @@ func _ready() -> void:
 	player.set("damage_multiplier", stats["damage"])
 	player.set("backstab_multiplier", stats["backstab"] * (1.0 + progression.rank("backstab") * 0.2))
 	player.grapple_requested.connect(use_grapple)
+	player.grapple_handler = use_grapple
 	player.ground_slam_requested.connect(_on_ground_slam)
 	player.core_requested.connect(use_core_power)
 	player.perfect_dodged.connect(_on_perfect_dodge)
 	player.attack_requested.connect(_on_attack)
+	player.ranged_requested.connect(_on_ranged_attack)
 	player.damaged.connect(_on_damage)
 	player.dashed.connect(func(): _effect(player.position, "ring", 55, Color("73f7e4")))
 	player.dashed.connect(func(): $Audio.play_cue("dash"))
@@ -163,16 +179,98 @@ func _ready() -> void:
 	hud.retry_requested.connect(_retry)
 	hud.return_requested.connect(return_to_sync_chamber)
 	hud.pause_requested.connect(_toggle_pause)
-	_load_room(0)
+	var saves = get_node("/root/SaveSlots")
+	var snapshot: Dictionary = saves.checkpoint.get("run", {}) if saves.restoring else {}
+	for key in snapshot.get("run", {}):
+		set(key, snapshot.run[key])
+	for key in snapshot.get("player", {}):
+		player.set(key, snapshot.player[key])
+	player.normalize_arm_loadout()
+	saves.restoring = false
+	hud.footer.visible = config.total_dives == 1
+	# Older checkpoints already represent a combat chamber.
+	if not snapshot.is_empty() and not snapshot.get("run", {}).has("arrival_pending"):
+		arrival_pending = false
+	if arrival_pending and not "--boiler-preview" in OS.get_cmdline_user_args():
+		_begin_arrival()
+	else:
+		_load_room(room_index)
 	$Camera2D.make_current()
 	$Camera2D.reset_smoothing()
 	$Camera2D.force_update_scroll()
+
+func _begin_arrival() -> void:
+	state = "landing"
+	room = ARRIVAL.new()
+	room.show_controls = config.total_dives == 1
+	$World.add_child(room)
+	player.position = ARRIVAL.LANDING - Vector2(0, 1100)
+	player.controls_enabled = false
+	player.set_physics_process(false)
+	$Camera2D.zoom = Vector2.ONE * 0.82
+	$Camera2D.position = ARRIVAL.LANDING - Vector2(0, 180)
+	hud.objective.text = "SYNC ESTABLISHED / DESCENDING"
+	hud.room_label.text = "TOWER APPROACH"
+	hud.room_subtitle.text = "SYNC LANDING ZONE"
+	get_node("/root/SaveSlots").save_run(self)
+
+func _process_arrival(delta: float) -> void:
+	if state == "landing":
+		arrival_time += delta
+		var fall := clampf(arrival_time / 1.15, 0.0, 1.0)
+		player.position = ARRIVAL.LANDING - Vector2(0, 1100 * (1.0 - fall * fall))
+		if arrival_time >= 1.15:
+			room.impact = 1.0
+			$Audio.play_cue("strike")
+			state = "landing_settle"
+	elif state == "landing_settle":
+		arrival_time += delta
+		$Camera2D.offset = Vector2(sin(arrival_time*80),cos(arrival_time*95))*maxf(0,1.55-arrival_time)*20 if get_node("/root/GameSettings").screen_shake else Vector2.ZERO
+		if arrival_time >= 1.65:
+			$Camera2D.offset = Vector2.ZERO
+			player.set_physics_process(true)
+			player.controls_enabled = true
+			state = "arrival"
+	else:
+		var target := Vector2(768, clampf(player.position.y - 140, 365, ARRIVAL.LANDING.y - 130.0))
+		$Camera2D.position = $Camera2D.position.lerp(target,1-exp(-delta*5))
+		hud.objective.text = "E  ENTER TOWER" if player.position.distance_to(ARRIVAL.EXIT) < ARRIVAL.EXIT_RADIUS else "REACH THE TOWER ENTRANCE"
+	hud.update_stats(health,maximum_health,player.dash_cooldown,player.special_cooldown)
+
+func _enter_tower() -> void:
+	if state != "arrival" or player.position.distance_to(ARRIVAL.EXIT) >= ARRIVAL.EXIT_RADIUS:
+		return
+	arrival_pending = false
+	$Camera2D.zoom = Vector2.ONE * (0.7 if config.biome == "maintenance" else 0.82)
+	_load_room(0)
+	$Camera2D.position = player.position
+	$Camera2D.reset_smoothing()
 
 func _prepare_biome() -> void:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(config.BIOME_DATA[config.biome]))
 	rooms = ROOM_POOL.select_rooms(parsed,rng)
 	$Camera2D.zoom = Vector2.ONE * (0.7 if config.biome == "maintenance" else 0.82)
+	var roster_pool: Array = enemy_designs.keys()
+	roster_pool.sort()
+	for idx_a in range(roster_pool.size() - 1, 0, -1):
+		var idx_b := rng.randi_range(0, idx_a)
+		var swap_key = roster_pool[idx_a]
+		roster_pool[idx_a] = roster_pool[idx_b]
+		roster_pool[idx_b] = swap_key
+	var pool_cursor := 0
 	for i in rooms.size():
+		if not bool(rooms[i].get("boss", false)) and not roster_pool.is_empty():
+			var updated_waves: Array = []
+			for wave in rooms[i].get("waves", []):
+				var wave_entries: Array = []
+				for entry in wave:
+					if str(entry) == "boss":
+						wave_entries.append(entry)
+					else:
+						wave_entries.append(roster_pool[pool_cursor % roster_pool.size()])
+						pool_cursor += 1
+				updated_waves.append(wave_entries)
+			rooms[i]["waves"] = updated_waves
 		rooms[i]["final"] = i == rooms.size()-1
 		rooms[i]["room_count"] = rooms.size()
 		if rooms[i].get("blockout",false):
@@ -394,7 +492,7 @@ func _on_reroll_requested() -> void:
 					"is_element_card": true
 				})
 		elif config.is_element_reward(promised):
-			reward_choices.append({"id":promised,"name":element.to_upper()+" CORE","description":"Bind %s core\nF / 25 energy" % element})
+			reward_choices.append({"id":promised,"name":element.to_upper()+" CORE","description":"Bind %s core\nSpecial attacks apply equipped cores" % element})
 		else:
 			var bonus_text := "+45% (High Rarity)" if trap_buff_active else "+25%"
 			reward_choices.append({"id":promised,"name":element.to_upper()+" UPGRADE","description":"Enhance %s core power\n%s effectiveness" % [element, bonus_text]})
@@ -545,8 +643,8 @@ func _spawn_trap_wave() -> void:
 		if enemy is INDUSTRIAL_ENEMY:
 			enemy.design = enemy_designs[kind]
 			enemy.summon_requested.connect(_spawn_summons)
-			enemy.projectile_requested.connect(_spawn_projectile)
-			enemy.impact_requested.connect(_on_impact)
+			enemy.projectile_requested.connect(_spawn_projectile.bind(enemy))
+			enemy.impact_requested.connect(_on_impact.bind(enemy))
 		enemy.defeated.connect(_on_enemy_defeated)
 		if not enemy.damaged.is_connected(_on_enemy_damaged):
 			enemy.damaged.connect(_on_enemy_damaged.bind(enemy))
@@ -559,17 +657,18 @@ func _spawn_trap_wave() -> void:
 				enemy.health *= 4.0
 				enemy.max_health = enemy.health
 		if room is BLOCKOUT_ROOM:
-			enemy.collision_mask = 9
+			enemy.collision_mask = 9 | 16
+		else:
+			enemy.collision_mask |= 16
 		_effect(enemy.position, "ring", 60, Color("ef9353"))
 
 func _load_room(index: int) -> void:
+	arrival_pending = false
 	_end_perfect_slow()
 	player.clear_grapple_state()
 	player.clear_enemy_statuses()
 	reroll_used = false
 	if not visited_rooms.has(index):
-		if not visited_rooms.is_empty():
-			health = minf(maximum_health, health + nanobot_healing)
 		visited_rooms.append(index)
 	if is_instance_valid(room):
 		room.free()
@@ -578,6 +677,7 @@ func _load_room(index: int) -> void:
 	_clear_projectiles()
 	for effect in $Effects.get_children():
 		effect.queue_free()
+	active_elemental_zones.clear()
 	room_index = index
 	wave_index = 0
 	state = "combat"
@@ -635,16 +735,16 @@ func _load_room(index: int) -> void:
 	config.set("best_room",maxi(int(config.get("best_room")),index+1))
 	hud.call("set_room",index,rooms[index],config.get("run_seed"))
 	_spawn_wave()
+	get_node("/root/SaveSlots").save_run(self)
 
 func _spawn_wave() -> void:
 	var kinds: Array = rooms[room_index]["waves"][wave_index].duplicate()
 	if wave_index == 0 and config.get("modifiers")["reinforcements"]:
 		var reinforcement: String = kinds[0] if enemy_designs.has(kinds[0]) else "crawler"
-		if kinds[0] == "boss" and rooms[room_index].get("blockout",false):
-			for key in enemy_designs:
-				if enemy_designs[key].biome_key == config.biome:
-					reinforcement = key
-					break
+		if kinds[0] == "boss" and rooms[room_index].get("blockout",false) and not enemy_designs.is_empty():
+			var all_keys: Array = enemy_designs.keys()
+			all_keys.sort()
+			reinforcement = str(all_keys[rng.randi_range(0, all_keys.size() - 1)])
 		kinds.append_array([reinforcement,reinforcement])
 	var points: Array[Vector2] = room.call("safe_spawns",kinds.size(),rng)
 	living_enemies = kinds.size()
@@ -676,8 +776,8 @@ func _spawn_wave() -> void:
 		enemy.defeated.connect(_on_enemy_defeated)
 		if not enemy.damaged.is_connected(_on_enemy_damaged):
 			enemy.damaged.connect(_on_enemy_damaged.bind(enemy))
-		enemy.projectile_requested.connect(_spawn_projectile)
-		enemy.impact_requested.connect(_on_impact)
+		enemy.projectile_requested.connect(_spawn_projectile.bind(enemy))
+		enemy.impact_requested.connect(_on_impact.bind(enemy))
 		enemies.add_child(enemy)
 		if not (enemy is INDUSTRIAL_ENEMY) and not is_boss:
 			if config.biome == "maintenance" or room is MAINTENANCE_ROOM:
@@ -687,13 +787,13 @@ func _spawn_wave() -> void:
 				enemy.health *= 4.0
 				enemy.max_health = enemy.health
 		if room is BLOCKOUT_ROOM:
-			enemy.collision_mask = 9
+			enemy.collision_mask = 9 | 16
+		else:
+			enemy.collision_mask |= 16
 		_effect(enemy.position,"ring",60,Color("ef9353"))
 
 func _spawn_summons(summoner: CharacterBody2D, key: String, count: int) -> void:
 	if state != "combat" or summoner.health <= 0 or not enemy_designs.has(key):
-		return
-	if enemy_designs[key].biome_key != config.biome:
 		return
 	var owned := 0
 	for enemy in enemies.get_children():
@@ -715,11 +815,11 @@ func _spawn_summons(summoner: CharacterBody2D, key: String, count: int) -> void:
 		enemy.defeated.connect(_on_enemy_defeated)
 		if not enemy.damaged.is_connected(_on_enemy_damaged):
 			enemy.damaged.connect(_on_enemy_damaged.bind(enemy))
-		enemy.projectile_requested.connect(_spawn_projectile)
-		enemy.impact_requested.connect(_on_impact)
+		enemy.projectile_requested.connect(_spawn_projectile.bind(enemy))
+		enemy.impact_requested.connect(_on_impact.bind(enemy))
 		living_enemies += 1
 		enemies.add_child(enemy)
-		enemy.collision_mask = 9
+		enemy.collision_mask = 9 | 16
 		if key == "industrial_09":
 			var split_health := maxf(1,summoner.health*.5)
 			summoner.health = split_health
@@ -728,43 +828,52 @@ func _spawn_summons(summoner: CharacterBody2D, key: String, count: int) -> void:
 			summoner.visual.scale *= .7
 		_effect(point,"ring",40,Color("c998ff"))
 
-func _physics_process(_delta: float) -> void:
-	if state == "combat" and Input.is_action_pressed("energy_blast"):
-		_fire_energy_blast()
-
-func _fire_energy_blast() -> void:
-	var origin: Vector2 = player.global_position
-	var direction := origin.direction_to(player.get_global_mouse_position())
-	if direction.is_zero_approx():
-		direction = player.facing
-	var damage: float = player.spend_blast_energy()
-	if damage <= 0.0:
-		return
-	var blast := ENERGY_BLAST.new()
-	blast.damage = damage
-	blast.velocity = direction * (650.0 if player.skills.has("energy_hit") else 520.0)
-	blast.enemy_hit.connect(player.gain_hit_energy)
-	$Projectiles.add_child(blast)
-	blast.global_position = origin
-	$Audio.play_cue("strike")
-
 func _process(delta: float) -> void:
+	if arrival_pending:
+		_process_arrival(delta)
+		return
 	player_armor_cooldown = maxf(0.0, player_armor_cooldown - delta)
-	if is_instance_valid(player) and (player_cards.has("orbiting_fortress") or player_cards.has("earthen_armor") or player_cards.has("earth_armor") or player_cards.has("earth_arsenal")):
+	earth_contact_cooldown = maxf(0.0, earth_contact_cooldown - delta)
+	_tick_elemental_zones(delta)
+	if is_instance_valid(player) and (player.orbiting_rock_count > 0 or player_cards.has("orbiting_fortress") or player_cards.has("earthen_armor") or player_cards.has("earth_armor") or player_cards.has("earth_arsenal")):
 		for proj in $Projectiles.get_children():
 			if is_instance_valid(proj) and proj.get("target") == player and proj.global_position.distance_to(player.global_position) <= 45.0:
+				if player_cards.has("orbiting_fortress"):
+					var nearest_e: CharacterBody2D = null
+					var min_d := INF
+					for enemy in enemies.get_children():
+						if is_instance_valid(enemy) and enemy.health > 0:
+							var d := player.position.distance_to(enemy.position)
+							if d < min_d:
+								min_d = d
+								nearest_e = enemy
+					if nearest_e != null:
+						_spawn_player_rock(player.position, player.position.direction_to(nearest_e.position), 24.0, false)
 				_effect(proj.global_position, "rocksplosion", 40.0, Color("c89650"))
 				$Audio.play_cue("strike")
+				if player.orbiting_rock_count > 0:
+					player.orbiting_rock_count -= 1
+					if player.orbiting_rock_count == 0 and player_cards.has("rocksplosion"):
+						_trigger_rocksplosion(player.position)
 				proj.queue_free()
-	if is_instance_valid(player) and player.get("charging") and player_cards.has("raging_tempest"):
-		charging_tempest_energy += delta * 30.0
-		if charging_tempest_energy >= 30.0:
-			charging_tempest_energy -= 30.0
+		if state == "combat" and earth_contact_cooldown <= 0.0 and player.orbiting_rock_count > 0:
+			for enemy in enemies.get_children():
+				if is_instance_valid(enemy) and enemy.health > 0 and enemy.position.distance_to(player.position) <= 46.0:
+					earth_contact_cooldown = 0.45
+					enemy.take_damage(16.0, player.position.direction_to(enemy.position), 18.0, "earth")
+					_effect(enemy.position - Vector2(0, 15), "earth_fissure", 35.0, Color("a65e2e"))
+					player.orbiting_rock_count = maxi(0, player.orbiting_rock_count - 1)
+					if player.orbiting_rock_count == 0 and player_cards.has("rocksplosion"):
+						_trigger_rocksplosion(player.position)
+					break
+	if is_instance_valid(player) and player_cards.has("raging_tempest"):
+		while player.tempest_charge_accum >= 30.0:
+			player.tempest_charge_accum -= 30.0
 			var tempest_hits := 0
 			for enemy in enemies.get_children():
 				if enemy.health > 0 and enemy.position.distance_to(player.position) <= 240.0:
 					enemy.take_damage(18.0, Vector2.ZERO, 0.0, "lightning")
-					_effect(enemy.position - Vector2(0, 35), "burst", 35, Color("ffe600"))
+					_effect(enemy.position - Vector2(0, 35), "lightning_bolt", 60.0, Color("ffe600"), player.position.direction_to(enemy.position))
 					tempest_hits += 1
 					if tempest_hits >= 3:
 						break
@@ -772,6 +881,8 @@ func _process(delta: float) -> void:
 		speech_timer -= delta
 		if speech_timer <= 0 and is_instance_valid(speech_label):
 			speech_label.hide()
+	if state in ["combat", "reward", "exit"]:
+		_collect_drop_pickups()
 	if state == "combat":
 		elapsed += delta
 		if is_trap_room and trap_mode == "timer":
@@ -781,12 +892,12 @@ func _process(delta: float) -> void:
 				if living_enemies < 2:
 					_spawn_trap_wave()
 			else:
-				hud.objective.text = "TIME SURVIVED!"
-				for enemy in enemies.get_children():
-					if enemy.health > 0:
-						enemy.take_damage(10000)
-				living_enemies = 0
-				_check_clear()
+				trap_timer = 0.0
+				if living_enemies > 0:
+					hud.objective.text = "TIME SURVIVED!   /   %d HOSTILES" % living_enemies
+				else:
+					hud.objective.text = "TIME SURVIVED!"
+					_check_clear()
 		elif is_trap_room and trap_mode == "waves":
 			hud.objective.text = "SURVIVE WAVES: %d/%d   /   %d HOSTILES" % [trap_current_wave, trap_target_waves, living_enemies]
 		else:
@@ -819,9 +930,19 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
-		if state == "combat" and player.start_ground_slam():
-			get_viewport().set_input_as_handled()
+		if not event.is_echo():
+			interact_press_time = Time.get_ticks_msec()
+		return
+	if event.is_action_released("interact"):
+		var tap := interact_press_time >= 0 and Time.get_ticks_msec()-interact_press_time <= 300
+		interact_press_time = -1
+		if not tap:
 			return
+	if arrival_pending:
+		if event.is_action_released("interact"):
+			_enter_tower()
+		return
+	if event.is_action_released("interact"):
 		if is_instance_valid(reward_item) and not reward_collected and player.position.distance_to(reward_item.position) <= 85:
 			activate_reward_item()
 			get_viewport().set_input_as_handled()
@@ -899,6 +1020,153 @@ func _spawn_player_rock(origin_pos: Vector2, shoot_dir: Vector2, rock_dmg: float
 	rock.effects_callback = Callable(self, "_effect")
 	$Projectiles.add_child(rock)
 
+func _spawn_rock_cards(origin: Vector2, direction: Vector2, _heavy: bool) -> void:
+	if player_cards.has("rock_shot") or player_cards.has("shotgun"):
+		if player.has_method("get") and (player.orbiting_rock_count > 0 or not player_cards.has("earthen_armor")):
+			if player.orbiting_rock_count > 0:
+				player.orbiting_rock_count -= 1
+			var rock := PLAYER_ROCK.new()
+			rock.position = origin + direction * 30.0
+			rock.velocity = direction.normalized() * 480.0
+			rock.damage = 32.0
+			rock.can_return = player_cards.has("earth_bender")
+			rock.split_on_hit = player_cards.has("shotgun")
+			rock.origin_player = player
+			rock.enemies_node = enemies
+			rock.projectiles_node = $Projectiles
+			rock.effects_callback = Callable(self, "_effect")
+			$Projectiles.add_child(rock)
+
+func _on_ranged_attack(origin: Vector2, direction: Vector2, shot: Dictionary) -> void:
+	if state not in ["combat", "arrival", "exit", "reward"]:
+		return
+	var shot_copy: Dictionary = shot.duplicate(true)
+	shot_copy["active_element"] = get_active_element()
+	var bullet := preload("res://scripts/player_bullet.gd").new()
+	bullet.position = origin
+	bullet.direction = direction
+	bullet.shot = shot_copy
+	bullet.shooter = player
+	bullet.enemies = enemies
+	bullet.on_hit = Callable(self, "_on_bullet_hit")
+	$Projectiles.add_child(bullet)
+	var muzzle_tint: Color = ELEMENT_SWING_COLORS.get(shot_copy["active_element"], Color("65efff"))
+	if str(shot_copy.get("kind", "energy")) == "bullet" and shot_copy["active_element"] == "regular":
+		muzzle_tint = Color("ff9e50")
+	_effect(origin, "muzzle", 14.0 if bool(shot_copy.get("heavy", false)) else 10.0, muzzle_tint, direction)
+	if state == "combat":
+		_spawn_rock_cards(player.position, direction, bool(shot_copy.get("heavy", false)))
+	$Audio.play_cue("strike")
+
+func _on_bullet_hit(enemy: CharacterBody2D, direction: Vector2, shot: Dictionary) -> void:
+	if not is_instance_valid(enemy) or enemy.health <= 0:
+		return
+	var heavy := bool(shot.get("heavy", false))
+	var combo_hit := int(shot.get("combo", 1))
+	_effect(enemy.position - Vector2(0, 35), "burst", 42 if heavy else 30, Color("ffe0a0"))
+	camera_shake = maxf(camera_shake, 4.0 if heavy else 2.0)
+	_apply_weapon_elemental_effects(enemy, direction, heavy, combo_hit, false)
+
+func _trigger_lightning_chain_or_overload(enemy: CharacterBody2D, base_dmg: float) -> void:
+	if player_cards.has("lightning_overload"):
+		_effect(enemy.position, "shockwave", 140.0, Color("ffe600"))
+		for other in enemies.get_children():
+			if other != enemy and other.health > 0 and enemy.position.distance_to(other.position) <= 140.0:
+				other.take_damage(base_dmg * 0.60, Vector2.ZERO, 0.0, "lightning", "secondary")
+	elif player_cards.has("chain_lightning") or player_cards.has("stronger_lightning") or rng.randf() <= 0.35:
+		var max_spread := 4 if player_cards.has("chain_lightning") else (2 if player_cards.has("stronger_lightning") else 1)
+		var hit_targets := [enemy]
+		var prev_pos: Vector2 = enemy.position
+		for _step in max_spread:
+			var next_target := ElementalSystem.pick_next_chain_target(prev_pos, enemies.get_children(), hit_targets)
+			if next_target == null or prev_pos.distance_to(next_target.position) > 220.0:
+				break
+			hit_targets.append(next_target)
+			_effect(prev_pos - Vector2(0, 20), "lightning_bolt", prev_pos.distance_to(next_target.position), Color("ffe600"), (next_target.position - prev_pos).normalized())
+			next_target.take_damage(base_dmg * 0.50, Vector2.ZERO, 0.0, "lightning", "secondary")
+			prev_pos = next_target.position
+
+func _apply_weapon_elemental_effects(enemy: CharacterBody2D, direction: Vector2, heavy: bool, combo_hit: int, allow_knockback := true) -> void:
+	if not is_instance_valid(enemy) or enemy.health <= 0:
+		return
+	var kb_scale := 1.0 if allow_knockback else 0.0
+	if not heavy:
+		if player_cards.has("lightning_attack") or (config != null and config.core_elements.has("lightning")):
+			var l_dmg: float = 8.0 if combo_hit < 3 else 12.0
+			enemy.take_damage(l_dmg, direction, 12.0 * kb_scale, "lightning")
+			_effect(enemy.position - Vector2(0, 25), "lightning_bolt", 35.0, Color("ffe600"), direction)
+			_trigger_lightning_chain_or_overload(enemy, l_dmg)
+		if player_cards.has("fire_attack") or (config != null and config.core_elements.has("fire")):
+			enemy.take_damage(0.0, Vector2.ZERO, 0.0, "fire")
+			_effect(enemy.position - Vector2(0, 20), "flame", 35.0, Color("ff3b30"))
+		if player_cards.has("water_attack") or (config != null and config.core_elements.has("water")):
+			enemy.take_damage(0.0, Vector2.ZERO, 0.0, "water")
+			_effect(enemy.position - Vector2(0, 15), "splash", 35.0, Color("3399ff"))
+		if player_cards.has("wind_attack") or (config != null and config.core_elements.has("wind")):
+			var w_dmg: float = 5.0 if combo_hit < 3 else 8.0
+			var kb_dir: Vector2 = (player.position - enemy.position).normalized() if player_cards.has("vortex") else direction
+			var kb_dist: float = 12.0 * (1.55 if player_cards.has("gust") else 1.25) * kb_scale
+			enemy.take_damage(w_dmg, kb_dir, kb_dist, "wind")
+			_effect(enemy.position - Vector2(0, 20), "swirl", 40.0, Color("38d978"), direction)
+		if player_cards.has("ice_attack") or (config != null and config.core_elements.has("ice")):
+			var ice_dmg: float = (5.0 if combo_hit < 3 else 8.0) if player_cards.has("ice_attack") else 0.0
+			enemy.take_damage(ice_dmg, Vector2.ZERO, 0.0, "ice")
+			_effect(enemy.position - Vector2(0, 15), "ice_spikes", 35.0, Color("a8f0ff"))
+		if player_cards.has("earthen_attack") or player_cards.has("earth_attack") or (config != null and config.core_elements.has("earth")):
+			var e_dmg: float = 10.0 if combo_hit < 3 else 14.0
+			enemy.take_damage(e_dmg, direction, 12.0 * kb_scale, "earth")
+			_effect(enemy.position - Vector2(0, 15), "earth_fissure", 35.0, Color("a65e2e"), direction)
+		if player_cards.has("toxin_attack") or (config != null and config.core_elements.has("toxin")):
+			var tox_dmg: float = 7.0 if combo_hit < 3 else 10.0
+			enemy.take_damage(tox_dmg, direction, 8.0 * kb_scale, "toxin")
+			_effect(enemy.position - Vector2(0, 15), "splash", 35.0, Color("88ee33"), direction)
+	else:
+		if player_cards.has("lightning_special"):
+			enemy.take_damage(20.0, direction, 45.0 * kb_scale, "lightning", "special")
+			_effect(enemy.position - Vector2(0, 120), "lightning_bolt", 120.0, Color("ffe600"), Vector2.DOWN)
+			_effect(enemy.position - Vector2(0, 25), "burst", 40.0, Color("ffe600"))
+			_trigger_lightning_chain_or_overload(enemy, 20.0)
+		elif config != null and config.core_elements.has("lightning"):
+			enemy.take_damage(12.0, direction, 12.0 * kb_scale, "lightning", "special")
+			_effect(enemy.position - Vector2(0, 25), "lightning_bolt", 35.0, Color("ffe600"), direction)
+		if player_cards.has("fire_special"):
+			enemy.take_damage(18.0, direction, 45.0 * kb_scale, "fire", "special")
+			_effect(enemy.position - Vector2(0, 20), "flame", 55.0, Color("ff3b30"))
+		elif config != null and config.core_elements.has("fire"):
+			enemy.take_damage(0.0, Vector2.ZERO, 0.0, "fire", "special")
+			_effect(enemy.position - Vector2(0, 20), "flame", 35.0, Color("ff3b30"))
+		if player_cards.has("water_special"):
+			enemy.take_damage(16.0, direction, 45.0 * kb_scale, "water", "special")
+			_effect(enemy.position - Vector2(0, 15), "splash", 55.0, Color("3399ff"))
+		elif config != null and config.core_elements.has("water"):
+			enemy.take_damage(0.0, Vector2.ZERO, 0.0, "water", "special")
+			_effect(enemy.position - Vector2(0, 15), "splash", 35.0, Color("3399ff"))
+		if player_cards.has("wind_special"):
+			var w_kb: float = 80.0 * (1.30 if player_cards.has("gust") else 1.0) * kb_scale
+			enemy.take_damage(14.0, direction, w_kb, "wind", "special")
+			_effect(enemy.position - Vector2(0, 20), "swirl", 75.0, Color("38d978"))
+		elif config != null and config.core_elements.has("wind"):
+			enemy.take_damage(8.0, direction, 15.0 * kb_scale, "wind", "special")
+			_effect(enemy.position - Vector2(0, 20), "swirl", 40.0, Color("38d978"), direction)
+		if player_cards.has("ice_special"):
+			enemy.take_damage(14.0, direction, 45.0 * kb_scale, "ice", "special")
+			_effect(enemy.position - Vector2(0, 10), "ice_spikes", 50.0, Color("a8f0ff"))
+		elif config != null and config.core_elements.has("ice"):
+			enemy.take_damage(0.0, Vector2.ZERO, 0.0, "ice", "special")
+			_effect(enemy.position - Vector2(0, 15), "ice_spikes", 35.0, Color("a8f0ff"))
+		if player_cards.has("earthen_special") or player_cards.has("earth_special"):
+			enemy.take_damage(24.0, direction, 65.0 * kb_scale, "earth", "special")
+			_effect(enemy.position - Vector2(0, 15), "earth_fissure", 60.0, Color("a65e2e"), direction)
+		elif config != null and config.core_elements.has("earth"):
+			enemy.take_damage(18.0, direction, 12.0 * kb_scale, "earth", "special")
+			_effect(enemy.position - Vector2(0, 15), "earth_fissure", 35.0, Color("a65e2e"), direction)
+		if player_cards.has("toxin_special"):
+			enemy.take_damage(18.0, direction, 30.0 * kb_scale, "toxin", "special")
+			_effect(enemy.position - Vector2(0, 15), "splash", 55.0, Color("88ee33"), direction)
+		elif config != null and config.core_elements.has("toxin"):
+			enemy.take_damage(10.0, direction, 8.0 * kb_scale, "toxin", "special")
+			_effect(enemy.position - Vector2(0, 15), "splash", 35.0, Color("88ee33"), direction)
+
 func _on_attack(origin: Vector2, direction: Vector2, damage: float, reach: float, heavy: bool) -> void:
 	if state != "combat":
 		return
@@ -929,13 +1197,7 @@ func _on_attack(origin: Vector2, direction: Vector2, damage: float, reach: float
 			_effect(effect_pos, "splash", reach * 0.55, Color("88ee33"), direction)
 
 	# Earth rock projectiles for rock_shot and shotgun
-	if player_cards.has("rock_shot") or player_cards.has("shotgun"):
-		if heavy and player_cards.has("shotgun"):
-			for angle_off in [-0.26, 0.0, 0.26]:
-				var r_dir := direction.rotated(angle_off)
-				_spawn_player_rock(origin + r_dir * 30.0, r_dir, 12.0)
-		elif not heavy or player_cards.has("rock_shot"):
-			_spawn_player_rock(origin + direction * 30.0, direction, 32.0, player_cards.has("earth_bender"))
+	_spawn_rock_cards(origin, direction, heavy)
 
 	var combo_hit: int = player.combo if is_instance_valid(player) else 1
 	var struck_enemies: Array[CharacterBody2D] = []
@@ -944,7 +1206,8 @@ func _on_attack(origin: Vector2, direction: Vector2, damage: float, reach: float
 		if enemy.get("health") <= 0:
 			continue
 		var offset: Vector2 = enemy.position-origin
-		var extra := 45.0 if enemy.get("kind") == "boss" else 15.0
+		var extra := float(enemy.hitbox_radius()) if enemy.has_method("hitbox_radius") else (45.0 if enemy.get("kind") == "boss" else 15.0)
+		extra = maxf(extra, 45.0 if enemy.get("kind") == "boss" else 15.0)
 		if offset.length() > reach+extra:
 			continue
 		if not heavy and offset.length() > 15 and offset.normalized().dot(direction) < 0.2:
@@ -957,120 +1220,17 @@ func _on_attack(origin: Vector2, direction: Vector2, damage: float, reach: float
 			hit_damage *= 1.0 + wall_damage_bonus
 		if enemy.call("is_backstab", origin):
 			hit_damage *= float(player.get("backstab_multiplier"))
+		enemy.try_weapon_stagger(player.balance.stagger)
 		enemy.call("take_damage",hit_damage,direction,180.0 if player.charged_strike else (65.0 if heavy else 12.0), "regular", "slam" if heavy else "regular")
 		struck_enemies.append(enemy)
-		player.gain_hit_energy()
 
 		_effect(enemy.position-Vector2(0,35),"burst",35,Color("ffe0a0"))
 		camera_shake = 3 if not heavy else 6
 
-	if not heavy:
-		for enemy in struck_enemies:
-			if player_cards.has("lightning_attack") or (config != null and config.core_elements.has("lightning")):
-				var l_dmg: float = 8.0 if combo_hit < 3 else 12.0
-				enemy.take_damage(l_dmg, direction, 12.0, "lightning")
-				_effect(enemy.position - Vector2(0, 25), "lightning_bolt", 35.0, Color("ffe600"), direction)
-				if player_cards.has("lightning_overload"):
-					_effect(enemy.position, "shockwave", 140.0, Color("ffe600"))
-					for other in enemies.get_children():
-						if other != enemy and other.health > 0 and enemy.position.distance_to(other.position) <= 140.0:
-							other.take_damage(l_dmg * 0.60, Vector2.ZERO, 0.0, "lightning", "secondary")
-				elif rng.randf() <= 0.35:
-					var max_spread := 4 if player_cards.has("chain_lightning") else (3 if player_cards.has("stronger_lightning") else 1)
-					var spread_count := 0
-					var prev_pos: Vector2 = enemy.position
-					for other in enemies.get_children():
-						if other != enemy and other.health > 0 and enemy.position.distance_to(other.position) <= 180.0:
-							_effect(prev_pos - Vector2(0, 20), "lightning_bolt", prev_pos.distance_to(other.position), Color("ffe600"), (other.position - prev_pos).normalized())
-							other.take_damage(l_dmg * 0.50, Vector2.ZERO, 0.0, "lightning", "secondary")
-							prev_pos = other.position
-							spread_count += 1
-							if spread_count >= max_spread:
-								break
-			if player_cards.has("fire_attack") or (config != null and config.core_elements.has("fire")):
-				enemy.take_damage(0.0, Vector2.ZERO, 0.0, "fire")
-				_effect(enemy.position - Vector2(0, 20), "flame", 35.0, Color("ff3b30"))
-			if player_cards.has("water_attack") or (config != null and config.core_elements.has("water")):
-				enemy.take_damage(0.0, Vector2.ZERO, 0.0, "water")
-				_effect(enemy.position - Vector2(0, 15), "splash", 35.0, Color("3399ff"))
-			if player_cards.has("wind_attack") or (config != null and config.core_elements.has("wind")):
-				var w_dmg: float = 5.0 if combo_hit < 3 else 8.0
-				var kb_dir: Vector2 = (player.position - enemy.position).normalized() if player_cards.has("vortex") else direction
-				var kb_dist: float = 12.0 * (1.55 if player_cards.has("gust") else 1.25)
-				enemy.take_damage(w_dmg, kb_dir, kb_dist, "wind")
-				_effect(enemy.position - Vector2(0, 20), "swirl", 40.0, Color("38d978"), direction)
-			if player_cards.has("ice_attack") or (config != null and config.core_elements.has("ice")):
-				enemy.take_damage(0.0, Vector2.ZERO, 0.0, "ice")
-				_effect(enemy.position - Vector2(0, 15), "ice_spikes", 35.0, Color("a8f0ff"))
-			if player_cards.has("earthen_attack") or player_cards.has("earth_attack") or (config != null and config.core_elements.has("earth")):
-				var e_dmg: float = 12.0 if combo_hit < 3 else 18.0
-				enemy.take_damage(e_dmg, direction, 12.0, "earth")
-				_effect(enemy.position - Vector2(0, 15), "earth_fissure", 35.0, Color("a65e2e"), direction)
-			if player_cards.has("toxin_attack") or (config != null and config.core_elements.has("toxin")):
-				var tox_dmg: float = 7.0 if combo_hit < 3 else 10.0
-				enemy.take_damage(tox_dmg, direction, 8.0, "toxin")
-				_effect(enemy.position - Vector2(0, 15), "splash", 35.0, Color("88ee33"), direction)
-	else:
-		for enemy in struck_enemies:
-			if player_cards.has("lightning_special"):
-				enemy.take_damage(20.0, direction, 45.0, "lightning")
-				_effect(enemy.position - Vector2(0, 120), "lightning_bolt", 120.0, Color("ffe600"), Vector2.DOWN)
-				_effect(enemy.position - Vector2(0, 25), "burst", 40.0, Color("ffe600"))
-			if player_cards.has("fire_special"):
-				enemy.take_damage(18.0, direction, 45.0, "fire")
-				_effect(enemy.position - Vector2(0, 20), "flame", 55.0, Color("ff3b30"))
-			if player_cards.has("water_special"):
-				enemy.take_damage(16.0, direction, 45.0, "water")
-				_effect(enemy.position - Vector2(0, 15), "splash", 55.0, Color("3399ff"))
-			if player_cards.has("wind_special"):
-				enemy.take_damage(14.0, direction, 80.0, "wind")
-				_effect(enemy.position - Vector2(0, 20), "swirl", 75.0, Color("38d978"))
-			if player_cards.has("ice_special"):
-				enemy.take_damage(18.0, direction, 45.0, "ice")
-				_effect(enemy.position - Vector2(0, 10), "ice_spikes", 50.0, Color("a8f0ff"))
-			if player_cards.has("earthen_special") or player_cards.has("earth_special"):
-				enemy.take_damage(24.0, direction, 65.0, "earth")
-				_effect(enemy.position - Vector2(0, 15), "earth_fissure", 60.0, Color("a65e2e"), direction)
-			if player_cards.has("toxin_special"):
-				enemy.take_damage(18.0, direction, 30.0, "toxin")
-				_effect(enemy.position - Vector2(0, 15), "splash", 55.0, Color("88ee33"), direction)
-
-		if player_cards.has("lightning_slam"):
-			_effect(origin, "ring", reach * 1.2, Color("ffe600"))
-			get_tree().create_timer(1.0).timeout.connect(func():
-				_effect(origin, "lightning_slam", reach * 1.3, Color("ffe600"))
-				for enemy in enemies.get_children():
-					if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.2:
-						enemy.take_damage(40.0, Vector2.ZERO, 0.0, "lightning")
-						_effect(enemy.position - Vector2(0, 35), "burst", 45, Color("ffe600"))
-			)
-		if player_cards.has("fire_slam"):
-			_effect(origin, "fire_slam", reach * 1.3, Color("ff3b30"))
-			for enemy in enemies.get_children():
-				if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.3:
-					enemy.take_damage(18.0, Vector2.ZERO, 0.0, "fire")
-		if player_cards.has("tidal_slam"):
-			_effect(origin, "tidal_slam", reach * 1.3, Color("3399ff"))
-			for enemy in enemies.get_children():
-				if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.3:
-					enemy.take_damage(16.0, origin.direction_to(enemy.position), 90.0, "water")
-		if player_cards.has("ice_slam"):
-			_effect(origin, "ice_slam", reach * 1.3, Color("a8f0ff"))
-			for enemy in enemies.get_children():
-				if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.2:
-					enemy.wall_stun_timer = maxf(enemy.wall_stun_timer, 2.0)
-					enemy.take_damage(22.0, Vector2.ZERO, 0.0, "ice")
-					_effect(enemy.position, "ice_spikes", 45.0, Color("a8f0ff"))
-		if player_cards.has("earthen_slam") or player_cards.has("earth_slam"):
-			_effect(origin, "earth_slam", reach * 1.3, Color("a65e2e"))
-			for enemy in enemies.get_children():
-				if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.2:
-					enemy.take_damage(26.0, Vector2.ZERO, 0.0, "earth")
-		if player_cards.has("caustic_pool") or player_cards.has("toxin_slam"):
-			_effect(origin, "caustic_pool", reach * 1.3, Color("88ee33"))
-			for enemy in enemies.get_children():
-				if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.2:
-					enemy.take_damage(35.0, Vector2.ZERO, 0.0, "toxin")
+	for enemy in struck_enemies:
+		_apply_weapon_elemental_effects(enemy, direction, heavy, combo_hit, true)
+	if heavy:
+		_trigger_slam_cards(origin, reach)
 
 func _on_player_dashed() -> void:
 	if not is_instance_valid(player):
@@ -1109,6 +1269,8 @@ func _on_player_dashed() -> void:
 	if player_cards.has("earthen_dash") or player_cards.has("earth_dash") or (config != null and config.core_elements.has("earth")):
 		_effect(dash_from, "earth_fissure", 45.0, Color("a65e2e"))
 		_effect(dash_to, "burst", 35.0, Color("a65e2e"))
+		if (player_cards.has("earthen_dash") or player_cards.has("earth_dash")) and state in ["combat", "reward", "exit"]:
+			_spawn_earth_construct(dash_from)
 
 	if player_cards.has("toxin_dash") or (config != null and config.core_elements.has("toxin")):
 		_effect(dash_from.lerp(dash_to, 0.5), "splash", 45.0, Color("88ee33"))
@@ -1130,6 +1292,7 @@ func _on_player_dashed() -> void:
 			enemy.take_damage(18.0, Vector2.ZERO, 0.0, "lightning")
 			_effect(enemy.position - Vector2(0, 100), "lightning_bolt", 100.0, Color("ffe600"), Vector2.DOWN)
 			_effect(enemy.position - Vector2(0, 30), "burst", 35.0, Color("ffe600"))
+			_trigger_lightning_chain_or_overload(enemy, 18.0)
 		if player_cards.has("fire_dash") or (config != null and config.core_elements.has("fire")):
 			enemy.take_damage(0.0, Vector2.ZERO, 0.0, "fire")
 			_effect(enemy.position - Vector2(0, 20), "flame", 35.0, Color("ff3b30"))
@@ -1138,23 +1301,19 @@ func _on_player_dashed() -> void:
 			_effect(enemy.position - Vector2(0, 15), "splash", 35.0, Color("3399ff"))
 		if player_cards.has("wind_dash") or (config != null and config.core_elements.has("wind")):
 			var pull_dir: Vector2 = (dash_from - enemy.position).normalized()
-			enemy.take_damage(8.0, pull_dir, 60.0, "wind")
+			enemy.take_damage(8.0, pull_dir, 60.0 * (1.30 if player_cards.has("gust") else 1.0), "wind")
 			_effect(enemy.position - Vector2(0, 20), "swirl", 45.0, Color("38d978"))
 		if player_cards.has("ice_dash") or (config != null and config.core_elements.has("ice")):
-			enemy.take_damage(0.0, Vector2.ZERO, 0.0, "ice")
+			var i_dash_dmg := 10.0 if player_cards.has("ice_dash") else 0.0
+			enemy.take_damage(i_dash_dmg, Vector2.ZERO, 0.0, "ice")
 			_effect(enemy.position - Vector2(0, 15), "ice_spikes", 35.0, Color("a8f0ff"))
-		if player_cards.has("earthen_dash") or player_cards.has("earth_dash") or (config != null and config.core_elements.has("earth")):
-			enemy.take_damage(16.0, Vector2.ZERO, 0.0, "earth")
-			_effect(dash_from, "earth_fissure", 45.0, Color("a65e2e"))
 		if player_cards.has("toxin_dash") or (config != null and config.core_elements.has("toxin")):
-			enemy.take_damage(12.0, Vector2.ZERO, 0.0, "toxin")
+			enemy.take_damage(16.0 if player_cards.has("toxin_dash") else 12.0, Vector2.ZERO, 0.0, "toxin")
 			_effect(enemy.position - Vector2(0, 15), "splash", 35.0, Color("88ee33"))
 
 	if not enemies_hit.is_empty() and player_cards.has("fleet_foot"):
-		var orig_speed: float = float(player.get("speed"))
-		player.set("speed", orig_speed * 1.25)
+		player.fleet_foot_timer = 2.0
 		_effect(dash_to, "swirl", 35.0, Color("38d978"))
-		get_tree().create_timer(2.0).timeout.connect(func(): if is_instance_valid(player): player.set("speed", orig_speed))
 
 	if player_cards.has("fire_trail"):
 		_effect(dash_from.lerp(dash_to, 0.5), "flame", 60.0, Color("ff3b30"))
@@ -1173,6 +1332,7 @@ func _on_player_dashed() -> void:
 func _on_damage(amount: float, attacker: Node2D = null, is_projectile := false) -> void:
 	if state != "combat":
 		return
+	amount *= config.enemy_strength()
 	health = maxf(0,health-amount)
 	$Audio.play_cue("hit")
 	camera_shake = 8
@@ -1192,7 +1352,7 @@ func _on_damage(amount: float, attacker: Node2D = null, is_projectile := false) 
 			attacker.take_damage(10.0, player.position.direction_to(attacker.position), 80.0, "wind")
 			_effect(attacker.position - Vector2(0, 20), "swirl", 45.0, Color("38d978"))
 		if player_cards.has("ice_armor") or config.core_elements.has("ice"):
-			attacker.take_damage(0.0, Vector2.ZERO, 0.0, "ice")
+			attacker.take_damage(12.0 if player_cards.has("ice_armor") else 0.0, Vector2.ZERO, 0.0, "ice")
 			_effect(attacker.position - Vector2(0, 10), "ice_spikes", 40.0, Color("a8f0ff"))
 		if player_cards.has("earthen_armor") or player_cards.has("earth_armor") or config.core_elements.has("earth"):
 			attacker.take_damage(18.0, Vector2.ZERO, 0.0, "earth")
@@ -1216,7 +1376,7 @@ func _on_damage(amount: float, attacker: Node2D = null, is_projectile := false) 
 			attacker.take_damage(10.0, player.position.direction_to(attacker.position), 80.0, "wind")
 			_effect(attacker.position - Vector2(0, 20), "swirl", 45.0, Color("38d978"))
 		if player_cards.has("ice_armor"):
-			attacker.take_damage(0.0, Vector2.ZERO, 0.0, "ice")
+			attacker.take_damage(12.0, Vector2.ZERO, 0.0, "ice")
 			_effect(attacker.position - Vector2(0, 10), "ice_spikes", 40.0, Color("a8f0ff"))
 		if player_cards.has("earthen_armor") or player_cards.has("earth_armor"):
 			attacker.take_damage(18.0, Vector2.ZERO, 0.0, "earth")
@@ -1234,17 +1394,70 @@ func _on_damage(amount: float, attacker: Node2D = null, is_projectile := false) 
 		else:
 			_finish(false)
 
+func _spawn_enemy_explosion(origin: Vector2, is_boss := false) -> void:
+	var blast_scale := 1.6 if is_boss else 1.0
+	_effect(origin, "burst", 95.0 * blast_scale, Color("ffcf56"))
+	_effect(origin, "shockwave", 90.0 * blast_scale, Color("ff7835"))
+	_effect(origin, "ring", 110.0 * blast_scale, Color("ff542b"))
+	_effect(origin, "fire_slam", 80.0 * blast_scale, Color("ffa44f"))
+	camera_shake = maxf(camera_shake, 10.0 if is_boss else 5.5)
+
+func roll_drop_for_enemy(enemy: Node2D, force_drop := false) -> Node2D:
+	if not is_instance_valid(enemy):
+		return null
+	var is_boss := str(enemy.get("kind")) == "boss"
+	var is_elite := bool(enemy.get("elite"))
+	var chance := 1.0 if (force_drop or is_boss) else (0.65 if is_elite else 0.35)
+	if rng.randf() > chance:
+		return null
+	var eid := int(enemy.get("model_id")) if enemy.get("model_id") != null else 0
+	var info := DROP_PICKUP.pick_drop_for_enemy(eid, rng)
+	if info.is_empty():
+		return null
+	var pickup := DROP_PICKUP.new()
+	pickup.position = enemy.position
+	var scatter := Vector2.from_angle(rng.randf_range(0.0, TAU)) * rng.randf_range(18.0, 38.0)
+	$Effects.add_child(pickup)
+	pickup.setup(info, scatter)
+	return pickup
+
+func _collect_drop_pickups() -> void:
+	if not is_instance_valid(player):
+		return
+	for node in $Effects.get_children():
+		if node is DROP_PICKUP and not node.collected and node.settle_timer <= 0.0:
+			if player.position.distance_to(node.position) <= 44.0:
+				node.collected = true
+				collected_drops.append(node.drop_info.duplicate(true))
+				var drop_name := str(node.drop_info.get("name", "Salvage"))
+				var cat := str(node.category)
+				if cat in ["equipment", "armed_arms"]:
+					player.damage_multiplier += 0.03
+					player.energy += 20.0
+					_player_say("Salvaged Weapon: %s (+3%% dmg)" % drop_name)
+				else:
+					health = minf(maximum_health, health + 6.0)
+					_player_say("Salvaged Part: %s (+6 HP)" % drop_name)
+				_award_progress(15, 0)
+				_effect(node.position, "ring", 36.0, Color("ffe2a3"))
+				$Audio.play_cue("clear")
+				node.queue_free()
+
 func _on_enemy_defeated(enemy: CharacterBody2D) -> void:
 	if enemy == boss:
 		boss = null
 	kills += 1
 	_award_progress(100 if enemy.kind == "boss" else 10, 1 if enemy.kind == "boss" else 0)
 	living_enemies -= 1
-	_effect(enemy.position,"burst",85,Color("ffa44f"))
+	_spawn_enemy_explosion(enemy.position, enemy.kind == "boss")
+	roll_drop_for_enemy(enemy)
+	arch_main.wave_manager.on_enemy_defeated(enemy)
 	call_deferred("_check_clear")
 
 func _check_clear() -> void:
 	if state != "combat" or living_enemies > 0:
+		return
+	if is_trap_room and trap_mode == "timer" and trap_timer > 0.0:
 		return
 	if is_trap_room and trap_mode == "waves" and trap_current_wave < trap_target_waves:
 		trap_current_wave += 1
@@ -1290,8 +1503,7 @@ func _check_clear() -> void:
 							"is_element_card": true
 						})
 				elif config.is_element_reward(promised):
-					reward_choices.append({"id":promised,"name":element.to_upper()+" CORE","description":"Bind %s core
-F / 25 energy" % element})
+					reward_choices.append({"id":promised,"name":element.to_upper()+" CORE","description":"Bind %s core\nSpecial attacks apply equipped cores" % element})
 				else:
 					var bonus_text := "+45% (High Rarity)" if trap_buff_active else "+25%"
 					reward_choices.append({"id":promised,"name":element.to_upper()+" UPGRADE","description":"Enhance %s core power
@@ -1336,7 +1548,7 @@ F / 25 energy" % element})
 				"earth": "Heavy defense, constructs & rocks",
 				"toxin": "Corrosive poison & damage over time"
 			}.get(element, "Elemental power")
-			reward_choices[0] = {"id": "core_" + element, "name": element.to_upper() + " CORE", "description": "%s\nBind slot %d/%d\nF / 25 energy" % [effect_text, config.core_elements.size() + 1, config.core_limit]}
+			reward_choices[0] = {"id": "core_" + element, "name": element.to_upper() + " CORE", "description": "%s\nBind slot %d/%d\nSpecial attacks apply equipped cores" % [effect_text, config.core_elements.size() + 1, config.core_limit]}
 	reward_collected = false
 	door_exit_warned = false
 	player.set("controls_enabled", true)
@@ -1472,17 +1684,128 @@ func _apply_elemental_card(id: String) -> void:
 		match id:
 			"electric_energy":
 				player.set("charge_speed_mult", 3.0)
+			"earthen_armor", "earth_armor":
+				player.orbiting_rock_count = maxi(player.orbiting_rock_count, 1)
+			"earth_arsenal":
+				player.orbiting_rock_count = maxi(player.orbiting_rock_count, 2)
 	_player_say("Card Acquired: " + card.get("name", id))
+
+func _spawn_whirlpool(pos: Vector2) -> void:
+	active_elemental_zones.append({"kind": "whirlpool", "pos": pos, "radius": 110.0, "remaining": 3.0, "tick": 0.0})
+	_effect(pos, "whirlpool", 110.0, Color("3399ff"))
+
+func _spawn_scorching_ground(pos: Vector2) -> void:
+	active_elemental_zones.append({"kind": "scorching_end", "pos": pos, "radius": 85.0, "remaining": 3.0, "tick": 0.0})
+	_effect(pos, "fire_slam", 85.0, Color("ff3b30"))
+
+func _spawn_earth_construct(pos: Vector2) -> void:
+	var existing: Array = []
+	for child in $Effects.get_children():
+		if child is EARTH_CONSTRUCT and not child.destroyed:
+			existing.append(child)
+	while existing.size() >= 3:
+		var oldest = existing.pop_front()
+		if is_instance_valid(oldest):
+			oldest.queue_free()
+	var construct := EARTH_CONSTRUCT.new()
+	construct.position = pos
+	construct.enemies_node = enemies
+	construct.projectiles_node = $Projectiles
+	construct.on_destroyed = Callable(self, "_on_earth_construct_destroyed")
+	$Effects.add_child(construct)
+	_effect(pos, "earth_fissure", 45.0, Color("a65e2e"))
+
+func _on_earth_construct_destroyed(pos: Vector2) -> void:
+	if player_cards.has("rocksplosion"):
+		_trigger_rocksplosion(pos)
+
+func _trigger_rocksplosion(pos: Vector2) -> void:
+	_effect(pos, "rocksplosion", 95.0, Color("c89650"))
+	for enemy in enemies.get_children():
+		if is_instance_valid(enemy) and enemy.health > 0 and enemy.position.distance_to(pos) <= 95.0:
+			enemy.wall_stun_timer = maxf(enemy.wall_stun_timer, 0.5)
+			enemy.take_damage(36.0, pos.direction_to(enemy.position), 24.0, "earth", "explosion")
+
+func _tick_elemental_zones(delta: float) -> void:
+	for i in range(active_elemental_zones.size() - 1, -1, -1):
+		var z: Dictionary = active_elemental_zones[i]
+		z.remaining = float(z.remaining) - delta
+		z.tick = float(z.tick) - delta
+		var z_kind := str(z.kind)
+		var z_pos: Vector2 = z.pos
+		var z_rad := float(z.radius)
+		if float(z.tick) <= 0.0:
+			z.tick = 1.0
+			for enemy in enemies.get_children():
+				if is_instance_valid(enemy) and enemy.health > 0 and enemy.position.distance_to(z_pos) <= z_rad:
+					if enemy.has_method("is_flying") and enemy.is_flying():
+						continue
+					if z_kind == "whirlpool":
+						enemy.take_damage(8.0, Vector2.ZERO, 0.0, "water", "dot")
+					elif z_kind == "scorching_end":
+						enemy.take_damage(8.0, Vector2.ZERO, 0.0, "fire", "dot")
+		if float(z.remaining) <= 0.0:
+			active_elemental_zones.remove_at(i)
 
 func _award_progress(amount: int, items := 0) -> void:
 	if player.perfect_reward_timer > 0:
 		amount *= 2
 	run_xp += amount
 	run_items += items
-	progression.award(amount, items)
+	arch_main.progression.award(amount, items)
 
-func use_grapple(direction: Vector2, distance: float = PLAYER.GRAPPLE_RANGE) -> bool:
-	return state == "combat" and player.start_grapple(direction, distance)
+func use_grapple(direction: Vector2, distance: float = -1.0) -> bool:
+	if player.weapon_data().kind != "grapple":
+		return false
+	if state not in ["combat", "arrival", "exit", "reward"]:
+		return false
+	var use_dist := distance if distance >= 0.0 else PLAYER.GRAPPLE_RANGE
+	if not player.start_grapple(direction, use_dist):
+		return false
+	var player_model := player.get_node_or_null("ModelVisual")
+	if player_model != null:
+		player_model.react("Grapple_Launch_Retract", float(player.balance.grapple.duration))
+	return true
+
+func _trigger_slam_cards(origin: Vector2, reach: float) -> void:
+	if player_cards.has("lightning_slam"):
+		_effect(origin, "ring", reach * 1.2, Color("ffe600"))
+		get_tree().create_timer(1.0).timeout.connect(func():
+			_effect(origin, "lightning_slam", reach * 1.3, Color("ffe600"))
+			for enemy in enemies.get_children():
+				if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.2:
+					enemy.take_damage(40.0, Vector2.ZERO, 0.0, "lightning")
+					_effect(enemy.position - Vector2(0, 35), "burst", 45, Color("ffe600"))
+		)
+	if player_cards.has("fire_slam"):
+		_effect(origin, "fire_slam", reach * 1.3, Color("ff3b30"))
+		for enemy in enemies.get_children():
+			if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.3:
+				enemy.take_damage(18.0, Vector2.ZERO, 0.0, "fire")
+	if player_cards.has("tidal_slam"):
+		_effect(origin, "tidal_slam", reach * 1.3, Color("3399ff"))
+		for enemy in enemies.get_children():
+			if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.3:
+				enemy.take_damage(16.0, origin.direction_to(enemy.position), 90.0 * (1.30 if player_cards.has("gust") else 1.0), "water")
+	if player_cards.has("whirlpool"):
+		_spawn_whirlpool(origin)
+	if player_cards.has("ice_slam"):
+		_effect(origin, "ice_slam", reach * 1.3, Color("a8f0ff"))
+		for enemy in enemies.get_children():
+			if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.2:
+				enemy.wall_stun_timer = maxf(enemy.wall_stun_timer, 2.0)
+				enemy.take_damage(22.0, Vector2.ZERO, 0.0, "ice")
+				_effect(enemy.position, "ice_spikes", 45.0, Color("a8f0ff"))
+	if player_cards.has("earthen_slam") or player_cards.has("earth_slam"):
+		_effect(origin, "earth_slam", reach * 1.3, Color("a65e2e"))
+		for enemy in enemies.get_children():
+			if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.2:
+				enemy.take_damage(26.0, Vector2.ZERO, 0.0, "earth")
+	if player_cards.has("caustic_pool") or player_cards.has("toxin_slam"):
+		_effect(origin, "caustic_pool", reach * 1.3, Color("88ee33"))
+		for enemy in enemies.get_children():
+			if enemy.health > 0 and enemy.position.distance_to(origin) <= reach * 1.2:
+				enemy.take_damage(35.0, Vector2.ZERO, 0.0, "toxin")
 
 func _on_ground_slam(origin: Vector2, damage: float, radius: float, empowered: bool) -> void:
 	var impact: Vector2 = $Effects.to_local(origin)
@@ -1490,25 +1813,31 @@ func _on_ground_slam(origin: Vector2, damage: float, radius: float, empowered: b
 	if empowered:
 		_effect(impact, "burst", radius * 0.75, Color("ffce83"))
 	camera_shake = 9.0 if empowered else 5.0
-	var hit_enemy := false
+	var struck: Array[CharacterBody2D] = []
 	for enemy in enemies.get_children():
 		if enemy.health <= 0 or enemy.global_position.distance_squared_to(origin) > radius * radius:
 			continue
 		enemy.take_damage(damage, Vector2.ZERO, 0.0, "regular", "slam")
-		hit_enemy = true
-	if hit_enemy:
+		struck.append(enemy)
+	for enemy in struck:
+		_apply_weapon_elemental_effects(enemy, origin.direction_to(enemy.position), true, 3, false)
+	if not struck.is_empty():
 		player.refund_grapple_cooldown()
+	_trigger_slam_cards(origin, radius)
 
 func use_core_power() -> bool:
-	if state != "combat" or not player.controls_enabled or player.energy < 25 or player.core_cooldown > 0 or config.core_elements.is_empty():
+	if state != "combat" or not player.controls_enabled or player.manual_charging or player.swap_timer > 0 or player.energy < maxf(0.0, float(player.balance.energy.core_cost)) or player.core_cooldown > 0 or config.core_elements.is_empty():
 		return false
-	player.energy -= 25
+	player.energy -= maxf(0.0, float(player.balance.energy.core_cost))
 	player.core_cooldown = 1.0
 	for element in config.core_elements:
 		var tint: Color = CORE_TINTS.get(element, Color("ff9955"))
-		_effect(player.position, "ring", 240, tint)
+		var burst_rad := 300.0 if (element == "toxin" and player_cards.has("noxious_cloud")) else 240.0
+		_effect(player.position, "ring", burst_rad, tint)
+		if element == "water" and player_cards.has("whirlpool"):
+			_spawn_whirlpool(player.position)
 		for enemy in enemies.get_children():
-			if enemy.health <= 0 or enemy.position.distance_to(player.position) > 240:
+			if enemy.health <= 0 or enemy.position.distance_to(player.position) > burst_rad:
 				continue
 			if not get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(player.position,enemy.position,1)).is_empty():
 				continue
@@ -1525,12 +1854,13 @@ func use_core_power() -> bool:
 			elif element == "earth":
 				enemy.take_damage(28.0, Vector2.ZERO, 0.0, "earth")
 			elif element == "toxin":
-				enemy.take_damage(25.0, Vector2.ZERO, 0.0, "toxin")
-				enemy.slow_timer = 2.0
+				var tox_burst := 45.0 if player_cards.has("noxious_cloud") else 25.0
+				enemy.take_damage(tox_burst, Vector2.ZERO, 0.0, "toxin")
+				enemy.slow_timer = 3.0 if player_cards.has("noxious_cloud") else 2.0
 
 	return true
 
-func _spawn_projectile(origin: Vector2, direction: Vector2, damage: float) -> void:
+func _spawn_projectile(origin: Vector2, direction: Vector2, damage: float, source: CharacterBody2D = null) -> void:
 	if state != "combat":
 		return
 	var projectile := PROJECTILE.new()
@@ -1538,10 +1868,18 @@ func _spawn_projectile(origin: Vector2, direction: Vector2, damage: float) -> vo
 	projectile.velocity = direction*270
 	projectile.target = player
 	projectile.damage = damage
+	if source is BIOME_BOSS:
+		projectile.art_style = ["tesla","gear","orb","venom"][source.boss_id]
+		projectile.art_tint = source.ability_pigment()
 	$Projectiles.add_child(projectile)
 
-func _on_impact(point: Vector2, radius: float) -> void:
-	_effect(point,"ring",radius,Color("ff914d"))
+func _on_impact(point: Vector2, radius: float, source: CharacterBody2D = null) -> void:
+	var pigment := Color("ff914d")
+	var art := "foundry_impact"
+	if source is BIOME_BOSS:
+		pigment = source.ability_pigment()
+		art = ["lightning_slam","foundry_impact","fire_slam","caustic_pool"][source.boss_id]
+	_effect(point,art,radius,pigment)
 	camera_shake = 5
 
 func _effect(point: Vector2, kind: String, radius: float, color: Color, direction := Vector2.RIGHT) -> void:
@@ -1554,6 +1892,10 @@ func _effect(point: Vector2, kind: String, radius: float, color: Color, directio
 	$Effects.add_child(effect)
 
 func _on_enemy_child_entered(node: Node) -> void:
+	_scale_enemy.call_deferred(weakref(node))
+	if node is CharacterBody2D:
+		arch_main.wave_manager.register_enemy(node)
+		node.set("scorching_ground_callback", Callable(self, "_spawn_scorching_ground"))
 	if node is CharacterBody2D and node.has_signal("damaged"):
 		if not node.damaged.is_connected(_on_enemy_damaged):
 			node.damaged.connect(_on_enemy_damaged.bind(node))
@@ -1564,6 +1906,8 @@ func _on_enemy_damaged(amount: float, knockback: Vector2, element: String, enemy
 	spawn_damage_number(enemy, amount, knockback, element)
 
 func spawn_damage_number(enemy: CharacterBody2D, amount: float, direction := Vector2.ZERO, element := "regular") -> void:
+	if not get_node("/root/GameSettings").damage_numbers:
+		return
 	if not is_instance_valid(enemy) or roundi(amount) <= 0:
 		return
 	var is_boss: bool = enemy.get("kind") == "boss"
@@ -1631,6 +1975,15 @@ func _finish(won: bool) -> void:
 	if state == "result":
 		return
 	state = "result"
+	if not won and config.hardcore():
+		_end_perfect_slow()
+		var saves = get_node("/root/SaveSlots")
+		var error: Error = saves.delete_slot(saves.active_slot) if saves.active_slot > 0 else OK
+		if error != OK:
+			push_error("Could not delete hardcore save: " + error_string(error))
+		get_tree().paused = false
+		get_node("/root/SceneLoader").go("res://scenes/ui/StartScreen.tscn")
+		return
 	_end_perfect_slow()
 	outcome = ("MAINTENANCE CLEARED" if config.biome == "maintenance" else "BOILER DISTRICT CLEARED") if won else "FRAME LOST"
 	if won and config.biome == "toxin_refinery":
@@ -1664,9 +2017,15 @@ func _toggle_pause() -> void:
 func _retry() -> void:
 	get_tree().paused = false
 	config.call("start_run",config.get("robot_type"),config.get("modifiers").duplicate(),config.route)
-	get_tree().change_scene_to_file("res://scenes/RoguelikeRun.tscn")
+	get_node("/root/SceneLoader").go("res://scenes/RoguelikeRun.tscn")
 
 func return_to_sync_chamber() -> void:
 	get_tree().paused = false
 	config.call("end_run")
-	get_tree().change_scene_to_file("res://scenes/FlyingLibertySyncChamber.tscn")
+	get_node("/root/SceneLoader").go("res://scenes/FlyingLibertySyncChamber.tscn")
+
+func _scale_enemy(reference: WeakRef) -> void:
+	var enemy = reference.get_ref()
+	if is_instance_valid(enemy) and enemy.get("health") != null:
+		enemy.health *= config.enemy_strength()
+		enemy.max_health = enemy.health

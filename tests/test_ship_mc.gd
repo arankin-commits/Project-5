@@ -11,6 +11,7 @@ func _run() -> void:
 	for room_name in ["MainHall","Cockpit","SyncChamber","Workshop"]:
 		change_scene_to_file("res://scenes/FlyingLiberty%s.tscn" % room_name)
 		await scene_changed
+		await physics_frame
 		var player = current_scene.player
 		for animation in ["idle","walk","run"]:
 			check(player.visual.sprite_frames.get_frame_count(animation) == 8,"Missing MC frames for " + animation)

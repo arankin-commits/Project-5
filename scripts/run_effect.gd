@@ -12,6 +12,8 @@ func _ready() -> void:
 		lifetime = 0.55
 	elif kind in ["lightning_bolt", "shockwave", "rocksplosion", "earth_fissure"]:
 		lifetime = 0.40
+	elif kind == "muzzle":
+		lifetime = 0.14
 	remaining = lifetime
 	z_index = 5
 
@@ -37,6 +39,18 @@ func _draw() -> void:
 			for i in range(10):
 				var radial := Vector2.from_angle(float(i) * TAU / 10.0)
 				draw_line(radial * radius * progress, radial * (radius * progress + 8.0), color, 3.0, true)
+		"muzzle":
+			var r := radius * (1.0 - progress * 0.45)
+			draw_circle(Vector2.ZERO, r, Color(color.r, color.g, color.b, color.a * 0.75))
+			draw_circle(Vector2.ZERO, r * 0.45, Color(1.0, 0.96, 0.85, color.a))
+		"foundry_impact":
+			var front := radius * lerpf(.24,1.0,progress)
+			draw_set_transform(Vector2.ZERO,0,Vector2(1,.65))
+			preload("res://scripts/enemy_effect_art.gd").boundary(self,Vector2.ZERO,front,0,TAU,color)
+			for i in 9:
+				var ray := Vector2.from_angle(i*TAU/9)
+				draw_line(ray*(front*.7),ray*front,color,2,true)
+			draw_set_transform(Vector2.ZERO)
 		"ring":
 			draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.5))
 			draw_arc(Vector2.ZERO, radius * progress, 0, TAU, 48, color, 5.0, true)

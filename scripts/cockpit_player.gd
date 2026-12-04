@@ -30,12 +30,13 @@ func _build_visual() -> void:
 	frames.add_animation("idle")
 	frames.add_animation("walk")
 	frames.add_animation("run")
+	frames.add_animation("sit")
 	if appearance == "main":
 		var tex_idle: Texture2D = load(MC_IDLE)
 		var tex_walk: Texture2D = load(MC_WALK)
 		var tex_run: Texture2D = load(MC_RUN)
 		for i in 8:
-			for animation in ["idle","walk","run"]:
+			for animation in ["idle","walk","run","sit"]:
 				var texture := AtlasTexture.new()
 				var atlas_tex := tex_idle
 				if animation == "walk":
@@ -57,12 +58,14 @@ func _build_visual() -> void:
 				frames.add_frame("run", texture)
 			if i == 0:
 				frames.add_frame("idle", texture)
+				frames.add_frame("sit", texture)
 	frames.set_animation_speed("walk", 8.333)
 	frames.set_animation_loop("walk", true)
 	frames.set_animation_speed("run", 12.5)
 	frames.set_animation_loop("run", true)
-	# Directional standing poses are selected explicitly, never cycled.
+	# Directional standing/sitting poses are selected explicitly, never cycled.
 	frames.set_animation_speed("idle", 0.0)
+	frames.set_animation_speed("sit", 0.0)
 	visual = AnimatedSprite2D.new()
 	visual.name = "CharacterVisual"
 	visual.sprite_frames = frames
@@ -90,8 +93,22 @@ func _align_visual() -> void:
 		baseline = WALK_BASELINES[visual.frame]
 	else:
 		baseline = IDLE_BASELINES[visual.frame]
-	visual.offset = Vector2(0, 271.5 - baseline)
+	var sit_drop := 10.0 if visual.animation == "sit" else 0.0
+	visual.offset = Vector2(0, 271.5 - baseline + sit_drop)
 	visual.material.set_shader_parameter("clean_walk", walking)
+
+func play_sit_animation(seat_pos: Vector2, face_dir := Vector2.DOWN) -> void:
+	position = seat_pos
+	facing = face_dir.normalized() if face_dir.length_squared() > 0.01 else Vector2.DOWN
+	visual.play("sit")
+	_face_idle()
+	_align_visual()
+
+func stand_from_sit(restore_pos: Vector2) -> void:
+	position = restore_pos
+	visual.play("idle")
+	_face_idle()
+	_align_visual()
 
 func _face_idle() -> void:
 	if appearance == "main":

@@ -34,5 +34,3 @@ limit_right = 1640
 limit_bottom = 960
 
 [node name="InteractionUI" type="CanvasLayer" parent="."]
-
-

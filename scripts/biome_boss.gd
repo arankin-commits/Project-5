@@ -77,7 +77,6 @@ var is_biome_boss := true
 
 func _ready() -> void:
 	kind = "boss"
-	custom_attack_warning = true
 	super._ready()
 	_apply_boss_configuration()
 
@@ -127,6 +126,7 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		queue_redraw()
 		return
+	follow_through = maxf(0.0, follow_through - delta)
 	cooldown -= delta
 	hit_flash = maxf(0, hit_flash - delta)
 	stride += delta * (11.0 if velocity.length_squared() > 25.0 else 4.0)
@@ -196,11 +196,13 @@ func _update_boss_visual() -> void:
 	var dir_8 := posmod(roundi(yaw / TAU * 8.0), 8)
 	var dir_32 := posmod(roundi(yaw / TAU * 32.0), 32)
 	
-	if state in ["windup", "charge"] and attack_texture != null:
+	visual.position = Vector2.ZERO
+	visual.rotation = 0.0
+	if (state in ["windup", "charge"] or follow_through > 0.0) and attack_texture != null:
 		if visual.texture != attack_texture:
 			visual.texture = attack_texture
 		visual.frame = (attack_move % 4) * 8 + dir_8
-		visual.position = Vector2.ZERO
+		_pose_attack_sprite(boss_id == 2 and attack_move in [1, 2])
 	else:
 		if idle_texture != null and visual.texture != idle_texture:
 			visual.texture = idle_texture
@@ -211,6 +213,9 @@ func _update_boss_visual() -> void:
 			visual.position.y = -absf(sin(stride)) * 2.5
 		else:
 			visual.position.y = 0.0
+
+func ability_pigment() -> Color:
+	return [Color("83cbd5"), Color("e99847"), Color("fa5b32"), Color("acd865")][boss_id]
 
 func _begin_attack() -> void:
 	state = "windup"
@@ -250,9 +255,11 @@ func _begin_attack() -> void:
 	
 	if phase_two:
 		windup *= 0.85
+	windup_duration = windup
 	velocity = Vector2.ZERO
 
 func _release_attack() -> void:
+	follow_through = 0.18
 	state = "chase"
 	cooldown = 1.35 if not phase_two else 0.85
 	match boss_id:
@@ -379,26 +386,11 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO, 38, 0, TAU, 32, Color(1, 0.35, 0.1, 0.7), 3, true)
 	draw_set_transform(Vector2.ZERO)
 	
-	# Directional attack telegraphs during windup
 	if state == "windup":
-		var p := attack_point - global_position
-		# Circle telegraph for area/impact moves
-		if (boss_id == 2 and attack_move in [0, 1, 2]) or (boss_id == 1 and attack_move == 2):
-			var r := 115.0 if (boss_id == 2 and attack_move == 1) else 55.0
-			draw_set_transform(p, 0, Vector2(1, 0.65))
-			draw_circle(Vector2.ZERO, r, Color(1, 0.12, 0.04, 0.18))
-			draw_arc(Vector2.ZERO, r, 0, TAU, 48, Color("ff6d36"), 3, true)
-			draw_arc(Vector2.ZERO, r * clampf(1.0 - windup, 0.0, 1.0), 0, TAU, 48, Color(1, 0.7, 0.2, 0.6), 2, true)
-			draw_set_transform(Vector2.ZERO)
-		# Arc telegraph for tail smack
-		elif boss_id == 3 and attack_move == 2:
-			var half := deg_to_rad(75.0)
-			draw_arc(Vector2.ZERO, 130.0, attack_direction.angle() - half, attack_direction.angle() + half, 32, Color(0.2, 0.9, 0.4, 0.7), 4, true)
-		# Line telegraph for charges, beams, rushes
-		else:
-			var line_len := 420.0 if (boss_id == 1 and attack_move == 3) else 320.0
-			var line_color := Color(0.2, 0.8, 1.0, 0.7) if boss_id == 0 else Color(1, 0.4, 0.1, 0.7)
-			draw_line(Vector2.ZERO, attack_direction * line_len, line_color, 5, true)
+		if boss_id == 0 and attack_move == 2:
+			EFFECT_ART.stroke(self, Vector2.ZERO, attack_direction * 380.0, ability_pigment(), 4.0)
+		elif boss_id == 1 and attack_move == 3:
+			EFFECT_ART.stroke(self, Vector2.ZERO, attack_direction * 420.0, ability_pigment(), 4.0)
 
 func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO, push_distance := 12.0, element := "regular", knockback_source := "regular") -> void:
 	super.take_damage(amount, knockback, push_distance, element, knockback_source)

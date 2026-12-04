@@ -40,6 +40,20 @@ static func picture(parent: Node, path: String, rect: Rect2, crop := Rect2()) ->
 	parent.add_child(t)
 	return t
 
+static func menu_button(parent: Node, text: String, rect: Rect2, action: Callable, selected := false) -> Button:
+	var b := button(parent, text, rect, action)
+	var font := SystemFont.new()
+	font.font_names = PackedStringArray(["Georgia", "Times New Roman", "serif"])
+	b.add_theme_font_override("font", font)
+	b.add_theme_stylebox_override("normal", style(Color("6b201b") if selected else Color("171417"), Color("ffd478") if selected else Color("96703d")))
+	b.add_theme_stylebox_override("hover", style(Color("533126"), Color("ffe3a1")))
+	b.add_theme_stylebox_override("pressed", style(Color("7b2920"), Color("ffe3a1")))
+	b.add_theme_stylebox_override("focus", style(Color(0,0,0,0), Color("ffe3a1")))
+	b.mouse_entered.connect(func():
+		if not b.disabled:
+			b.grab_focus())
+	return b
+
 static func label(parent: Node, text: String, rect: Rect2, font_size := 22) -> Label:
 	var l := Label.new()
 	l.text = text

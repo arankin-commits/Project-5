@@ -80,6 +80,9 @@ func show_menu() -> void:
 	)
 
 func quit() -> void:
+	var scene := get_tree().current_scene
+	if scene != null and scene.has_method("build_deck"):
+		get_node("/root/SaveSlots").save_ship(scene)
 	get_node("/root/SaveSlots").save_current()
 	var config = get_node_or_null("/root/RunConfig")
 	if config != null:
@@ -138,7 +141,7 @@ func show_settings() -> void:
 func show_controls() -> void:
 	_page("controls", "CONTROLS")
 	var instructions := Label.new()
-	instructions.text = "Move                 WASD / Arrow keys\n\nStrike                Left mouse / J\n\nHeavy strike      Right mouse / K\n\nDash                  Space\n\nSlam / Interact   E (Slam during Grapple or Momentum)\n\nGrapple              Q (aim with mouse)\n\nCore burst         F (25 energy)\n\nMenu / Back      Esc"
+	instructions.text = "Move                 WASD / Arrow keys\n\nStrike / Grapple Left mouse / J (based on active arm)\n\nHeavy / Slam     Right mouse / K (Slam on Grapple arm)\n\nDash                  Space\n\nInteract              E\n\nSwitch arms       Q\n\nRecharge           Hold R\n\nInventory           Tab\n\nCore burst         F (25 energy)\n\nMenu / Back      Esc"
 	instructions.add_theme_font_size_override("font_size", 17)
 	stack.add_child(instructions)
 	_button("Back", back).grab_focus()

@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+const EFFECT_ART := preload("res://scripts/enemy_effect_art.gd")
+
 signal defeated(enemy: CharacterBody2D)
 signal projectile_requested(origin: Vector2, direction: Vector2, damage: float)
 signal impact_requested(point: Vector2, radius: float)
@@ -25,6 +27,9 @@ var attack_point := Vector2.ZERO
 var attack_direction := Vector2.DOWN
 var facing := Vector2.DOWN
 var wall_stun_timer := 0.0
+var grapple_drag_timer := 0.0
+var grapple_drag_speed := 0.0
+var grapple_drag_source: Node2D = null
 var slow_timer := 0.0
 var phase_two := false
 var hit_flash := 0.0
@@ -32,12 +37,52 @@ var path_timer := 0.0
 var path := PackedVector2Array()
 var stride := 0.0
 var visual: Sprite2D
-var custom_attack_warning := false
+var windup_duration := 0.0
+var follow_through := 0.0
 var is_in_knockback := false
 var is_dead := false
 var enemy_size := "Medium"
+var elite := false
+var stagger_resistance := 0.0
+
+func is_flying() -> bool:
+	return false
+
+func hitbox_radius() -> float:
+	if kind == "boss":
+		return 38.0
+	match enemy_size.to_lower().strip_edges():
+		"tiny": return 14.0
+		"small": return 18.0
+		"large": return 26.0
+		_: return 20.0
+
+func hitbox_height() -> float:
+	if kind == "boss":
+		return 115.0
+	match enemy_size.to_lower().strip_edges():
+		"tiny": return 48.0
+		"small": return 72.0
+		"large": return 95.0
+		_: return 75.0
+
+func try_weapon_stagger(rules: Dictionary) -> bool:
+	if health <= 0 or is_dead:
+		return false
+	if kind == "boss" and not bool(rules.get("boss_eligible", false)):
+		return false
+	if elite and health > max_health * float(rules.elite_health_ratio):
+		return false
+	var resistance := clampf(stagger_resistance + float(rules.resistance) + elemental_state.cc_resistance, 0.0, 1.0)
+	var duration := maxf(0.0, float(rules.duration)) * (1.0-resistance)
+	if duration <= 0:
+		return false
+	wall_stun_timer = maxf(wall_stun_timer, duration)
+	return true
 var elemental_state := ElementalSystem.StatusState.new()
 var toxin_tick_timer := 0.0
+var last_damage_source := "regular"
+var scorching_ground_callback: Callable = Callable()
 
 func _init() -> void:
 	collision_layer = 4
@@ -90,6 +135,9 @@ func _ready() -> void:
 	visual = Sprite2D.new()
 	visual.name = "EnemyVisual"
 	visual.texture = Space.atlas(cell)
+	var paint := ShaderMaterial.new()
+	paint.shader = preload("res://scripts/enemy_sprite_paint.gdshader")
+	visual.material = paint
 	visual.scale = Vector2.ONE * size
 	visual.offset.y = -220
 	add_child(visual)
@@ -99,10 +147,14 @@ func _physics_process(delta: float) -> void:
 		return
 	slow_timer = maxf(0, slow_timer - delta)
 	elemental_state.update(delta)
-	if elemental_state.is_burning() and elemental_state.burn_tick_timer <= 0.0:
-		elemental_state.burn_tick_timer = 1.0
-		var burn_tick_dmg := ElementalSystem.calculate_burn_tick(6.0, elemental_state, 0.50)
-		take_damage(burn_tick_dmg, Vector2.ZERO, 0.0, "burn", "dot")
+	if elemental_state.is_burning():
+		var burn_step := delta * (2.0 if _player_cards().has("miasma") else 1.0)
+		if elemental_state.burn_tick_timer <= 0.0:
+			elemental_state.burn_tick_timer = 1.0
+			var burn_tick_dmg := ElementalSystem.calculate_burn_tick(6.0, elemental_state, 0.50)
+			take_damage(burn_tick_dmg, Vector2.ZERO, 0.0, "burn", "dot")
+		elif burn_step > delta:
+			elemental_state.burn_tick_timer = maxf(0.0, elemental_state.burn_tick_timer - (burn_step - delta))
 	if elemental_state.is_wet() and is_instance_valid(target) and target.get("cards") != null:
 		var p_cards: Array = target.cards
 		if p_cards.has("rust") and elemental_state.rust_tick_timer <= 0.0:
@@ -113,10 +165,42 @@ func _physics_process(delta: float) -> void:
 				rust_dmg = minf(32.0, 8.0 + (elemental_state.rust_consecutive_ticks - 1) * 3.0)
 			take_damage(rust_dmg, Vector2.ZERO, 0.0, "rust", "dot")
 	if elemental_state.is_toxin():
-		toxin_tick_timer -= delta
+		var tox_rate := 2.0 if _player_cards().has("miasma") else 1.0
+		toxin_tick_timer -= delta * tox_rate
 		if toxin_tick_timer <= 0.0:
 			toxin_tick_timer = 1.0
 			take_damage(7.0, Vector2.ZERO, 0.0, "toxin", "dot")
+	if grapple_drag_timer > 0.0:
+		grapple_drag_timer = maxf(0.0, grapple_drag_timer - delta)
+		hit_flash = maxf(0.0, hit_flash - delta)
+		if is_instance_valid(grapple_drag_source) and grapple_drag_speed > 0.0:
+			var dist_to_src := global_position.distance_to(grapple_drag_source.global_position)
+			if dist_to_src > 42.0:
+				var pull_dir := global_position.direction_to(grapple_drag_source.global_position)
+				var space := get_world_2d().direct_space_state if get_world_2d() != null else null
+				var wall_block: Dictionary = space.intersect_ray(PhysicsRayQueryParameters2D.create(global_position, grapple_drag_source.global_position, 1)) if space != null else {}
+				if not wall_block.is_empty():
+					grapple_drag_timer = 0.0
+					grapple_drag_speed = 0.0
+					grapple_drag_source = null
+					is_in_knockback = false
+				else:
+					var step_len := minf(grapple_drag_speed * delta, dist_to_src - 40.0)
+					var col := move_and_collide(pull_dir * step_len)
+					if col != null and col.get_collider() != grapple_drag_source:
+						grapple_drag_timer = 0.0
+						grapple_drag_speed = 0.0
+						grapple_drag_source = null
+						is_in_knockback = false
+		else:
+			grapple_drag_timer = 0.0
+		if grapple_drag_timer <= 0.0:
+			grapple_drag_speed = 0.0
+			grapple_drag_source = null
+			is_in_knockback = false
+		velocity = Vector2.ZERO
+		queue_redraw()
+		return
 	if wall_stun_timer > 0 or elemental_state.is_frozen():
 		if wall_stun_timer > 0:
 			wall_stun_timer = maxf(0, wall_stun_timer - delta)
@@ -124,25 +208,31 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		queue_redraw()
 		return
-	cooldown -= delta
+	var action_rate := 1.0
+	if elemental_state.is_frost() and _player_cards().has("cold_spirit"):
+		action_rate *= 0.75
+	if elemental_state.is_toxin() and _player_cards().has("paralytic_venom"):
+		action_rate *= 0.60
+	cooldown -= delta * action_rate
 	hit_flash = maxf(0,hit_flash-delta)
 	stride += delta * 12
 	visual.modulate = Color(2,1.6,1.2) if hit_flash > 0 else Color.WHITE
 	if kind == "brute":
 		visual.modulate *= Color(1.2,0.72,0.65)
-	visual.position.y = -absf(sin(stride))*1.8 if velocity.length() > 5 else 0
+	visual.position = Vector2(0, -absf(sin(stride))*1.8 if velocity.length() > 5 else 0)
+	follow_through = maxf(0.0, follow_through - delta)
 	visual.flip_h = facing.x > 0
 	velocity = Vector2.ZERO
 	if elemental_state.is_burning() or elemental_state.is_wet() or elemental_state.is_toxin():
 		queue_redraw()
 	phase_two = kind == "boss" and health <= max_health * 0.5
 	if state == "windup":
-		windup -= delta
+		windup -= delta * action_rate
 		if windup <= 0:
 			_release_attack()
 	elif state == "charge":
 		windup -= delta
-		velocity = attack_direction * (620 if phase_two else 490)
+		velocity = attack_direction * ((620.0 if phase_two else 490.0) * 2.5)
 		if global_position.distance_to(target.global_position) < 55:
 			var wet_red := 0.35 if (is_instance_valid(target) and target.get("cards") != null and target.cards.has("water_damage")) else 0.20
 			var eff_dmg := damage * (1.0 - wet_red) if elemental_state.is_wet() else damage
@@ -167,7 +257,7 @@ func _physics_process(delta: float) -> void:
 			var goal := path[0] if not path.is_empty() else target.position
 			if distance < 95:
 				goal = target.position
-			velocity = position.direction_to(goal) * speed * (1.25 if phase_two else 1.0)
+			velocity = _compute_chase_velocity(distance, goal)
 			for other in get_parent().get_children():
 				if other != self and is_instance_valid(other) and other is CharacterBody2D:
 					var offset: Vector2 = global_position-other.global_position
@@ -175,18 +265,33 @@ func _physics_process(delta: float) -> void:
 						velocity += offset.normalized()*30
 	if state == "chase" and velocity.length_squared() > 1:
 		facing = facing.slerp(velocity.normalized(), minf(1.0, delta * 5.0)).normalized()
-	elif kind == "sentry" and is_instance_valid(target) and position.distance_to(target.position) <= SCREEN_DISTANCE:
+	elif state == "chase" and kind == "sentry" and is_instance_valid(target) and position.distance_to(target.position) <= SCREEN_DISTANCE:
 		facing = global_position.direction_to(target.global_position)
 	if slow_timer > 0:
 		velocity *= 0.5
 	if elemental_state.is_muddy():
 		velocity *= 0.8
 	if elemental_state.is_frost():
-		velocity *= 0.75
+		velocity *= 0.60 if _player_cards().has("snow_down") else 0.75
 	if elemental_state.is_toxin():
 		velocity *= 0.6 if _player_cards().has("paralytic_venom") else 0.75
 	move_and_slide()
 	queue_redraw()
+
+	if windup_duration > 0.0:
+		_pose_attack_sprite(attack_kind == "slam")
+
+func _pose_attack_sprite(overhead: bool) -> void:
+	var preload_offset := -attack_direction * 10.0
+	preload_offset.y -= 13.0 if overhead else 3.0
+	if state == "windup":
+		var progress := smoothstep(0.0, 0.84, 1.0 - windup / windup_duration)
+		visual.position += preload_offset * progress
+		visual.rotation = -attack_direction.x * 0.12 * progress
+	else:
+		var extension := follow_through / 0.18
+		visual.position += attack_direction * 9.0 * extension
+		visual.rotation = attack_direction.x * 0.10 * extension
 
 func has_line_of_sight_to_target() -> bool:
 	if not is_instance_valid(target):
@@ -210,8 +315,12 @@ func _begin_attack() -> void:
 		windup = 0.85 if phase_two else 1.1
 	elif kind == "brute":
 		windup = 0.9
+	windup_duration = windup
 	if kind not in ["sentry","boss"]:
 		attack_point = global_position + attack_direction*30
+
+func _compute_chase_velocity(_distance: float, goal: Vector2) -> Vector2:
+	return position.direction_to(goal) * speed * (1.25 if phase_two else 1.0)
 
 func attack_reach() -> float:
 	if kind == "boss":
@@ -223,6 +332,7 @@ func attack_reach() -> float:
 	return 87.0
 
 func _release_attack() -> void:
+	follow_through = 0.18
 	state = "chase"
 	cooldown = 1.5 if kind == "boss" else 1.25
 	if phase_two:
@@ -267,17 +377,29 @@ func calculate_collision_damage(knockback_power: float) -> float:
 		return 0.0
 	return maxf(1.0, roundf(knockback_power * 0.5))
 
+func start_grapple_drag(source_node: Node2D, pull_distance: float, pull_duration: float) -> void:
+	if health <= 0 or is_dead or is_flying():
+		return
+	grapple_drag_source = source_node
+	grapple_drag_timer = maxf(0.05, pull_duration)
+	grapple_drag_speed = maxf(0.0, pull_distance) / grapple_drag_timer
+	state = "chase"
+	velocity = Vector2.ZERO
+	is_in_knockback = true
+
 func apply_knockback(direction: Vector2, distance: float, knockback_source := "regular") -> void:
 	if health <= 0 or is_in_knockback:
 		return
 	var eff_distance := distance * 0.5 if kind == "boss" else distance
 	is_in_knockback = true
 	var old_mask := collision_mask
-	collision_mask |= 4
+	collision_mask |= 4 | 16
 	var collision := move_and_collide(direction.normalized() * eff_distance)
 	collision_mask = old_mask
 	if collision != null:
 		var collider: Object = collision.get_collider()
+		if collider != null and collider.has_method("consume_existence"):
+			collider.call("consume_existence", 1)
 		var col_damage := calculate_collision_damage(eff_distance)
 		var p_cards: Array = _player_cards()
 		if knockback_source == "wind":
@@ -327,8 +449,10 @@ func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO, push_distance
 	if elemental_state.is_frozen() and p_cards.has("absolute_zero"):
 		eff_amount *= 1.4
 	if elemental_state.is_wet() and p_cards.has("erosion") and element == "regular":
-		var wet_elapsed := 3.0 - elemental_state.wet_timer
+		var wet_max := 5.0 if p_cards.has("drenched") else 3.0
+		var wet_elapsed := wet_max - elemental_state.wet_timer
 		eff_amount *= (1.0 + clampf(floorf(wet_elapsed) * 0.05, 0.0, 0.25))
+	last_damage_source = knockback_source
 
 	var final_amount := ElementalSystem.calculate_elemental_damage(eff_amount, element, elemental_state)
 	health = maxf(0, health - final_amount)
@@ -366,15 +490,18 @@ func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO, push_distance
 									other.elemental_state.burn_meter = 0.0
 									other.take_damage(100.0, Vector2.ZERO, 0.0, "explosive", "secondary")
 	elif elem in ["ice", "frost"]:
-		var frost_dur := 3.0
+		var frost_dur := 5.0 if p_cards.has("everlasting_winter") else 3.0
 		var frost_buildup := 15.0 if p_cards.has("flash_freeze") else 10.0
 		var has_ff := p_cards.has("flash_freeze")
 		var res := ElementalSystem.apply_frost(elemental_state, frost_dur, frost_buildup, true, is_dot, is_secondary, "", 0.0, 0.25, has_ff)
 		if res.get("reaction") == "boss_freeze_damage":
 			take_damage(res.get("boss_damage", 80.0), Vector2.ZERO, 0.0, "ice", "secondary")
 		elif res.get("reaction") == "freeze":
-			if p_cards.has("deep_freeze"):
-				elemental_state.frozen_timer = 3.0
+			elemental_state.frozen_timer = 3.0 if p_cards.has("deep_freeze") else 2.0
+		if p_cards.has("flash_freeze") and elemental_state.is_frozen() and kind != "boss" and health > 0.0 and health <= max_health * 0.15:
+			health = 0.0
+			_die()
+			return
 	elif elem in ["water", "rust"]:
 		var wet_dur := 5.0 if p_cards.has("drenched") else 3.0
 		ElementalSystem.apply_wet(elemental_state, wet_dur)
@@ -388,18 +515,25 @@ func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO, push_distance
 		ElementalSystem.apply_earth(elemental_state)
 	elif elem in ["toxin", "poison", "acid"]:
 		elemental_state.toxin_timer = 4.0
+
+	if p_cards.has("neurotoxin") and elemental_state.is_toxin() and health > 0.0:
+		if kind != "boss" and health <= max_health * 0.20:
+			health = 0.0
+			_die()
+			return
+		elif kind == "boss" and knockback_source != "neurotoxin":
+			take_damage(120.0, Vector2.ZERO, 0.0, "toxin", "neurotoxin")
+			return
 		
 	if health <= 0:
 		_die()
 		return
-	if knockback.length_squared() > 0:
+	if knockback.length_squared() > 0 and push_distance > 0:
 		apply_knockback(knockback, push_distance, knockback_source)
 	if is_instance_valid(self) and not is_queued_for_deletion():
 		queue_redraw()
 
-func _die() -> void:
-	if is_dead:
-		return
+func _on_death_elemental_spread() -> void:
 	var p_cards: Array = _player_cards()
 	if p_cards.has("fire_spread") and elemental_state.is_burning() and get_parent() != null:
 		var closest_enemy: Node2D = null
@@ -411,7 +545,20 @@ func _die() -> void:
 					min_d = d
 					closest_enemy = other
 		if closest_enemy != null:
-			ElementalSystem.apply_burn(closest_enemy.elemental_state, 3.0)
+			ElementalSystem.apply_burn(closest_enemy.elemental_state, 5.0 if p_cards.has("lasting_fire") else 3.0)
+	if p_cards.has("virulent_strain") and elemental_state.is_toxin() and get_parent() != null:
+		for other in get_parent().get_children():
+			if other != self and is_instance_valid(other) and other is CharacterBody2D and other.health > 0.0:
+				if global_position.distance_to(other.global_position) <= 160.0 and other.get("elemental_state") != null:
+					other.elemental_state.toxin_timer = 4.0
+					other.take_damage(7.0, Vector2.ZERO, 0.0, "toxin", "secondary")
+	if p_cards.has("scorching_end") and last_damage_source == "explosion" and scorching_ground_callback.is_valid():
+		scorching_ground_callback.call(global_position)
+
+func _die() -> void:
+	if is_dead:
+		return
+	_on_death_elemental_spread()
 	is_dead = true
 	active = false
 	defeated.emit(self)
@@ -506,16 +653,6 @@ func _draw() -> void:
 			var tox_y := -20.0 - float(k) * 7.0 - fmod(t_tox * 20.0 + float(k) * 5.0, 22.0)
 			draw_circle(Vector2(tox_x, tox_y), 4.0, Color(0.53, 0.93, 0.21, 0.75))
 
-	if state == "windup" and not custom_attack_warning:
-		var p := attack_point-global_position
-		if attack_kind == "slam":
-			draw_set_transform(p,0,Vector2(1,0.65))
-			draw_circle(Vector2.ZERO,attack_radius(),Color(1,0.12,0.04,0.17))
-			draw_arc(Vector2.ZERO,attack_radius(),0,TAU,48,Color("ff6d36"),3,true)
-			draw_arc(Vector2.ZERO,attack_radius()*clampf(1-windup,0,1),0,TAU,48,Color(1,0.7,0.2,0.6),2,true)
-		else:
-			draw_line(Vector2.ZERO,attack_direction*(360 if attack_kind=="charge" else 270),Color(1,0.35,0.1,0.6),4,true)
-		draw_set_transform(Vector2.ZERO)
 	if health < max_health and kind != "boss":
 		draw_rect(Rect2(-25,-115,50,5),Color("261b17"))
 		draw_rect(Rect2(-25,-115,50*health/max_health,5),Color("ef9c55"))

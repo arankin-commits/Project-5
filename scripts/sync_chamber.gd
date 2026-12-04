@@ -37,6 +37,10 @@ func _ready() -> void:
 	$Player/Camera2D.force_update_scroll()
 
 func _process(_delta: float) -> void:
+	var time_hud = get_node_or_null("ShipMenu/ShipTimeHUD")
+	if time_hud != null and time_hud.is_modal_open():
+		prompt.text = ""
+		return
 	if npc_controller.blocks_room_input():
 		return
 	if returning:
@@ -94,7 +98,9 @@ func open_run_setup() -> void:
 
 func _show_handler_sync_blocked() -> void:
 	if npc_controller != null and npc_controller.dialogue != null:
-		npc_controller.dialogue.open("handler", player)
+		var config = get_node_or_null("/root/RunConfig")
+		var lines: Array = config.get_sync_blocked_dialogue() if config != null and config.has_method("get_sync_blocked_dialogue") else []
+		npc_controller.dialogue.open("handler", player, lines)
 
 func _on_setup_closed() -> void:
 	player.set("controls_enabled", not returning)

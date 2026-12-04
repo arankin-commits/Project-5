@@ -4,6 +4,7 @@ const DOOR := preload("res://scripts/cockpit_door.gd")
 const PASSAGE := preload("res://scripts/room_passage.gd")
 const JUKEBOX_INTERACTABLE := preload("res://scripts/jukebox_interactable.gd")
 const JUKEBOX_SHADER := preload("res://scripts/jukebox_cutout.gdshader")
+const SEAT := preload("res://scripts/seat_interactable.gd")
 const WING_START_X := 1590.0
 const WING_TOP_Y := 175.0
 const WING_TILE_WIDTH := 225.0
@@ -31,11 +32,14 @@ func _ready() -> void:
 		player.position = Vector2(521, 335)
 	elif entry_id == "from_workshop":
 		player.position = Vector2(180, 550)
+	elif entry_id == "from_bedroom":
+		player.position = Vector2(1730, 385)
 	else:
 		player.position = Vector2(844, 335)
 	_build_right_wing()
 	_build_collision()
 	_build_doors()
+	_build_seats()
 	_build_passages()
 	_build_jukebox()
 	_build_ui()
@@ -47,6 +51,10 @@ func _ready() -> void:
 	$Player/Camera2D.force_update_scroll()
 
 func _process(_delta: float) -> void:
+	var time_hud = get_node_or_null("ShipMenu/ShipTimeHUD")
+	if time_hud != null and time_hud.is_modal_open():
+		prompt.text = ""
+		return
 	if npc_controller.blocks_room_input():
 		return
 	if jukebox_hud != null and jukebox_hud.visible:
@@ -72,7 +80,30 @@ func _build_doors() -> void:
 	_add_door("CockpitDoor", Vector2(844, 277), "Enter Cockpit", "fly_cockpit", "res://scenes/FlyingLibertyCockpit.tscn", false)
 	for i in BEDROOM_COUNT:
 		var number := i + 1
-		_add_door("BedroomDoor%d" % number, Vector2(WING_START_X + 140.0 + i * WING_TILE_WIDTH, WING_TOP_Y + 190.0), "Enter Bedroom %d" % number, "bedroom_%02d" % number, "", false)
+		var target_scene := "res://scenes/FlyingLibertyBedroom.tscn" if number == 1 else ""
+		var door_label := "Enter Bedroom" if number == 1 else ("Enter Bedroom %d" % number)
+		_add_door("BedroomDoor%d" % number, Vector2(WING_START_X + 140.0 + i * WING_TILE_WIDTH, WING_TOP_Y + 190.0), door_label, "bedroom_%02d" % number, target_scene, false)
+
+func _build_seats() -> void:
+	var lounge_couch := SEAT.new() as SeatInteractable
+	lounge_couch.name = "LoungeCouchSeat"
+	lounge_couch.position = Vector2(615, 515)
+	lounge_couch.sit_position = Vector2(595, 515)
+	lounge_couch.sit_facing = Vector2.RIGHT
+	lounge_couch.prompt = "Rest on Couch"
+	lounge_couch.radius = 115.0
+	add_child(lounge_couch)
+	interactables.append(lounge_couch)
+
+	var dining_chair := SEAT.new() as SeatInteractable
+	dining_chair.name = "DiningChairSeat"
+	dining_chair.position = Vector2(1170, 330)
+	dining_chair.sit_position = Vector2(1155, 330)
+	dining_chair.sit_facing = Vector2.DOWN
+	dining_chair.prompt = "Rest on Chair"
+	dining_chair.radius = 95.0
+	add_child(dining_chair)
+	interactables.append(dining_chair)
 
 func _build_passages() -> void:
 	var computer_entrance := PASSAGE.new()
@@ -146,7 +177,7 @@ func _add_door(node_name: String, at: Vector2, label: String, target_id: String,
 	door.radius = 86.0
 	door.target_room_id = target_id
 	door.target_scene = target_path
-	door.target_entry_id = "from_hall" if target_id == "fly_sync" else ""
+	door.target_entry_id = "from_hall" if (target_id == "fly_sync" or target_id == "bedroom_01") else ""
 	door.locked = is_locked
 	$Doors.add_child(door)
 	doors.append(door)

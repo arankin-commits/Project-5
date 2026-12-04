@@ -58,34 +58,34 @@ func _run() -> void:
 	mortar.position = Vector2(1000, 0)
 	check(mortar.attack_reach() < 1000, "Mortar does not attack beyond screen distance (1000px)")
 
-	# 3. Test Inspection Wasp (industrial_00, kinds=['dash', 'shot', 'sidestep'])
-	var wasp := INDUSTRIAL_ENEMY.new()
-	wasp.design = catalog["industrial_00"]
-	wasp.target = player
-	root.add_child(wasp)
+	# 3. Test Rocket Gull (industrial_16, flying ranged, kinds=['dash', 'shot', 'sidestep'])
+	var flyer := INDUSTRIAL_ENEMY.new()
+	flyer.design = catalog["industrial_16"]
+	flyer.target = player
+	root.add_child(flyer)
 
-	wasp.position = Vector2(550, 0)
-	var wasp_reach := wasp.attack_reach()
-	check(wasp_reach >= INDUSTRIAL_ENEMY.SCREEN_DISTANCE, "Inspection Wasp attack_reach at 550px is >= SCREEN_DISTANCE")
-	var wasp_move_idx := wasp.choose_move(true)
-	check(wasp_move_idx >= 0, "Inspection Wasp finds attack at 550px")
-	check(str(wasp.moves[wasp_move_idx].kind) == "shot", "Inspection Wasp prioritizes 'shot' at long range (550px)")
-	wasp._begin_attack()
-	check(wasp.state == "windup", "Wasp enters windup at 550px")
-	check(wasp.attack_kind == "shot", "Wasp attack kind is 'shot'")
-	check(float(wasp.current_move.reach) >= INDUSTRIAL_ENEMY.SCREEN_DISTANCE, "Wasp current_move.reach set to SCREEN_DISTANCE for long projectile flight")
+	flyer.position = Vector2(550, 0)
+	var flyer_reach := flyer.attack_reach()
+	check(flyer_reach >= INDUSTRIAL_ENEMY.SCREEN_DISTANCE, "Rocket Gull attack_reach at 550px is >= SCREEN_DISTANCE")
+	var flyer_move_idx := flyer.choose_move(true)
+	check(flyer_move_idx >= 0, "Rocket Gull finds attack at 550px")
+	check(str(flyer.moves[flyer_move_idx].kind) == "shot", "Rocket Gull prioritizes 'shot' at long range (550px)")
+	flyer._begin_attack()
+	check(flyer.state == "windup", "Rocket Gull enters windup at 550px")
+	check(flyer.attack_kind == "shot", "Rocket Gull attack kind is 'shot'")
+	check(float(flyer.current_move.reach) >= INDUSTRIAL_ENEMY.SCREEN_DISTANCE, "Rocket Gull current_move.reach set to SCREEN_DISTANCE for long projectile flight")
 
-	wasp.position = Vector2(950, 0)
-	check(wasp.position.distance_to(player.position) >= wasp.attack_reach(), "Wasp does not shoot when beyond screen distance (950px)")
+	flyer.position = Vector2(950, 0)
+	check(flyer.position.distance_to(player.position) >= flyer.attack_reach(), "Rocket Gull does not shoot when beyond screen distance (950px)")
 
-	# 4. Test Pure Melee Enemy: Shearblade (industrial_11, kinds=['combo', 'cone', 'dash'])
+	# 4. Test Pure Melee Enemy: Saw Duelist (industrial_11, kinds=['cone', 'combo', 'dash'])
 	var shearblade := INDUSTRIAL_ENEMY.new()
 	shearblade.design = catalog["industrial_11"]
 	shearblade.target = player
 	root.add_child(shearblade)
 
 	shearblade.position = Vector2(500, 0)
-	check(shearblade.attack_reach() < 500, "Melee enemy (Shearblade) reach at 500px is not boosted to screen distance")
+	check(shearblade.attack_reach() < 500, "Melee enemy (Saw Duelist) reach at 500px is not boosted to screen distance")
 	check(shearblade.choose_move(true) == -1, "Melee enemy has no valid attack at 500px")
 
 	shearblade.position = Vector2(50, 0)
@@ -96,7 +96,7 @@ func _run() -> void:
 	player.queue_free()
 	sentry.queue_free()
 	mortar.queue_free()
-	wasp.queue_free()
+	flyer.queue_free()
 	shearblade.queue_free()
 	await process_frame
 

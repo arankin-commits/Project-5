@@ -39,7 +39,14 @@ func in_range(point: Vector2) -> bool:
 func activate(room: Node) -> void:
 	room.open_core_terminal()
 
-func _process(_delta: float) -> void:
+func _shine_offset() -> Vector2:
+	return to_local(interaction_rect.get_center())
+
+func _shine_color() -> Color:
+	return Color("74ffe8")
+
+func _process(delta: float) -> void:
 	var room := get_node_or_null("../..")
 	if room != null and "player" in room and room.player != null:
 		global_position = closest_point(room.player.global_position)
+	super._process(delta)

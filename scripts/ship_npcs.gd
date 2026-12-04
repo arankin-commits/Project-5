@@ -40,6 +40,12 @@ func _spawn(entry: Dictionary) -> void:
 	art.scale = Vector2.ONE * data.scale
 	art.position = -data.anchor * data.scale
 	actor.add_child(art)
+	var beacon := preload("res://scripts/cockpit_interactable.gd").new()
+	beacon.name = "NPCShine"
+	beacon.prompt = ""
+	beacon.radius = 0.0
+	beacon.position = entry.get("talk", entry.at) - entry.at
+	actor.add_child(beacon)
 	if room_id == "cockpit":
 		room.get_node("PlayerAndNPCs").add_child(actor)
 	else:
@@ -48,6 +54,9 @@ func _spawn(entry: Dictionary) -> void:
 	talk_positions[entry.id] = entry.get("talk",entry.at)
 
 func can_talk() -> bool:
+	var hud = room.get_node_or_null("ShipMenu/ShipTimeHUD")
+	if hud != null and hud.has_method("is_modal_open") and hud.is_modal_open():
+		return false
 	return room.player.controls_enabled and not room.panel.visible
 
 func nearest() -> String:

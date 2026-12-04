@@ -13,15 +13,8 @@ func _ready() -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
-	var button := Button.new()
-	button.text = "Menu [Esc]"
-	button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	button.offset_left = -170
-	button.offset_top = 18
-	button.offset_right = -25
-	button.offset_bottom = 58
-	button.pressed.connect(open_menu)
-	root.add_child(button)
+	var time_hud := preload("res://scripts/ship_time_hud.gd").new()
+	add_child(time_hud)
 	menu = preload("res://scripts/run_menu.gd").new()
 	menu.can_give_up = false
 	root.add_child(menu)

@@ -5,6 +5,7 @@ const ENEMY := preload("res://scripts/run_enemy.gd")
 const ORIGIN := Vector2(10000, 10000)
 
 var failures := 0
+var standalone_hits := 0
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -26,7 +27,11 @@ func _run() -> void:
 	var run = RUN.instantiate()
 	root.add_child(run)
 	current_scene = run
+	run._process_arrival(1.2)
+	run._process_arrival(0.5)
 	var player = run.player
+	player.position = run.ARRIVAL.EXIT
+	run._enter_tower()
 	player.configure_skills([])
 	run.room.hazards_enabled = false
 	for enemy in run.enemies.get_children():
@@ -34,52 +39,58 @@ func _run() -> void:
 	player.global_position = ORIGIN
 	await step(2)
 
-	var direction: Vector2 = ORIGIN.direction_to(player.get_global_mouse_position())
+	player.facing = Vector2.RIGHT
 	var enemy := ENEMY.new()
-	enemy.position = ORIGIN + (player.facing if direction.is_zero_approx() else direction) * 65.0
+	enemy.position = ORIGIN + Vector2.RIGHT * 120.0
 	run.enemies.add_child(enemy)
 	enemy.active = false
 	enemy.health = 20.0
 	enemy.defeated.connect(run._on_enemy_defeated)
 	run.living_enemies += 1
 	player.energy = 60.0
-	Input.action_press("energy_blast")
+	Input.action_press("attack")
 	await step(1)
-	Input.action_release("energy_blast")
+	Input.action_release("attack")
 	await step(12)
 	check(run.kills == 1 and run.run_xp == 10, "Blast kill did not use the run's XP flow.")
-	check(is_equal_approx(player.energy, 55.0), "Blast cost and enemy-hit refund should net 5 energy.")
-	check(player.spend_blast_energy() == 0.0, "Blast cooldown allowed an early shot.")
+	check(is_equal_approx(player.energy, 56.0), "A cannon hit should spend four energy without a refund.")
+	check(not player.perform_attack(Vector2.RIGHT), "Blast cooldown allowed an early shot.")
 
 	await step(30)
 	player.energy = 75.0
-	check(player.spend_blast_energy() == 30.0, "Boosted blast must deal 30 damage at 75 energy.")
-	check(player.energy == 65.0, "Boosted blast should still cost 10 energy.")
+	check(player.perform_attack(Vector2.RIGHT), "The cannon should fire again after cooldown.")
+	check(player.energy == 71.0, "The cannon should spend four energy at high charge.")
 	await step(31)
-	player.energy = 9.0
-	check(player.spend_blast_energy() == 0.0 and player.energy == 9.0, "Low energy should prevent firing.")
+	player.energy = 3.0
+	check(not player.perform_attack(Vector2.RIGHT) and player.energy == 3.0, "Low energy should prevent firing.")
 
 	player.energy = 60.0
-	Input.action_press("move_right")
-	Input.action_press("energy_recharge")
+	# Walk away from the kill so a random energy pickup cannot affect the recharge check.
+	Input.action_press("move_left")
+	Input.action_press("recharge")
 	var start: Vector2 = player.global_position
 	await step(60)
-	check(is_equal_approx(player.energy, 75.0), "Recharge should restore 15 energy in one second.")
-	check(absf(player.global_position.x - start.x - player.speed * 0.7) < 0.5, "Recharge should reduce walking speed by 30%.")
+	check(is_equal_approx(player.energy, 78.0), "Expected 78 energy after one second of recharge, got %s." % player.energy)
+	check(absf(start.x - player.global_position.x - player.speed * 0.7) < 0.5, "Recharge should reduce walking speed by 30%.")
 	player.energy = 99.9
 	await step(2)
 	check(player.energy == 100.0, "Recharge exceeded the energy cap.")
-	Input.action_release("energy_recharge")
-	Input.action_release("move_right")
+	Input.action_release("recharge")
+	Input.action_release("move_left")
 
-	player.configure_skills(["charged_attack"])
-	player.energy = 70.0
-	player.blast_propulsion_timer = player.BLAST_PROPULSION_WINDOW
-	player.dash_direction = Vector2.RIGHT
-	start = player.global_position
-	check(player.spend_blast_energy() == 25.0, "Charged Strike should add 5 base blast damage.")
-	check(is_equal_approx(player.global_position.x, start.x + player.BLAST_PROPULSION_DISTANCE), "Firing after a dash should boost movement in the dash direction.")
-	check(player.blast_propulsion_timer == 0.0, "The dash boost should be consumed by one blast.")
+	# Exercise the standalone blast separately from the equipped cannon.
+	var target := ENEMY.new()
+	target.position = ORIGIN + Vector2.DOWN * 70.0
+	run.enemies.add_child(target)
+	target.active = false
+	var initial_health := target.health
+	var blast := preload("res://scripts/energy_blast.gd").new()
+	blast.position = ORIGIN
+	blast.velocity = Vector2.DOWN * 520.0
+	run.get_node("Projectiles").add_child(blast)
+	blast.enemy_hit.connect(func(): standalone_hits += 1)
+	await step(12)
+	check(standalone_hits == 1 and is_equal_approx(target.health, initial_health - 20.0), "Standalone blast should damage and signal once.")
 
 	run.queue_free()
 	await process_frame

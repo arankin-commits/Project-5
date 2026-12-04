@@ -17,14 +17,6 @@ const SLAM_RADIUS := 3.0 * PIXELS_PER_METER
 const MOMENTUM_SLAM_RADIUS := 5.0 * PIXELS_PER_METER
 const SLAM_DAMAGE := 30.0
 const MOMENTUM_SLAM_DAMAGE := 50.0
-const MAX_ENERGY := 100.0
-const BLAST_COST := 10.0
-const BLAST_COOLDOWN := 0.5
-const BLAST_BOOST_THRESHOLD := 75.0
-const BLAST_PROPULSION_DISTANCE := 45.0
-const BLAST_PROPULSION_WINDOW := 0.25
-const RECHARGE_RATE := 15.0
-const RECHARGE_MOVE_MULTIPLIER := 0.7
 
 signal attack_requested(origin: Vector2, direction: Vector2, damage: float, reach: float, heavy: bool)
 signal damaged(amount: float, attacker: Node2D, is_projectile: bool)
@@ -62,13 +54,97 @@ var base_scale := Vector2(0.32, 0.32)
 var skills: Array[String] = []
 var cards: Array[String] = []
 var charge_speed_mult := 1.0
-var energy := MAX_ENERGY
-var blast_cooldown := 0.0
-var blast_propulsion_timer := 0.0
-var recharging_energy := false
+var balance: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/weapon_balance.json"))
+var maximum_energy: float = float(balance.energy.maximum):
+	set(value):
+		maximum_energy = maxf(0.0, value)
+		energy = minf(energy, maximum_energy)
+var energy: float = float(balance.energy.initial):
+	set(value):
+		var clamped := clampf(value, 0.0, maximum_energy)
+		var delta_e := absf(clamped - energy)
+		energy = clamped
+		if delta_e > 0.01 and (cards.has("earthen_armor") or cards.has("earth_armor") or cards.has("earth_arsenal") or cards.has("orbiting_fortress")):
+			rock_energy_accum += delta_e
+			var max_rocks := 5 if cards.has("earth_arsenal") else 3
+			while rock_energy_accum >= 45.0:
+				rock_energy_accum -= 45.0
+				orbiting_rock_count = mini(max_rocks, orbiting_rock_count + 1)
+var orbiting_rock_count := 0
+var rock_energy_accum := 0.0
+var frost_barrier_hits := 0
+var fleet_foot_timer := 0.0
+var tempest_charge_accum := 0.0
+var equipped_weapons: Array = balance.starting_weapons.duplicate()
+var weapon_states: Dictionary = {}
+var equipped_index := 0
+var swap_timer := 0.0
+var manual_charging := false
+var recharge_elapsed := 0.0
+var recharge_interrupted := false
+var grapple_handler: Callable
+const ARCH_PLAYER := preload("res://scripts/architecture/Player.gd")
+var arch_player := ARCH_PLAYER.new()
+signal ranged_requested(origin: Vector2, direction: Vector2, shot: Dictionary)
+
+func normalize_arm_loadout() -> void:
+	var previous: String = str(equipped_weapons[equipped_index]) if equipped_index >= 0 and equipped_index < equipped_weapons.size() else "energy_blade"
+	equipped_weapons = balance.starting_weapons.duplicate()
+	equipped_index = maxi(0,equipped_weapons.find(previous))
+	for id in weapon_states.keys():
+		if not equipped_weapons.has(id):
+			weapon_states.erase(id)
+	if previous == "repeater":
+		attack_cooldown = float(weapon_state().attack_cooldown)
+		special_cooldown = float(weapon_state().special_cooldown)
+
+func weapon_data() -> Dictionary:
+	return balance.weapons[equipped_weapons[equipped_index]]
+
+func weapon_state() -> Dictionary:
+	var id: String = equipped_weapons[equipped_index]
+	if not weapon_states.has(id):
+		weapon_states[id] = {"ammo": int(balance.weapons[id].initial_ammo), "attack_cooldown": 0.0, "special_cooldown": 0.0}
+	return weapon_states[id]
+
+func add_ammunition(weapon_id: String, amount: int) -> void:
+	if not balance.weapons.has(weapon_id):
+		return
+	if not weapon_states.has(weapon_id):
+		weapon_states[weapon_id] = {"ammo": 0, "attack_cooldown": 0.0, "special_cooldown": 0.0}
+	weapon_states[weapon_id].ammo = clampi(int(weapon_states[weapon_id].ammo) + amount, 0, int(balance.weapons[weapon_id].ammo_capacity))
+
+func swap_weapon() -> bool:
+	if not controls_enabled or swap_timer > 0 or dash_timer > 0 or manual_charging or attack_pose > 0 or equipped_weapons.size() < 2:
+		return false
+	weapon_state().attack_cooldown = attack_cooldown
+	weapon_state().special_cooldown = special_cooldown
+	equipped_index = (equipped_index + 1) % equipped_weapons.size()
+	attack_cooldown = float(weapon_state().attack_cooldown)
+	special_cooldown = float(weapon_state().special_cooldown)
+	swap_timer = maxf(0.0, float(balance.swap_duration))
+	charging = false
+	charge_time = 0.0
+	combo = 0
+	return true
+
+func tick_recharge(held: bool, delta: float) -> void:
+	arch_player.energy_recharge.tick(self, held, delta)
+
+func movement_speed() -> float:
+	if manual_charging and (cards.has("electric_energy") or cards.has("frost_recharge")):
+		return 0.0
+	var mult := 0.70 if manual_charging else 1.0
+	if fleet_foot_timer > 0.0:
+		mult *= 1.25
+	if stagger_timer > 0.0:
+		mult *= 0.45
+	return speed * mult
+
 var charge_time := 0.0
 var charging := false
 var charged_strike := false
+var stagger_timer := 0.0
 var perfect_reward_timer := 0.0
 var perfect_damage_timer := 0.0
 var dash_elapsed := 0.0
@@ -88,6 +164,11 @@ func apply_enemy_status(effect: String, duration: float, source: Node, distance 
 	# Refresh duration instead of stacking repeated applications.
 	var clock := float(enemy_statuses.get(effect,{}).get("clock",0))
 	enemy_statuses[effect] = {"remaining":duration,"source":weakref(source),"distance":distance,"duration":duration,"clock":clock}
+	if effect == "reel":
+		dash_timer = 0.0
+		charging = false
+		charge_time = 0.0
+		manual_charging = false
 	queue_redraw()
 
 func clear_enemy_statuses() -> void:
@@ -101,13 +182,31 @@ func _tick_enemy_statuses(delta: float) -> void:
 		var active_delta := minf(delta,float(status.remaining))
 		status.remaining -= delta
 		var attached: bool = effect in ["reel","siphon","cling"]
-		if attached and (not is_instance_valid(source) or source.health <= 0 or dash_timer > 0 or source.hit_flash > 0 or global_position.distance_to(source.global_position) > 180):
+		var max_tether := 450.0 if effect == "reel" else 180.0
+		if attached and (not is_instance_valid(source) or source.health <= 0 or (effect != "reel" and dash_timer > 0) or source.hit_flash > 0 or global_position.distance_to(source.global_position) > max_tether):
+			if effect == "reel" and is_instance_valid(source) and source.get("hooked") != null:
+				source.set("hooked", false)
 			enemy_statuses.erase(effect)
 			continue
 		if effect == "reel":
 			if global_position.distance_to(source.global_position) > 35:
 				var destination: Vector2 = status.get("destination",source.global_position)
-				move_and_collide(global_position.direction_to(destination)*minf(global_position.distance_to(destination),float(status.distance)/float(status.duration)*active_delta))
+				var step_len := minf(global_position.distance_to(destination), float(status.distance) / maxf(0.01, float(status.duration)) * active_delta)
+				if step_len > 0.01:
+					var dir_pull := global_position.direction_to(destination)
+					var space := get_world_2d().direct_space_state if get_world_2d() != null else null
+					var wall_block: Dictionary = space.intersect_ray(PhysicsRayQueryParameters2D.create(global_position, destination, 1)) if space != null else {}
+					if not wall_block.is_empty():
+						if source.get("hooked") != null:
+							source.set("hooked", false)
+						enemy_statuses.erase("reel")
+						continue
+					var col := move_and_collide(dir_pull * step_len)
+					if col != null and col.get_collider() != source:
+						if source.get("hooked") != null:
+							source.set("hooked", false)
+						enemy_statuses.erase("reel")
+						continue
 		elif effect in ["poison","cling","siphon"]:
 			status.clock += active_delta
 			if status.clock >= 1.0:
@@ -123,20 +222,7 @@ func configure_skills(unlocked: Array) -> void:
 	dash_charges = 2 if skills.has("double_dodge") else 1
 
 func gain_hit_energy() -> void:
-	energy = minf(MAX_ENERGY, energy + (10.0 if skills.has("energy_hit") else 5.0)*(0.6 if enemy_statuses.has("interference") else 1.0))
-
-func spend_blast_energy() -> float:
-	if not controls_enabled or blast_cooldown > 0.00001 or energy < BLAST_COST or grapple_active or dash_timer > 0.0:
-		return 0.0
-	var damage := 30.0 if energy >= BLAST_BOOST_THRESHOLD else 20.0
-	if skills.has("charged_attack"):
-		damage += 5.0
-	energy -= BLAST_COST
-	blast_cooldown = BLAST_COOLDOWN
-	if blast_propulsion_timer > 0.0:
-		move_and_collide(dash_direction * BLAST_PROPULSION_DISTANCE)
-		blast_propulsion_timer = 0.0
-	return damage * combat_damage_multiplier()
+	energy += float(weapon_data().hit_energy) * (2.0 if skills.has("energy_hit") else 1.0) * (0.6 if enemy_statuses.has("interference") else 1.0)
 
 func _ready() -> void:
 	collision_layer = 2
@@ -154,8 +240,19 @@ func _ready() -> void:
 	visual.scale = base_scale
 	add_child(visual)
 	_update_visual(0.0)
+	var model_visual := preload("res://scripts/model_visual.gd").new()
+	model_visual.name = "ModelVisual"
+	model_visual.is_player = true
+	model_visual.visible_height = 105.0
+	add_child(model_visual)
 
 func _physics_process(delta: float) -> void:
+	swap_timer = maxf(0.0, swap_timer-delta)
+	fleet_foot_timer = maxf(0.0, fleet_foot_timer - delta)
+	for id in weapon_states:
+		weapon_states[id].attack_cooldown = maxf(0.0, float(weapon_states[id].attack_cooldown)-delta)
+		weapon_states[id].special_cooldown = maxf(0.0, float(weapon_states[id].special_cooldown)-delta)
+	tick_recharge(Input.is_action_pressed("recharge"), delta)
 	if controls_enabled:
 		_tick_enemy_statuses(delta)
 	dash_cooldown = maxf(0, dash_cooldown - delta)
@@ -169,10 +266,9 @@ func _physics_process(delta: float) -> void:
 	ground_slam_cooldown = maxf(0, ground_slam_cooldown - delta)
 	core_cooldown = maxf(0, core_cooldown - delta)
 	attack_cooldown = maxf(0, attack_cooldown - delta)
-	blast_cooldown = maxf(0.0, blast_cooldown - delta)
-	blast_propulsion_timer = maxf(0.0, blast_propulsion_timer - delta)
 	special_cooldown = maxf(0, special_cooldown - delta)
 	invulnerability = maxf(0, invulnerability - delta)
+	stagger_timer = maxf(0, stagger_timer - delta)
 	combo_timer = maxf(0, combo_timer - delta)
 	attack_pose = maxf(0, attack_pose - delta)
 	if combo_timer <= 0:
@@ -181,77 +277,130 @@ func _physics_process(delta: float) -> void:
 		clear_grapple_state()
 		velocity = Vector2.ZERO
 		dash_timer = 0
-		blast_propulsion_timer = 0.0
-		recharging_energy = false
 		charging = false
 		charge_time = 0
 		_update_visual(delta)
 		return
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	recharging_energy = Input.is_action_pressed("energy_recharge")
-	if recharging_energy:
-		energy = minf(MAX_ENERGY, energy + RECHARGE_RATE * delta)
-	if Input.is_action_just_pressed("dash"):
-		start_dash(input)
-	if Input.is_action_just_pressed("grapple") and grapple_cooldown <= 0:
-		var aim := get_global_mouse_position() - global_position
-		grapple_requested.emit(aim.normalized(), aim.length())
-	if Input.is_action_just_pressed("core_power"):
-		core_requested.emit()
-	if grapple_active:
+	var grappled := enemy_statuses.has("reel")
+	if not grappled:
+		if Input.is_action_just_pressed("dash"):
+			start_dash(input)
+		if not grapple_active and Input.is_action_just_pressed("swap_weapon"):
+			swap_weapon()
+		if Input.is_action_just_pressed("core_power"):
+			core_requested.emit()
+	if grappled:
+		clear_grapple_state()
+		velocity = Vector2.ZERO
+		dash_timer = 0.0
+		charging = false
+		charge_time = 0.0
+		manual_charging = false
+	elif grapple_active:
 		_travel_grapple(delta)
+		if Input.is_action_just_pressed("special") and weapon_data().kind == "grapple":
+			var slam_dir := facing
+			if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+				slam_dir = _mouse_aim_direction()
+			perform_attack(slam_dir, true)
 		_update_visual(delta)
 		queue_redraw()
 		return
-	if dash_timer > 0:
+	elif dash_timer > 0:
 		if cards.has("light_speed"):
 			velocity = Vector2.ZERO
 		else:
 			# Spend only the remaining dash time on the final physics step.
 			velocity = dash_direction * dash_speed * minf(1.0, dash_timer / delta)
 		dash_timer = maxf(0.0, dash_timer - delta)
-		if dash_timer == 0.0:
-			blast_propulsion_timer = BLAST_PROPULSION_WINDOW
 	else:
-		velocity = input * speed
-		if recharging_energy:
-			velocity *= RECHARGE_MOVE_MULTIPLIER
+		velocity = input * movement_speed()
 		if input.length_squared() > 0.01 and attack_pose <= 0:
 			facing = input
-		if skills.has("charged_attack"):
+		if manual_charging or swap_timer > 0:
+			pass
+		elif skills.has("charged_attack") and weapon_data().kind == "melee":
 			if Input.is_action_pressed("attack"):
 				charging = true
+				facing = _aim_direction()
 				if cards.has("electric_energy") or charge_speed_mult > 1.0:
 					velocity = Vector2.ZERO
 				var mult: float = 3.0 if cards.has("electric_energy") else charge_speed_mult
 				charge_time = minf(1.2, charge_time + delta * mult)
 			elif charging:
-				release_charge(facing)
+				release_charge(_aim_direction())
 		elif Input.is_action_pressed("attack"):
-			perform_attack(facing)
+			var direction := facing
+			if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+				direction = (get_global_mouse_position() - global_position).normalized() if weapon_data().kind == "grapple" else _mouse_aim_direction()
+			perform_attack(direction)
 		if Input.is_action_just_pressed("special"):
 			var direction := facing
 			if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-				direction = global_position.direction_to(get_global_mouse_position())
+				direction = _mouse_aim_direction()
 			perform_attack(direction, true)
 	move_and_slide()
 	_update_visual(delta)
 	queue_redraw()
 
+func _find_grapple_travel(heading: Vector2, reach: float) -> float:
+	var best_travel := -1.0
+	var space := get_world_2d().direct_space_state if get_world_2d() != null else null
+	if space != null:
+		var shape := CircleShape2D.new()
+		shape.radius = 13.0
+		var query := PhysicsShapeQueryParameters2D.new()
+		query.shape = shape
+		query.transform = Transform2D(0.0, global_position)
+		query.motion = heading * reach
+		query.collision_mask = collision_mask | 4 | 16
+		var exclude: Array[RID] = [get_rid()]
+		for _attempt in range(8):
+			query.exclude = exclude
+			var fraction: PackedFloat32Array = space.cast_motion(query)
+			if fraction.size() < 2 or fraction[0] >= 1.0:
+				break
+			query.transform = Transform2D(0.0, global_position + heading * (reach * fraction[1]))
+			var rest: Dictionary = space.get_rest_info(query)
+			query.transform = Transform2D(0.0, global_position)
+			if not rest.is_empty():
+				var collider := instance_from_id(int(rest.get("collider_id", 0)))
+				if collider != null and ((collider.get("health") != null and float(collider.get("health")) <= 0.0) or collider.has_meta("is_gap")):
+					exclude.append(rest.rid)
+					continue
+			best_travel = reach * fraction[0]
+			break
+	var enemies_node := get_parent().get_node_or_null("Enemies") if get_parent() != null else null
+	if enemies_node != null:
+		for enemy in enemies_node.get_children():
+			if not is_instance_valid(enemy) or (enemy.get("health") != null and float(enemy.get("health")) <= 0.0):
+				continue
+			var offset: Vector2 = enemy.global_position - global_position
+			var proj := offset.dot(heading)
+			var enemy_rad := float(enemy.hitbox_radius()) if enemy.has_method("hitbox_radius") else 18.0
+			var combined_rad := 13.0 + enemy_rad
+			if proj <= 0.0 or proj > reach + combined_rad:
+				continue
+			var perp_sq := offset.length_squared() - proj * proj
+			if perp_sq > combined_rad * combined_rad:
+				continue
+			var touch := maxf(0.0, proj - sqrt(maxf(0.0, combined_rad * combined_rad - perp_sq)))
+			if touch <= reach and (best_travel < 0.0 or touch < best_travel):
+				best_travel = touch
+	return best_travel
+
 func start_grapple(direction: Vector2, distance: float = GRAPPLE_RANGE) -> bool:
-	if not controls_enabled or grapple_active or grapple_cooldown > 0 or dash_timer > 0:
+	if not controls_enabled or enemy_statuses.has("reel") or weapon_data().kind != "grapple" or grapple_active or grapple_cooldown > 0 or dash_timer > 0 or swap_timer > 0 or manual_charging:
 		return false
 	if not direction.is_finite() or direction.is_zero_approx() or not is_finite(distance) or distance <= 0:
 		return false
 	var heading := direction.normalized()
-	var reach := minf(distance, GRAPPLE_RANGE)
-	# Sweep the player collider against the room's current collision mask.
-	var hit := move_and_collide(heading * reach, true)
-	if hit:
-		reach = minf(reach, hit.get_travel().dot(heading))
-		if reach <= safe_margin:
-			return false
-	grapple_target = global_position + heading * reach
+	var max_reach := minf(distance, GRAPPLE_RANGE)
+	var travel := _find_grapple_travel(heading, max_reach)
+	if travel < 0.0 or travel <= safe_margin:
+		return false
+	grapple_target = global_position + heading * travel
 	grapple_active = true
 	grapple_cooldown = GRAPPLE_COOLDOWN
 	momentum_timer = 0.0
@@ -264,7 +413,10 @@ func start_grapple(direction: Vector2, distance: float = GRAPPLE_RANGE) -> bool:
 func _travel_grapple(delta: float) -> void:
 	var motion := grapple_target - global_position
 	velocity = motion.normalized() * GRAPPLE_SPEED
+	var prev_mask := collision_mask
+	collision_mask = prev_mask | 4 | 16
 	var hit := move_and_collide(motion.limit_length(GRAPPLE_SPEED * delta))
+	collision_mask = prev_mask
 	if hit or global_position.distance_squared_to(grapple_target) < 0.0001:
 		clear_grapple_state()
 		momentum_timer = MOMENTUM_DURATION
@@ -278,9 +430,9 @@ func clear_grapple_state() -> void:
 	momentum_timer = 0.0
 	queue_redraw()
 
-func start_ground_slam() -> bool:
+func start_ground_slam(allow_grounded := false) -> bool:
 	var empowered := momentum_timer > 0
-	if not controls_enabled or ground_slam_cooldown > 0 or (not grapple_active and not empowered):
+	if not controls_enabled or enemy_statuses.has("reel") or weapon_data().kind != "grapple" or ground_slam_cooldown > 0 or (not allow_grounded and not grapple_active and not empowered):
 		return false
 	if grapple_active:
 		clear_grapple_state()
@@ -295,9 +447,12 @@ func refund_grapple_cooldown() -> void:
 
 func start_dash(direction: Vector2) -> bool:
 	if dash_cooldown <= 0:
-		dash_charges = 2 if skills.has("double_dodge") else 1
-	if not controls_enabled or grapple_active or dash_charges <= 0:
+		dash_charges = arch_player.dodge.max_charges(self)
+	if not controls_enabled or enemy_statuses.has("reel") or grapple_active or dash_charges <= 0 or swap_timer > 0 or energy < maxf(0.0, float(balance.energy.dash_cost)):
 		return false
+	energy -= maxf(0.0, float(balance.energy.dash_cost))
+	manual_charging = false
+	recharge_elapsed = 0.0
 	dash_charges -= 1
 	dash_elapsed = 0
 	perfect_triggered = false
@@ -323,20 +478,53 @@ func start_dash(direction: Vector2) -> bool:
 	return true
 
 func perform_attack(direction: Vector2, heavy := false) -> bool:
-	if not controls_enabled or attack_cooldown > 0 or dash_timer > 0 or (heavy and special_cooldown > 0):
+	var data := weapon_data()
+	var is_grapple_slam: bool = str(data.get("kind", "")) == "grapple" and heavy
+	if not controls_enabled or enemy_statuses.has("reel") or manual_charging or swap_timer > 0 or dash_timer > 0 or stagger_timer > 0:
 		return false
+	if is_grapple_slam:
+		return not arch_player.ground_slam.execute(self, arch_player.grapple, direction, data).is_empty()
+	if attack_cooldown > 0 or (heavy and special_cooldown > 0):
+		return false
+	var cost := maxf(0.0, float(data.special_energy_cost if heavy else data.energy_cost))
+	var ammo_cost := maxi(0, int(data.special_ammo_cost)) if heavy else (1 if data.kind == "bullet" else 0)
+	var resources := weapon_state()
+	if energy < cost or int(resources.ammo) < ammo_cost:
+		return false
+	if data.kind == "grapple":
+		return arch_player.grapple.launch(self, direction, data)
+	if data.kind in ["bullet", "energy"]:
+		resources.ammo = maxi(0, int(resources.ammo)-ammo_cost)
+		facing = direction.normalized() if direction.length_squared() > 0.01 else facing
+		combo = (combo % 3) + 1
+		combo_timer = 0.95
+		attack_pose = 0.19
+		attack_cooldown = float(data.get("finisher_interval", data.attack_interval) if combo == 3 else data.attack_interval)
+		if heavy:
+			attack_cooldown = float(data.special_interval)
+			special_cooldown = float(data.special_cooldown)
+		resources.attack_cooldown = attack_cooldown
+		resources.special_cooldown = special_cooldown
+		var shot: Dictionary = arch_player.energy_blast.fire(self, arch_player.energy_recharge, facing, data, heavy)
+		shot.hit_energy = float(data.hit_energy) * (2.0 if skills.has("energy_hit") else 1.0) if ammo_cost > 0 else 0.0
+		ranged_requested.emit(arm_origin("right"), facing, shot)
+		return true
+	energy -= cost
+	resources.ammo = maxi(0, int(resources.ammo)-ammo_cost)
 	facing = direction.normalized() if direction.length_squared() > 0.01 else facing
 	combo = (combo % 3) + 1
 	combo_timer = 0.95
 	attack_pose = 0.19
-	attack_cooldown = 0.3 if combo < 3 else 0.4
-	var damage := 24.0 if combo < 3 else 36.0
-	var reach := 115.0
+	attack_cooldown = float(data.get("finisher_interval", data.attack_interval) if combo == 3 else data.attack_interval)
+	var damage := float(data.get("finisher_damage", data.damage) if combo == 3 else data.damage)
+	var reach := float(data.reach)
 	if heavy:
-		damage = 55
-		reach = 155
-		attack_cooldown = 0.55
-		special_cooldown = 1.8
+		damage = float(data.special_damage)
+		reach = float(data.special_reach)
+		attack_cooldown = float(data.special_interval)
+		special_cooldown = float(data.special_cooldown)
+	resources.attack_cooldown = attack_cooldown
+	resources.special_cooldown = special_cooldown
 	if charged_strike:
 		damage *= 2.0
 		reach = 155.0
@@ -345,6 +533,23 @@ func perform_attack(direction: Vector2, heavy := false) -> bool:
 
 func combat_damage_multiplier() -> float:
 	return damage_multiplier * (1.25 if perfect_damage_timer > 0 else 1.0) * (0.75 if enemy_statuses.has("weaken") else 1.0)
+
+func aim_origin() -> Vector2:
+	return global_position + Vector2(0, -38)
+
+func _mouse_aim_direction() -> Vector2:
+	var delta := get_global_mouse_position() - aim_origin()
+	return delta.normalized() if delta.length_squared() > 1.0 else facing
+
+func arm_origin(arm: String) -> Vector2:
+	# Facing the camera, the Vanguard's right cannon appears on screen left.
+	var right := Vector2(-facing.y, facing.x)
+	var side := Vector2(right.x * 16.0, right.y * 8.0)
+	var forward := Vector2(facing.x * 12.0, facing.y * 6.0)
+	return global_position + Vector2(0, -38) + side * (1.0 if arm == "right" else -1.0) + forward
+
+func _aim_direction() -> Vector2:
+	return _mouse_aim_direction() if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) else facing
 
 func release_charge(direction: Vector2) -> bool:
 	charged_strike = skills.has("charged_attack") and charge_time >= 0.6
@@ -363,6 +568,18 @@ func take_damage(amount: float, attacker: Node2D = null, is_projectile := false)
 		perfect_dodged.emit()
 	if not controls_enabled or invulnerability > 0 or (cards.has("light_speed") and dash_timer > 0):
 		return false
+	if manual_charging and cards.has("frost_recharge") and frost_barrier_hits > 0:
+		frost_barrier_hits -= 1
+		invulnerability = 0.25
+		return false
+	if manual_charging and bool(balance.energy.damage_interrupts_charge):
+		manual_charging = false
+		recharge_interrupted = true
+		recharge_elapsed = 0.0
+	if not is_projectile and attacker != null:
+		stagger_timer = 0.22
+		charging = false
+		charge_time = 0.0
 	invulnerability = 0.7
 	damaged.emit(amount, attacker, is_projectile)
 	return true
@@ -440,11 +657,12 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 	# Orbiting rocks when Earth cards active
-	if cards.has("earthen_armor") or cards.has("earth_armor") or cards.has("earth_arsenal") or cards.has("orbiting_fortress"):
+	if orbiting_rock_count > 0 or cards.has("earthen_armor") or cards.has("earth_armor") or cards.has("earth_arsenal") or cards.has("orbiting_fortress"):
 		var max_rocks := 5 if cards.has("earth_arsenal") else 3
+		var draw_rocks := orbiting_rock_count if orbiting_rock_count > 0 else max_rocks
 		var t_orbit := float(Time.get_ticks_msec()) * 0.003
-		for i in range(max_rocks):
-			var a_orb := t_orbit + float(i) * TAU / float(max_rocks)
+		for i in range(draw_rocks):
+			var a_orb := t_orbit + float(i) * TAU / float(maxi(1, draw_rocks))
 			var r_dist := 40.0
 			var r_pos := Vector2(cos(a_orb) * r_dist, sin(a_orb) * r_dist * 0.45 - 12.0)
 			var r_pts: PackedVector2Array = [

@@ -77,6 +77,7 @@ func _run() -> void:
 	# Test 2: In-run spawning and HUD integration
 	var run: Node = ROGUELIKE_RUN.instantiate()
 	root.add_child(run)
+	run._load_room(0)
 	await frames(3)
 	
 	for biome in ["maintenance", "factory", "boiler", "toxin_refinery"]:

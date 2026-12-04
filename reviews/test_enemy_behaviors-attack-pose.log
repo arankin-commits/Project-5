@@ -1,0 +1,138 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+--- Running test_enemy_behaviors.gd ---
+  PASS: Melee hit must stagger player
+  PASS: Staggered player movement speed should be slowed
+  PASS: Staggered player should not be able to attack
+  PASS: Melee hit should play Stagger on player, got Stagger
+  PASS: Ranged hit must NOT stagger player
+  PASS: Ranged hit should NOT play Stagger on player, got Idle
+  PASS: Flying models must report is_flying() == true
+  PASS: Flying enemies must use airborne gait 1
+  PASS: Flying enemies must not be grapple-dragged
+  PASS: Ground enemy Cutter Sentry must report is_flying() == false
+  PASS: Grappled ground enemy must play Grapple_Drag (legs drag), got Grapple_Drag
+  PASS: Ground enemy must be grapple-dragged
+  PASS: Cutter Sentry move 0 should spawn 2 sword slash hits, got 2
+  PASS: Cutter Sentry shield bash should keep shield guard active
+  PASS: Cutter Sentry shield bash should take a short forward step, got x=542.000000
+  PASS: Boiler Bruiser should be grounded
+  PASS: Boiler Bruiser smash should spawn ground AOE attack
+  PASS: Saw Duelist combo should play Saw_Two_Hit
+  PASS: Saw Duelist dash should queue 2 follow-up dashes (3 total), got 2
+  PASS: Saw Duelist individual dash reach should be 80, got 80.000000
+  PASS: Saw Duelist should enter stationary pause before dash 2
+  PASS: Saw Duelist should re-aim toward player between dashes, got (0.0, -1.0)
+  PASS: Pike Enforcer combo should play Pike_Three_Distinct_Thrusts, got Pike_Three_Distinct_Thrusts
+  PASS: Pike Enforcer combo should spawn 3 narrow 36-degree thrusts
+  PASS: Bulwark Ram dash should activate Shield Run guard
+  PASS: Bulwark Ram charge should play Shield_Run, got Shield_Run
+  PASS: Hook Reaver with hooked=true must prioritize reel from range, got move 1
+  PASS: Hook Reaver reel should apply reel status to player
+  PASS: Hook Reaver reel must not teleport player instantly
+  PASS: Hooked player being reeled must play Grapple_Drag, got Grapple_Drag
+  PASS: Hooked player should be pulled gradually toward Hook Reaver
+  PASS: Chain Lash combo should create 3 forward whip hits, got 3
+  PASS: Chain Lash forward whip must NOT hit target behind enemy
+  PASS: Chain Lash move 2 should create 2 circular whip sweeps, got 2
+  PASS: Chain Lash circular whip should hit targets in all directions including behind
+  PASS: Furnace Monk backstep should create shove attack with push >= 75
+  PASS: Furnace Monk move 2 should spawn 220-deg spinning staff cone, got 220.000000
+  PASS: Blade Halo must play Passive_Blade_Rotation during chase/idle
+  PASS: Blade Halo must deal passive contact damage within 38px
+  PASS: Piston Bat should set retreat_timer after dash
+  PASS: Arc Musketeer shot style should be musket
+  PASS: Arc Musketeer should queue 3-round burst (2 remaining after initial)
+  PASS: Scatter Blaster must fire 5-pellet cone, got 5
+  PASS: Rocket Gull must fire twin homing rockets, got 2
+  PASS: Flame Projector cone must have flame=true styling
+  PASS: Mine Layer must place proximity mine
+  PASS: Bombard Moth dash should cover >= 224px bombing lane
+  PASS: Bombard Moth should drop multiple bombs along its bombing lane, dropped 9
+  PASS: Expected exactly 30 unified enemies across configs
+  PASS: Name mismatch for industrial_00
+  PASS: Name mismatch for industrial_01
+  PASS: Name mismatch for industrial_02
+  PASS: Name mismatch for industrial_03
+  PASS: Name mismatch for industrial_04
+  PASS: Name mismatch for industrial_05
+  PASS: Name mismatch for industrial_06
+  PASS: Name mismatch for industrial_07
+  PASS: Name mismatch for industrial_08
+  PASS: Name mismatch for industrial_09
+  PASS: Name mismatch for industrial_10
+  PASS: Name mismatch for industrial_11
+  PASS: Name mismatch for industrial_12
+  PASS: Name mismatch for industrial_13
+  PASS: Name mismatch for industrial_14
+  PASS: Name mismatch for industrial_15
+  PASS: Name mismatch for industrial_16
+  PASS: Name mismatch for industrial_17
+  PASS: Name mismatch for industrial_18
+  PASS: Name mismatch for industrial_19
+  PASS: Name mismatch for industrial_20
+  PASS: Name mismatch for industrial_21
+  PASS: Name mismatch for industrial_22
+  PASS: Name mismatch for industrial_23
+  PASS: Name mismatch for industrial_24
+  PASS: Name mismatch for industrial_25
+  PASS: Name mismatch for industrial_26
+  PASS: Name mismatch for industrial_27
+  PASS: Name mismatch for industrial_28
+  PASS: Name mismatch for industrial_29
+  PASS: All 30 models must be mapped 1-to-1, got 30
+  PASS: Talon Wasp must have only Talon Dive (no projectiles/filler)
+  PASS: Blade Halo must use only passive spinning contact (no active filler moves)
+  PASS: Chain Lash move 0 must be forward whip combo
+  PASS: Rail Lancer must shoot a beam
+  PASS: Siphon Sniper must shoot a siphon beam
+  PASS: Beam Surveyor must shoot a 3s beam
+  PASS: Mortar Loader must have only mortar lob
+  PASS: Needle Skater must fire paired darts shot
+  PASS: Mine Layer must place mine pool
+  PASS: Scatter Blaster must fire only scatter arc
+  PASS: industrial_28 must be Tesla Marshal with Tesla Blast + Arc Drone Supercharge
+  PASS: industrial_29 must be Arc Musketeer with 3-round burst only
+  PASS: Maintenance rooms must draw from all 30 enemies instead of only 8 biome enemies, got 30
+  PASS: Beam Surveyor should spawn 3s active beam
+  PASS: Beam Surveyor should turn beam slowly rather than snapping instantly (0.000000 -> 0.392700)
+  PASS: Siphon Sniper must fire siphon beam
+  PASS: Siphon beam should drain energy without staggering player
+  PASS: Rail Lancer must fire rail beam
+  PASS: Scatter Blaster must fire 5 shots across distinct arc angles, got 5
+  PASS: Tesla Marshal must fire tesla blast
+  PASS: Tesla blast hitting player must grant 3s buff to nearby enemies, got 3.000000
+  PASS: Tesla 3s buff must increase enemy speed and damage
+  PASS: Enemy grapple launch (525) & reel (0.30s) must be 2.5x faster
+  PASS: Enemy shield bash timing must be 2.5x faster
+  PASS: Enemy charge speeds must be 2.5x faster
+  PASS: Saw Duelist should re-aim and extend +1 closest arm, got arm=1 dir=(0.6, 0.8)
+  PASS: Saw Duelist should switch to -1 closest arm when player strafes opposite side, got arm=-1 dir=(0.6, -0.8)
+  PASS: Saw Duelist single-arm bias must only hit extended side
+  PASS: Pike primary must play Pike_Single_Thrust, got Pike_Single_Thrust
+  PASS: Pike secondary must play Pike_Three_Distinct_Thrusts, got Pike_Three_Distinct_Thrusts
+  PASS: Pike secondary must fire 3 staggered distinct thrusts at 0.0, 0.46, 0.96, got [0.0, 0.46, 0.96]
+  PASS: Player cannot dash out of being grappled
+  PASS: Player cannot attack while grappled
+  PASS: Player cannot walk while grappled
+  PASS: Player grapple tether must break when blocked by obstacle
+  PASS: Enemy grapple drag must break when obstacle blocks pulling toward player
+  PASS: Scythe Seraph secondary must be Scythe Dash with 0.52s windup
+  PASS: Scythe Seraph secondary must play Scythe_Dash, got Scythe_Dash
+  PASS: Scythe Seraph dash release must enter charge state
+  PASS: Eye Beacon must have 12-beam barrage + overheat recovery
+  PASS: Eye Beacon must rapidly fire 12 beams before overheating into recover, beams=13 state=recover
+  PASS: Tesla Marshal supercharge must NOT be available without nearby Arc Drones
+  PASS: Tesla Marshal supercharge must be available when Arc Drone is within 260px
+  PASS: Tesla Marshal supercharge must link Arc Drone and relay to nearby Arc Drone
+  PASS: Arc Drone must start with 4 orbiting shields, got 4
+  PASS: Breaking all 4 orbiting shields must keep core undamaged until all 4 break
+  PASS: Core must take damage after all 4 orbiting shields are broken
+  PASS: Supercharged Arc Drone must double AOE range (120->240) and damage (11->22) with full circle sweep
+  PASS: Arc Drone AOE must be a full circle (not hollow ring and not square)
+  PASS: Bombard Moth attack velocity must be 2.5x base chase speed (662.500000 vs 662.500000)
+  PASS: Bombard Moth bomb drop delay must stay unchanged at 0.48s
+  PASS: Moving into a new room must not regenerate health, got 40.000000
+--- ENEMY_BEHAVIOR_CHECKS=132 FAILURES=0 ---

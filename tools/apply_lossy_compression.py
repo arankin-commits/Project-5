@@ -5,12 +5,17 @@ target_dirs = [
     'art/industrial_enemies',
     'art/painted_biomes',
     'art/characters',
+    'art/card_hud',
     'characters/NPCS',
     'characters/MC',
     'rooms/Flying liberty',
     'rooms/Hazards',
+    'rooms/Maintenance_Rebuild_v2',
+    'rooms/ALL_4_BIOMES_120_UNIQUE_BLOCKOUTS',
     'art/boiler',
-    'art/cockpit'
+    'art/cockpit',
+    'HUD',
+    'tutorial'
 ]
 
 extensions = ('.png.import', '.svg.import')

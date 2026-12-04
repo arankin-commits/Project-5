@@ -31,6 +31,10 @@ func _ready() -> void:
 	$Player/Camera2D.force_update_scroll()
 
 func _process(_delta: float) -> void:
+	var time_hud = get_node_or_null("ShipMenu/ShipTimeHUD")
+	if time_hud != null and time_hud.is_modal_open():
+		prompt.text = ""
+		return
 	if npc_controller.blocks_room_input():
 		return
 	if core_terminal.visible:

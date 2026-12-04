@@ -71,6 +71,7 @@ func _run() -> void:
 	var run = load("res://scenes/RoguelikeRun.tscn").instantiate()
 	root.add_child(run)
 	current_scene = run
+	run._load_room(0)
 	await physics_frame
 	run.room.hazards_enabled = false
 	for foe in run.enemies.get_children():
@@ -218,6 +219,10 @@ func _run() -> void:
 	enemy.kind = "brute"
 	enemy.position = player.position + Vector2(220,0)
 	var brute_spawn: Vector2 = enemy.position
+	player.attack_pose = 0.0
+	player.dash_timer = 0.0
+	player.swap_weapon()
+	player.swap_timer = 0
 	player.grapple_cooldown = 0
 	check(run.use_grapple(Vector2.RIGHT), "Grapple rejected with the legacy Heavy Grapple skill")
 	check(enemy.position == brute_spawn, "Legacy Heavy Grapple skill pulled the brute")
@@ -227,6 +232,10 @@ func _run() -> void:
 	check(run.use_grapple(Vector2.RIGHT), "Base Grapple required the legacy skill")
 	check(enemy.position == brute_spawn, "Base Grapple pulled the brute")
 	player.clear_grapple_state()
+	player.attack_pose = 0.0
+	player.dash_timer = 0.0
+	player.swap_weapon()
+	player.swap_timer = 0
 	enemy.kind = "crawler"
 	player.energy = 100
 	config.pick_element("fire")

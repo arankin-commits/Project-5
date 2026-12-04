@@ -1,0 +1,41 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+--- Running test_bullet_hitboxes.gd ---
+  PASS: Bullet hit failed for right (Medium)
+  PASS: Bullet hit failed for left (Medium)
+  PASS: Bullet hit failed for up (Medium)
+  PASS: Bullet hit failed for down (Medium)
+  PASS: Bullet hit failed for tiny right (Tiny)
+  PASS: Bullet hit failed for large left (Large)
+  PASS: Shot fired UP hit enemy standing behind player
+  PASS: Layer 8 pit/cover blocked player bullet
+  PASS: Player bullet shot through Layer 1 solid wall
+  PASS: North wall behind player blocked downward shot from arm_origin
+  PASS: aim_origin should be elevated to torso height
+  PASS: Special attack failed to fire
+  PASS: Special shot missing heavy flag
+  PASS: Rock projectile destroyed friendly player bullet
+  PASS: Grapple failed to activate
+  PASS: Grapple across pit near north wall failed to pull enemy
+  PASS: Energy bullet tint incorrect
+  PASS: Normal energy bullet radius incorrect
+  PASS: Combo 3 finisher bullet radius incorrect
+  PASS: Heavy special bullet radius incorrect
+  PASS: Physical bullet tint incorrect
+  PASS: Cannon with fire core failed to fire
+  PASS: Energy cannon with Fire Core failed to burn enemy
+  PASS: Energy cannon bullet must not stagger enemy
+  PASS: Player reel status did not play Grapple_Drag
+  PASS: Sidestep should play Dash instead of Dash
+  PASS: Enemy attack recovery incorrectly played Stagger
+  PASS: Signal Scrambler shot should play Deploy_Aim_Laser, got Deploy_Aim_Laser
+  PASS: Fast grounded enemy should play Run, got Run
+  PASS: Slow flying enemy should play Slow_Flight, got Slow_Flight
+  PASS: Fast flying enemy should play Fast_Flight, got Fast_Flight
+  PASS: Industrial enemy projectile triggered Elemental Armor retaliation
+  PASS: Rail Lancer style incorrect
+  PASS: Arc Drone orb style incorrect
+  PASS: Shearblade cone attack should play Saw_Two_Hit, got Saw_Two_Hit
+--- BULLET_HITBOX_CHECKS=35 FAILURES=0 ---

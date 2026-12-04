@@ -53,6 +53,10 @@ func _ready() -> void:
 			debug_overlay.boundaries.append(child.get_meta("outline"))
 
 func _process(_delta: float) -> void:
+	var time_hud = get_node_or_null("ShipMenu/ShipTimeHUD")
+	if time_hud != null and time_hud.is_modal_open():
+		prompt_label.text = ""
+		return
 	if npc_controller.blocks_room_input():
 		return
 	var nearest := _nearest_interactable()
@@ -182,6 +186,16 @@ func _build_actors_and_interactions() -> void:
 	door.target_entry_id = "from_cockpit"
 	interactions.add_child(door)
 	interactables.append(door)
+
+	var lounge_couch := preload("res://scripts/seat_interactable.gd").new() as SeatInteractable
+	lounge_couch.name = "CockpitLoungeCouch"
+	lounge_couch.position = Vector2(260, 745)
+	lounge_couch.sit_position = Vector2(215, 725)
+	lounge_couch.sit_facing = Vector2.RIGHT
+	lounge_couch.prompt = "Rest on Couch"
+	lounge_couch.radius = 115.0
+	interactions.add_child(lounge_couch)
+	interactables.append(lounge_couch)
 
 	var passage := preload("res://scripts/room_passage.gd").new()
 	passage.name = "MainHallPassage"

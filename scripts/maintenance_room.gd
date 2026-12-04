@@ -109,7 +109,9 @@ func build(data: Dictionary) -> void:
 	y_sort_enabled = true
 	var background := Polygon2D.new()
 	background.name = "MaintenanceArtwork"
-	background.texture = load(data.image)
+	var image_path := str(data.get("image", ""))
+	if not bool(data.get("blockout", false)) and image_path.begins_with("res://") and ResourceLoader.exists(image_path):
+		background.texture = load(image_path)
 	var map_material := ShaderMaterial.new()
 	map_material.shader = MAP_TEXTURE
 	background.material = map_material

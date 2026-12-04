@@ -62,6 +62,7 @@ var turret_cooldowns: Dictionary = {}
 var trap_shots: Array[Dictionary] = []
 
 var movement_only: Array[bool] = []
+var gap_flags: Array[bool] = []
 var reachable := {}
 var painted_traps: Array[Sprite2D] = []
 var painted_trap_indices: Array[int] = []
@@ -104,6 +105,7 @@ func _load_layout(data: Dictionary) -> void:
 					polygon.append(_project_pack(center+corner*half,size))
 			layout.obstacles.append(polygon)
 			movement_only.append(kind != "obstacles")
+			gap_flags.append(kind == "gaps")
 	for door in meta.doors:
 		var point := _clear_door_point(_project_pack(Vector2(door.approach[0],door.approach[1]),size))
 		if door.role == "entrance":
@@ -140,6 +142,8 @@ func build(data: Dictionary) -> void:
 		if child is StaticBody2D and child.get_child(0) is CollisionPolygon2D:
 			if movement_only[index]:
 				child.collision_layer = 8
+			if index < gap_flags.size() and gap_flags[index]:
+				child.set_meta("is_gap", true)
 			index += 1
 
 func _build_reference_hazards(data: Dictionary) -> void:

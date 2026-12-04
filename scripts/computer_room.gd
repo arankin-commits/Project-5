@@ -7,12 +7,14 @@ var panel: PanelContainer
 var panel_title: Label
 var panel_text: Label
 var npc_controller: Node
+var interactables: Array[CockpitInteractable] = []
 
 func _ready() -> void:
 	CockpitDoor.take_entry_id()
 	get_node("/root/BackgroundMusic").play_ship()
 	add_child(preload("res://scripts/ship_menu.gd").new())
 	_build_collision()
+	_build_seats()
 	_build_ui()
 	var passage := PASSAGE.new()
 	passage.name = "MainHallReturn"
@@ -29,10 +31,41 @@ func _ready() -> void:
 	$Player/Camera2D.reset_smoothing()
 	$Player/Camera2D.force_update_scroll()
 
+func _build_seats() -> void:
+	var chair := preload("res://scripts/seat_interactable.gd").new() as SeatInteractable
+	chair.name = "ComputerChairSeat"
+	chair.position = Vector2(818, 720)
+	chair.sit_position = Vector2(818, 700)
+	chair.sit_facing = Vector2.UP
+	chair.prompt = "Rest on Chair"
+	chair.radius = 95.0
+	add_child(chair)
+	interactables.append(chair)
+
+func _nearest_interaction() -> CockpitInteractable:
+	var nearest: CockpitInteractable
+	var distance := INF
+	for item in interactables:
+		var d := item.global_position.distance_to(player.global_position)
+		if d <= item.radius and d < distance:
+			nearest = item
+			distance = d
+	return nearest
+
 func _process(_delta: float) -> void:
+	var time_hud = get_node_or_null("ShipMenu/ShipTimeHUD")
+	if time_hud != null and time_hud.is_modal_open():
+		prompt.text = ""
+		return
 	if npc_controller.blocks_room_input():
 		return
-	prompt.text = ""
+	var nearest := _nearest_interaction()
+	prompt.text = "[E] %s" % nearest.prompt if nearest != null and not panel.visible else ""
+	if Input.is_action_just_pressed("interact"):
+		if panel.visible:
+			panel.hide()
+		elif nearest != null:
+			nearest.activate(self)
 
 func _build_collision() -> void:
 	var boundary := PackedVector2Array([Vector2(85,245),Vector2(1555,245),Vector2(1555,730),Vector2(1470,820),Vector2(170,820),Vector2(85,730)])

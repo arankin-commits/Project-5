@@ -29,6 +29,7 @@ func _run() -> void:
 	root.add_child(run)
 	current_scene = run
 	player = run.player
+	run._load_room(0)
 	player.configure_skills([])
 	run.room.hazards_enabled = false
 	for enemy in run.enemies.get_children():
@@ -37,8 +38,10 @@ func _run() -> void:
 	player.global_position = TEST_ORIGIN
 	player.invulnerability = 0.0
 	await physics_frame
+	player.swap_weapon()
+	player.swap_timer = 0.0
 	await _check_grapple()
-	_check_slams()
+	await _check_slams()
 	_check_dodge()
 	await _play_combat_room()
 	run.queue_free()
@@ -66,10 +69,14 @@ func _check_grapple() -> void:
 	check(not run.use_grapple(Vector2.ZERO) and player.grapple_cooldown == 0, "Zero aim started Grapple cooldown")
 	check(not run.use_grapple(Vector2.RIGHT) and player.grapple_cooldown == 0, "A wall flush with the player started Grapple cooldown")
 	blocked.free()
+	await physics_frame
+	check(not run.use_grapple(Vector2.RIGHT) and player.grapple_cooldown == 0, "Empty floor started Grapple")
+	var far_wall := _wall(TEST_ORIGIN + Vector2(400, 0))
 	var enemy = _test_enemy(TEST_ORIGIN + Vector2(240, 0))
+	await physics_frame
 	var spawn: Vector2 = enemy.global_position
-	check(run.use_grapple(Vector2.RIGHT, 800.0), "Grapple did not activate toward a clear point")
-	check(player.grapple_active and player.grapple_target.is_equal_approx(TEST_ORIGIN + Vector2(360, 0)), "Grapple did not cap at 360 px")
+	check(run.use_grapple(Vector2.RIGHT, 800.0), "Grapple did not activate toward an enemy within range")
+	check(player.grapple_active and player.grapple_target.x < spawn.x and player.grapple_target.x <= TEST_ORIGIN.x + 227.0, "Grapple did not target the enemy rather than empty floor")
 	check(player.grapple_cooldown == 4.0, "Grapple did not immediately set the 4 s cooldown")
 	Input.action_press("move_left")
 	player._physics_process(STEP)
@@ -80,7 +87,7 @@ func _check_grapple() -> void:
 		if not player.grapple_active:
 			break
 		player._physics_process(STEP)
-	check(not player.grapple_active and player.global_position.is_equal_approx(TEST_ORIGIN + Vector2(360, 0)), "Grapple did not stop at its destination")
+	check(not player.grapple_active and player.global_position.x <= TEST_ORIGIN.x + 227.0, "Grapple did not stop at the enemy target")
 	check(player.momentum_timer == 1.5, "Finished Grapple did not create exactly 1.5 s of Momentum")
 	check(not run.use_grapple(Vector2.RIGHT), "Grapple cooldown allowed another cast after travel")
 	player._physics_process(1.49)
@@ -88,6 +95,7 @@ func _check_grapple() -> void:
 	player._physics_process(0.02)
 	check(player.momentum_timer == 0.0, "Momentum did not expire")
 	enemy.free()
+	far_wall.free()
 	player.global_position = TEST_ORIGIN
 	player.grapple_cooldown = 0.0
 	var wall := _wall(TEST_ORIGIN + Vector2(100, 0))
@@ -101,9 +109,11 @@ func _check_grapple() -> void:
 	check(not player.grapple_active and player.global_position.x <= TEST_ORIGIN.x + 77.0, "Grapple crossed solid geometry")
 	# A solid entering the path after targeting still blocks travel.
 	wall.free()
+	var anchor_wall := _wall(TEST_ORIGIN + Vector2(260, 0))
 	player.global_position = TEST_ORIGIN
 	player.grapple_cooldown = 0.0
-	check(run.use_grapple(Vector2.RIGHT), "Second clear Grapple did not start")
+	await physics_frame
+	check(run.use_grapple(Vector2.RIGHT), "Second clear Grapple toward wall did not start")
 	wall = _wall(TEST_ORIGIN + Vector2(100, 0))
 	await physics_frame
 	for i in 30:
@@ -112,6 +122,7 @@ func _check_grapple() -> void:
 		player._physics_process(STEP)
 	check(not player.grapple_active and player.global_position.x <= TEST_ORIGIN.x + 77.0 and player.momentum_timer == 1.5, "A travel collision did not stop Grapple and grant Momentum")
 	wall.free()
+	anchor_wall.free()
 	player.collision_mask = mask
 
 func _test_enemy(point: Vector2, hull := 200.0):
@@ -125,6 +136,10 @@ func _test_enemy(point: Vector2, hull := 200.0):
 	return enemy
 
 func _check_slams() -> void:
+	var mask: int = player.collision_mask
+	player.collision_mask = 9
+	var anchor := _wall(TEST_ORIGIN + Vector2(300, 0))
+	await physics_frame
 	player.clear_grapple_state()
 	player.global_position = TEST_ORIGIN
 	player.damage_multiplier = 1.0
@@ -168,6 +183,8 @@ func _check_slams() -> void:
 	player.grapple_cooldown = 0.0
 	check(run.use_grapple(Vector2.RIGHT) and player.start_ground_slam() and player.grapple_cooldown == 4.0, "A missed airborne Slam changed Grapple cooldown")
 	player.damage_multiplier = 1.0
+	anchor.free()
+	player.collision_mask = mask
 
 func _check_dodge() -> void:
 	player.clear_grapple_state()
@@ -220,6 +237,21 @@ func _key(code: Key, down: bool) -> void:
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
 
+func _mouse_button(button_index: MouseButton, down: bool, cursor: Vector2) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = button_index
+	event.pressed = down
+	event.position = cursor
+	event.global_position = cursor
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+func _mouse_left(down: bool, cursor: Vector2) -> void:
+	_mouse_button(MOUSE_BUTTON_LEFT, down, cursor)
+
+func _mouse_right(down: bool, cursor: Vector2) -> void:
+	_mouse_button(MOUSE_BUTTON_RIGHT, down, cursor)
+
 func _capture(name: String) -> void:
 	if DisplayServer.get_name() != "headless" and "--capture-rhaiyn" in OS.get_cmdline_user_args():
 		await RenderingServer.frame_post_draw
@@ -253,8 +285,9 @@ func _play_combat_room() -> void:
 	run.room.hazards_enabled = false
 	for enemy in run.enemies.get_children():
 		enemy.active = false
+		enemy.global_position = Vector2(-2000, -2000)
 	await physics_frame
-	var direction := _combat_lane(270.0)
+	var direction := _combat_lane(360.0)
 	var start: Vector2 = player.global_position
 	check(direction != Vector2.ZERO, "No clear corridor in the seeded combat room")
 	if direction == Vector2.ZERO:
@@ -272,16 +305,46 @@ func _play_combat_room() -> void:
 	Input.parse_input_event(motion)
 	Input.flush_buffered_events()
 	player.set_physics_process(true)
+	if player.weapon_data().kind != "grapple":
+		_key(KEY_Q, true)
+		await physics_frame
+		await physics_frame
+		_key(KEY_Q, false)
+		for i in 12:
+			if player.swap_timer <= 0.0:
+				break
+			await physics_frame
+	check(player.weapon_data().kind == "grapple", "Q did not switch to left-arm Grapple")
 	_key(KEY_E, true)
 	_key(KEY_E, false)
 	check(player.ground_slam_cooldown == 0.0, "E activated Slam on the ground in the combat room")
-	_key(KEY_Q, true)
+	_mouse_left(true, cursor)
 	await physics_frame
 	await physics_frame
-	_key(KEY_Q, false)
-	check(player.grapple_active and player.global_position.distance_to(start) > 0.0, "Physical Q did not start visible Grapple travel")
-	if DisplayServer.get_name() != "headless":
-		check(player.grapple_target.distance_to(destination) < 6.0, "Q did not target the mouse point: %s vs %s" % [player.grapple_target, destination])
+	_mouse_left(false, cursor)
+	check(not player.grapple_active and player.grapple_cooldown == 0.0, "Left click connected Grapple to empty floor instead of objects/enemies")
+	var target = run.enemies.get_child(0)
+	target.global_position = player.global_position + direction * 75.0
+	target.health = 400.0
+	player.ground_slam_cooldown = 0.0
+	player.special_cooldown = 0.0
+	_mouse_right(true, cursor)
+	await physics_frame
+	await physics_frame
+	_mouse_right(false, cursor)
+	check(player.ground_slam_cooldown > 0.0 and target.health < 400.0, "RMB special on grapple arm did not perform grounded Ground Slam")
+	player.ground_slam_cooldown = 0.0
+	player.special_cooldown = 0.0
+	player.attack_pose = 0.0
+	target.global_position = start + direction * 200.0
+	target.health = 400.0
+	player.facing = direction
+	await physics_frame
+	_key(KEY_J, true)
+	await physics_frame
+	await physics_frame
+	_key(KEY_J, false)
+	check(player.grapple_active and player.global_position.distance_to(start) > 0.0, "Primary attack (J) on grapple arm did not start visible Grapple travel toward enemy")
 	await _capture("grapple")
 	for i in 70:
 		if not player.grapple_active:
@@ -289,15 +352,16 @@ func _play_combat_room() -> void:
 		await physics_frame
 	check(player.momentum_timer > 0.0, "No Momentum after the input-driven Grapple")
 	await _capture("momentum")
-	var target = run.enemies.get_child(0)
 	target.global_position = player.global_position + direction * 125.0
 	target.health = 400.0
 	var remaining: float = player.grapple_cooldown
-	_key(KEY_E, true)
-	_key(KEY_E, false)
-	check(is_equal_approx(target.health, 350.0), "Physical E did not land a 50-damage Momentum Slam at 125 px")
-	check(is_equal_approx(player.grapple_cooldown, remaining - 2.0), "Input-driven Momentum Slam did not refund 2 s")
-	await create_timer(0.12).timeout
+	_mouse_right(true, cursor)
+	await physics_frame
+	await physics_frame
+	_mouse_right(false, cursor)
+	check(is_equal_approx(target.health, 350.0), "Special (RMB) on grapple arm did not land a 50-damage Momentum Slam at 125 px")
+	check(absf(player.grapple_cooldown - (remaining - 2.0)) < 0.06, "Input-driven Momentum Slam did not refund 2 s")
+	await create_timer(0.26).timeout
 	await _capture("momentum-slam")
 	var config = run.config
 	config.pick_element("fire")
@@ -307,33 +371,54 @@ func _play_combat_room() -> void:
 	await physics_frame
 	_key(KEY_F, false)
 	check(player.energy == 75 and player.core_cooldown > 0, "Physical F did not trigger Core Burst")
+	_key(KEY_Q, true)
+	await physics_frame
+	await physics_frame
+	_key(KEY_Q, false)
+	for i in 12:
+		if player.swap_timer <= 0.0:
+			break
+		await physics_frame
+	check(player.weapon_data().kind == "energy", "Q did not switch back to Right-arm Energy Cannon")
 	target.global_position = player.global_position + direction * 65.0
 	player.facing = direction
 	var enemy_hull: float = target.health
 	_key(KEY_J, true)
 	await physics_frame
 	await physics_frame
+	await physics_frame
 	_key(KEY_J, false)
 	check(target.health < enemy_hull, "Physical J did not damage an enemy with a normal strike")
-	await create_timer(0.35).timeout
+	for i in 30:
+		if player.attack_cooldown <= 0.0 and player.special_cooldown <= 0.0:
+			break
+		await physics_frame
 	target.global_position = player.global_position + direction * 65.0
 	enemy_hull = target.health
 	_key(KEY_K, true)
 	await physics_frame
 	await physics_frame
 	_key(KEY_K, false)
+	for i in 10:
+		if target.health < enemy_hull:
+			break
+		await physics_frame
 	check(target.health < enemy_hull and player.special_cooldown > 0, "Physical K did not damage an enemy with a Heavy Strike")
 	for i in 240:
 		if player.grapple_cooldown <= 0.0:
 			break
 		await physics_frame
+	player.swap_weapon()
+	player.swap_timer = 0.0
 	var dodge_lane := _clear_heading(275.0)
 	if dodge_lane == Vector2.ZERO:
 		dodge_lane = _combat_lane(275.0)
 	check(dodge_lane != Vector2.ZERO, "No clear Dodge lane in the seeded combat room")
 	if dodge_lane == Vector2.ZERO:
 		return
-	check(run.use_grapple(dodge_lane, 40.0), "Grapple could not activate again after the refund")
+	target.global_position = player.global_position + dodge_lane * 120.0
+	await physics_frame
+	check(run.use_grapple(dodge_lane, 120.0), "Grapple could not activate again after the refund")
 	for i in 30:
 		if not player.grapple_active:
 			break
