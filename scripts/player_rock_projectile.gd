@@ -18,7 +18,7 @@ func _ready() -> void:
 	z_index = 6
 
 func _is_enemy_projectile(proj: Node) -> bool:
-	if proj == self or not is_instance_valid(proj):
+	if not is_instance_valid(proj) or proj == self or proj.is_in_group("player_projectile"):
 		return false
 	if proj.get("target") == origin_player and origin_player != null:
 		if proj.get("spec") is Dictionary:
